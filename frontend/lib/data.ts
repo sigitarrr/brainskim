@@ -1,0 +1,148 @@
+import { useSyncExternalStore } from 'react'
+import type { Materi } from './materi.ts'
+import { beda, hariKe, iso, jadwalKe, minggu, UAS, UTS, waktu } from './tanggal.ts'
+
+// hari null = folder tanpa jadwal (organisasi, lomba), filenya masuk pertemuan 0
+// sampai kosong = dikira 100 menit (2 SKS). acara: pertemuan yang isinya diganti, '' = UTS atau UAS bawaannya dijadiin materi biasa
+export type Acara = 'Kuis' | 'UTS' | 'UAS'
+export type Matkul = { id: string; nama: string; hari: number | null; jam: string; sampai?: string; acara?: Record<number, Acara | ''> }
+export type Tugas = { id: string; nama: string; matkul: string | null; tgl: string; jam: string; kelompok: boolean; selesai: string | null }
+export type Berkas = { id: string; nama: string; ukuran: number; matkul: string; ke: number; masuk: string; yt?: string }
+export type Ucapan = { dari: 'aku' | 'skim'; teks: string; file?: string[]; lewat?: number }
+export type Obrolan = { id: string; judul: string; matkul: string | null; kapan: string; pesan: Ucapan[] }
+// tanpa: pertemuan yang dosennya nggak ngasih materi, ditulis "idMatkul:pertemuan"
+// materi: bahan belajar yang udah dibikin Skim, kuncinya sama kayak tanpa
+// Semester yang lagi nggak dibuka disimpan utuh, jadi bisa dibuka lagi kapan aja
+export type Arsip = { id: string } & Pick<Data, 'semester' | 'mulai' | 'matkul' | 'tugas' | 'berkas' | 'tanpa' | 'materi' | 'obrolan' | 'dibuka'>
+export type Data = {
+  nama: string; kampus?: string; semester?: number; mulai: string | null; matkul: Matkul[]; tugas: Tugas[]; berkas: Berkas[]
+  tanpa?: string[]; materi?: Record<string, Materi>; arsip?: Arsip[]; obrolan?: Obrolan[]; dibuka?: string; kecil?: boolean
+}
+
+// shortcut: data disimpan di browser ini saja, pindah ke Supabase kalau akun Google sudah nyambung (tahap 2)
+const KUNCI = 'brainskim'
+const pendengar = new Set<() => void>()
+let isi: Data | null | undefined
+
+export function baca() {
+  if (isi === undefined) {
+    const teks = localStorage.getItem(KUNCI)
+    try { isi = teks ? JSON.parse(teks) as Data : null } catch {
+      localStorage.setItem(KUNCI + '-rusak', teks!) // jangan sampai ketimpa, siapa tahu masih bisa diselamatkan
+      isi = null
+    }
+  }
+  return isi
+}
+const kabari = () => pendengar.forEach(f => f())
+const tabLain = (e: StorageEvent) => { if (e.key === KUNCI || e.key === null) { isi = undefined; kabari() } }
+function dengar(f: () => void) {
+  if (!pendengar.size) addEventListener('storage', tabLain)
+  pendengar.add(f)
+  return () => { pendengar.delete(f); if (!pendengar.size) removeEventListener('storage', tabLain) }
+}
+
+// undefined = belum dibaca, null = belum pernah mulai
+export const useData = () => useSyncExternalStore(dengar, baca, () => undefined)
+export function simpan(d: Data | null) {
+  if (d) localStorage.setItem(KUNCI, JSON.stringify(d))
+  else localStorage.removeItem(KUNCI)
+  isi = d
+  kabari()
+}
+export const ubah = (f: (d: Data) => Partial<Data>) => { const d = baca(); if (d) simpan({ ...d, ...f(d) }) }
+export const idBaru = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
+
+export const singkat = (nama: string) => {
+  const k = nama.trim().split(/\s+/)
+  return (k[1] ? k[0][0] + k[1][0] : k[0].slice(0, 2)).toUpperCase()
+}
+export const batas = (t: Tugas) => waktu(t.tgl, t.jam)
+// merah = mepet atau telat, kuning = 2 sampai 3 hari lagi, hijau = aman (beres atau masih lama)
+export const warnaTugas = (t: Tugas, kini: Date) => t.selesai ? 'hijau' : batas(t) < kini || beda(batas(t), kini) <= 1 ? 'merah' : beda(batas(t), kini) <= 3 ? 'kuning' : 'hijau'
+// Dipakai bareng Kalender, Dashboard, dan folder: tugas terdekat merah, tanggal sesudahnya kuning, sisanya hijau. Yang mepet tetap merah atau kuning walau urutannya di belakang.
+export function warnaAntre(d: Data, kini: Date) {
+  const urut = [...new Set(belum(d).map(t => t.tgl))].sort()
+  return (t: Tugas) => { const w = warnaTugas(t, kini); return t.selesai || w !== 'hijau' ? w : t.tgl === urut[0] ? 'merah' : t.tgl === urut[1] ? 'kuning' : w }
+}
+export const belum = (d: Data) => d.tugas.filter(t => !t.selesai).sort((a, b) => +batas(a) - +batas(b))
+export const kelasHari = (d: Data, tgl: Date) => {
+  if (!d.mulai) return []
+  const m = minggu(d.mulai, tgl)
+  return m < 1 || m > UAS ? [] : d.matkul.filter(x => x.hari === hariKe(tgl)).sort((a, b) => a.jam.localeCompare(b.jam))
+}
+export const acaraKe = (m: Matkul, n: number): Acara | null => (m.acara?.[n] ?? (n === UTS ? 'UTS' : n === UAS ? 'UAS' : '')) || null
+// UTS dan UAS cuma satu per matkul, jadi yang lama balik jadi materi biasa. Kuis boleh banyak.
+export function aturAcara(m: Matkul, n: number, a: Acara | null): Matkul {
+  const acara: Matkul['acara'] = { ...m.acara, [n]: a ?? '' }
+  if (a && a !== 'Kuis') for (let i = 1; i <= UAS; i++) if (i !== n && acaraKe(m, i) === a) acara[i] = ''
+  return { ...m, acara }
+}
+export function selesai(m: Matkul) {
+  if (m.sampai && m.sampai > m.jam) return m.sampai
+  const [j, n] = m.jam.split(':').map(Number), x = Math.min(j * 60 + n + 100, 23 * 60 + 59)
+  return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`
+}
+export const usai = (m: Matkul, tgl: Date, kini: Date) => waktu(iso(tgl), selesai(m)) <= kini
+
+export const tandai = (d: Data, id: string, n: number, kosong: boolean) => { const k = `${id}:${n}`, sisa = (d.tanpa ?? []).filter(x => x !== k); return { tanpa: kosong ? [...sisa, k] : sisa } }
+
+// Materi contoh yang bisa ditaruh di folder. Isinya di lib/contoh.ts, jadi nggak punya file di browser.
+export const CONTOH = 'contoh'
+export function pasangContoh(d: Data, kini: Date): Partial<Data> & { di: Matkul } {
+  const di = d.matkul.find(m => /manaj|proyek|bisnis|usaha/i.test(m.nama)) ?? belumMasuk(d, kini)[0]?.m ?? d.matkul[0] ?? { id: idBaru(), nama: 'Manajemen Proyek', hari: null, jam: '07:30' }
+  const n = terakhir(d, di, kini) || 1, ke = di.hari === null ? 0 : Array.from({ length: n }, (_, i) => n - i).find(x => !acaraKe(di, x)) ?? n
+  return { di, matkul: d.matkul.includes(di) ? d.matkul : [...d.matkul, di], dibuka: CONTOH,
+    berkas: [...d.berkas.filter(b => b.id !== CONTOH), { id: CONTOH, nama: 'Analisis SWOT.pptx', ukuran: 0, matkul: di.id, ke, masuk: kini.toISOString() }] }
+}
+
+export type Status = 'ujian' | 'ada' | 'tanpa' | 'bolong' | 'kini' | 'nanti'
+export function status(d: Data, m: Matkul, n: number, kini: Date): Status {
+  if (acaraKe(m, n)) return 'ujian'
+  if (d.berkas.some(b => b.matkul === m.id && b.ke === n)) return 'ada'
+  if (d.tanpa?.includes(`${m.id}:${n}`)) return 'tanpa'
+  if (!d.mulai || m.hari === null) return 'nanti'
+  if (jadwalKe(d.mulai, m.hari, m.jam, n) <= kini) return 'bolong'
+  return minggu(d.mulai, kini) === n ? 'kini' : 'nanti'
+}
+// pertemuan terakhir yang kelasnya sudah mulai, 0 kalau belum ada
+export function terakhir(d: Data, m: Matkul, kini: Date) {
+  if (!d.mulai || m.hari === null) return 0
+  for (let n = UAS; n > 0; n--) if (jadwalKe(d.mulai, m.hari, m.jam, n) <= kini) return n
+  return 0
+}
+// Folder yang tadinya tanpa jadwal nyimpan filenya di pertemuan 0. Begitu dikasih hari, filenya dipindah biar tetap kelihatan.
+export const rapikan = (d: Data, kini: Date): Data => ({ ...d, berkas: d.berkas.map(b => {
+  const m = b.ke ? undefined : d.matkul.find(x => x.id === b.matkul)
+  return m && m.hari !== null ? { ...b, ke: terakhir(d, m, kini) || 1 } : b
+}) })
+export const belumMasuk = (d: Data, kini: Date) => d.matkul.flatMap(m => {
+  const n = terakhir(d, m, kini)
+  return n && status(d, m, n, kini) === 'bolong' ? [{ m, n }] : []
+})
+
+const rapat = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+// Tebak folder dan pertemuan dari nama file, kalau nggak ketemu pakai kelas yang paling baru mulai
+export function tebak(d: Data, nama: string, kini: Date): { matkul: string; ke: number } {
+  const n = rapat(nama)
+  const kode = nama.toUpperCase().split(/[^A-Z0-9]+/)
+  const m = d.matkul.find(x => n.includes(rapat(x.nama))) ?? d.matkul.find(x => kode.includes(singkat(x.nama)))
+    ?? kelasHari(d, kini).filter(x => waktu(iso(kini), x.jam) <= kini).at(-1) ?? d.matkul[0]
+  if (m.hari === null) return { matkul: m.id, ke: 0 }
+  const angka = Number(nama.match(/(?:pertemuan|pert|minggu|week|(?<![a-z])p)[\s._-]*(\d{1,2})(?!\d)/i)?.[1])
+  return { matkul: m.id, ke: angka >= 1 && angka <= UAS ? angka : terakhir(d, m, kini) || 1 }
+}
+
+export const terpakai = (d: Data) => [d, ...d.arsip ?? []].reduce((a, s) => a + s.berkas.reduce((b, f) => b + f.ukuran, 0), 0)
+export const namaSemester = (s: Pick<Data, 'semester' | 'mulai'>) => s.semester ? `Semester ${s.semester}` : s.mulai ? `Mulai ${waktu(s.mulai).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}` : 'Semester ini'
+// Tuker semester yang lagi dibuka sama salah satu arsip, atau mulai yang baru kalau id-nya null.
+// Obrolan yang nyambung ke matkul ikut semesternya, yang umum tetap kebuka.
+export function gantiSemester(d: Data, id: string | null): Data {
+  const tuju = d.arsip?.find(a => a.id === id), umum = (o: Obrolan) => o.matkul === null || o.matkul === 'semua'
+  const { semester, mulai, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan = [], arsip = [], ...tetap } = d
+  const lama: Arsip = { id: idBaru(), semester, mulai, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan: obrolan.filter(o => !umum(o)) }
+  const nomor = [semester, ...arsip.map(a => a.semester)].filter(n => n !== undefined)
+  const baru = tuju ?? { semester: nomor.length ? Math.min(Math.max(...nomor) + 1, 14) : undefined, mulai: null, matkul: [], tugas: [], berkas: [], tanpa: [], materi: {}, dibuka: undefined, obrolan: [] }
+  return { ...tetap, semester: baru.semester, mulai: baru.mulai, matkul: baru.matkul, tugas: baru.tugas, berkas: baru.berkas, tanpa: baru.tanpa, materi: baru.materi, dibuka: baru.dibuka,
+    obrolan: [...obrolan.filter(umum), ...baru.obrolan ?? []], arsip: [...arsip.filter(a => a !== tuju), ...(matkul.length || tugas.length || berkas.length ? [lama] : [])] }
+}

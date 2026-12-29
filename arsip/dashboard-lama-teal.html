@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f8f5">
+  <title>BrainSkim — Ruang Belajar</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    :root {
+      color-scheme: light;
+      --bg: #f7f8f5;
+      --surface: #fff;
+      --surface-soft: #fbfcfa;
+      --ink: #182523;
+      --muted: #788480;
+      --line: #e9eeeb;
+      --teal: #0d9488;
+      --teal-dark: #08786f;
+      --mint: #e3f7f1;
+      --coral: #f97316;
+      --yellow: #fef3c7;
+      --blue: #e0f2fe;
+      --lavender: #ede9fe;
+      --shadow: 0 12px 35px rgba(30, 55, 49, .055);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; font-size: 14px; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; }
+    .sidebar { width: 246px; position: fixed; inset: 0 auto 0 0; z-index: 20; display: flex; flex-direction: column; padding: 27px 17px 18px; background: var(--surface); border-right: 1px solid var(--line); transition: width .22s ease, transform .22s ease; }
+    .brand { display:flex; align-items:center; gap:11px; padding: 0 10px 31px; color: var(--ink); text-decoration:none; }
+    .brand-mark { width:38px; height:38px; display:grid; place-items:center; color:white; background:var(--teal); border-radius:13px; font-size:17px; font-weight:800; letter-spacing:-1px; box-shadow:0 6px 14px #0d948833; }
+    .brand-name { font-size:18px; font-weight:800; letter-spacing:-.7px; }
+    .brand-name span { color:var(--teal); }
+    .nav-label { color:#a0aaa6; font-size:10px; font-weight:800; letter-spacing:1.25px; padding: 0 12px; margin: 7px 0 10px; text-transform:uppercase; }
+    .nav-list { display:grid; gap:5px; }
+    .nav-item { width:100%; display:flex; align-items:center; gap:13px; border:0; border-radius:12px; padding:12px 13px; color:#697672; text-align:left; background:transparent; font-weight:600; transition:.18s ease; }
+    .nav-item:hover { color:var(--teal-dark); background:#f3f8f5; }
+    .nav-item.active { color:var(--teal-dark); background:#e9f7f3; font-weight:700; }
+    .nav-icon { width:19px; height:19px; display:inline-grid; place-items:center; flex:none; }
+    .nav-icon svg, .icon svg { width:100%; height:100%; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .nav-badge { margin-left:auto; background:#fff0e6; color:#d76517; font-size:10px; padding:4px 7px; border-radius:7px; font-weight:800; }
+    .sidebar-spacer { flex:1; }
+    .streak-mini { padding:15px; background:linear-gradient(145deg,#fff8e4,#fff2ce); border:1px solid #f8edcc; border-radius:16px; margin: 10px 3px 16px; }
+    .streak-mini-top { display:flex; justify-content:space-between; align-items:center; color:#6c5a2c; font-size:12px; font-weight:700; }
+    .streak-mini strong { display:block; font-size:24px; color:#40351b; margin:9px 0 2px; letter-spacing:-1px; }
+    .streak-mini small { color:#8b7b52; font-size:11px; }
+    .user-box { display:flex; align-items:center; gap:10px; border-top:1px solid var(--line); padding:16px 5px 0; }
+    .avatar { width:36px; height:36px; display:grid; place-items:center; flex:none; border-radius:50%; color:#6651a4; background:#eee9ff; font-weight:800; font-size:12px; }
+    .user-info { min-width:0; flex:1; }
+    .user-info strong { display:block; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .user-info small { display:block; color:var(--muted); font-size:10px; margin-top:3px; }
+    .more-button { border:0; background:transparent; color:#8a9591; font-size:20px; padding:5px; }
+    .main { margin-left:246px; min-height:100vh; padding:25px 38px 48px; transition: margin-left .22s ease; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:20px; max-width:1420px; margin:0 auto 25px; }
+    .mobile-brand { display:none; align-items:center; gap:9px; font-weight:800; font-size:17px; }
+    .topbar-right { display:flex; align-items:center; gap:12px; margin-left:auto; }
+    .search-wrap { position:relative; width:min(340px, 30vw); }
+    .search-wrap .search-icon { position:absolute; width:17px; height:17px; left:14px; top:12px; color:#94a09b; }
+    .search { width:100%; height:42px; border:1px solid #e8edeb; border-radius:12px; background:#fff; outline:none; padding:0 14px 0 41px; color:var(--ink); font-size:12px; transition:.2s; }
+    .search:focus { border-color:#83c9bb; box-shadow:0 0 0 3px #0d948814; }
+    .icon-button { position:relative; width:42px; height:42px; display:grid; place-items:center; border:1px solid var(--line); border-radius:12px; background:#fff; color:#62706b; }
+    .icon-button:hover { color:var(--teal); border-color:#b9ddd5; }
+    .icon-button .icon { width:18px; height:18px; }
+    .notification-dot { width:6px; height:6px; position:absolute; top:9px; right:10px; background:var(--coral); border:1px solid white; border-radius:50%; }
+    .mobile-menu { display:none; }
+    .content { max-width:1420px; margin:0 auto; }
+    .welcome-row { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:19px; gap:16px; }
+    .eyebrow { color:var(--teal); text-transform:uppercase; font-weight:800; font-size:10px; letter-spacing:1.15px; margin-bottom:8px; }
+    h1 { margin:0; font-size:27px; line-height:1.25; letter-spacing:-1.1px; }
+    .welcome-copy { color:var(--muted); font-size:12px; margin:8px 0 0; }
+    .date-pill { display:flex; align-items:center; gap:8px; color:#687671; font-size:11px; background:white; border:1px solid var(--line); padding:10px 13px; border-radius:11px; white-space:nowrap; }
+    .date-pill .icon { width:15px; height:15px; color:var(--teal); }
+    .hero { min-height:190px; overflow:hidden; position:relative; display:flex; align-items:center; justify-content:space-between; padding:27px 34px; margin-bottom:20px; border-radius:22px; background:linear-gradient(108deg,#dff5ed 0%,#e9f8f3 54%,#eff9ef 100%); }
+    .hero:before { content:''; position:absolute; width:260px; height:260px; right:170px; top:-145px; border:1px solid #ffffff99; border-radius:50%; box-shadow:0 0 0 24px #ffffff30,0 0 0 49px #ffffff20; }
+    .hero-copy { z-index:1; max-width:530px; }
+    .hero-tag { display:inline-flex; align-items:center; gap:6px; color:#08786f; background:#ffffffb8; padding:6px 9px; border-radius:8px; font-size:10px; font-weight:800; margin-bottom:11px; }
+    .hero h2 { font-size:22px; letter-spacing:-.8px; margin:0 0 7px; line-height:1.32; }
+    .hero p { color:#5f7770; max-width:425px; font-size:11px; line-height:1.7; margin:0 0 16px; }
+    .primary-button { display:inline-flex; justify-content:center; align-items:center; gap:8px; border:0; border-radius:10px; padding:10px 14px; background:var(--teal); color:#fff; font-size:11px; font-weight:800; box-shadow:0 5px 12px #0d94882a; transition:.18s; }
+    .primary-button:hover { background:var(--teal-dark); transform:translateY(-1px); }
+    .primary-button .icon { width:15px; height:15px; }
+    .hero-art { position:relative; z-index:1; width:185px; height:145px; margin-right:40px; flex:none; }
+    .art-orbit { position:absolute; width:125px; height:125px; right:23px; top:11px; border-radius:50%; background:#c9ebe0; }
+    .art-spark { position:absolute; color:#ed9d52; font-size:24px; }
+    .spark-one { top:0; right:2px; }.spark-two { bottom:7px; left:2px; font-size:17px; color:#8ebcae; }
+    .book { position:absolute; width:93px; height:119px; right:39px; top:18px; display:flex; justify-content:center; align-items:center; border-radius:8px 13px 13px 8px; background:#fffdf9; box-shadow:8px 9px 0 #9bcdbd, 0 14px 22px #38776820; transform:rotate(7deg); }
+    .book:before { content:''; position:absolute; left:11px; top:0; bottom:0; width:1px; background:#f0dfc2; }
+    .book-inner { text-align:center; color:var(--teal); font-weight:800; font-size:8px; line-height:1.5; transform:rotate(-7deg); }
+    .book-inner span { display:block; font-size:25px; margin-bottom:4px; }
+    .plant { position:absolute; right:0; bottom:3px; font-size:41px; filter:drop-shadow(0 5px 2px #285b4a1a); }
+    .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px; margin-bottom:20px; }
+    .stat-card { display:flex; align-items:center; gap:13px; min-height:88px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:15px 16px; box-shadow:0 3px 14px #243a3210; }
+    .stat-icon { width:41px; height:41px; flex:none; display:grid; place-items:center; border-radius:13px; }
+    .stat-icon .icon { width:19px; height:19px; }
+    .stat-icon.mint { color:#0d9488; background:#e3f7f1; }
+    .stat-icon.peach { color:#e87526; background:#fff0e5; }
+    .stat-icon.blue { color:#4386ae; background:#e7f4fb; }
+    .stat-icon.purple { color:#7962bd; background:#f0ecff; }
+    .stat-copy small { display:block; color:var(--muted); font-size:10px; font-weight:600; margin-bottom:5px; }
+    .stat-copy strong { font-size:20px; line-height:1; letter-spacing:-.7px; }
+    .stat-change { color:#299477; font-size:9px; font-weight:700; margin-left:5px; }
+    .section-heading { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .section-heading h3 { margin:0; font-size:14px; letter-spacing:-.3px; }
+    .text-link { border:0; padding:4px 0; background:transparent; color:var(--teal); font-weight:800; font-size:10px; }
+    .text-link:hover { color:var(--teal-dark); }
+    .quick-section { margin-bottom:20px; }
+    .quick-actions { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:11px; }
+    .quick-action { display:flex; align-items:center; gap:11px; min-height:67px; padding:12px; text-align:left; background:#fff; border:1px solid var(--line); border-radius:15px; color:var(--ink); transition:.18s; }
+    .quick-action:hover { transform:translateY(-2px); border-color:#c3e3da; box-shadow:var(--shadow); }
+    .quick-icon { width:37px; height:37px; flex:none; display:grid; place-items:center; border-radius:11px; }
+    .quick-icon .icon { width:18px; height:18px; }
+    .quick-icon.mint { color:#0d9488; background:#e3f7f1; }.quick-icon.peach { color:#e9782d;background:#fff0e5; }.quick-icon.yellow { color:#b5891f;background:#fff7d9; }.quick-icon.blue { color:#4a8cac;background:#e8f5fc; }.quick-icon.purple { color:#7861ba;background:#f0ecff; }
+    .quick-action strong { display:block; font-size:10px; line-height:1.4; }
+    .quick-action small { display:block; color:var(--muted); font-size:9px; margin-top:3px; }
+    .dashboard-grid { display:grid; grid-template-columns:minmax(0,1.58fr) minmax(270px,.92fr); gap:17px; align-items:start; }
+    .column { display:grid; gap:17px; min-width:0; }
+    .panel { background:var(--surface); border:1px solid var(--line); border-radius:17px; padding:17px; box-shadow:0 3px 14px #243a3208; min-width:0; }
+    .continue-card { display:flex; align-items:center; gap:15px; padding:14px; background:#f7fbf9; border:1px solid #edf3f0; border-radius:14px; }
+    .material-art { width:62px; height:66px; flex:none; display:grid; place-items:center; position:relative; border-radius:12px; background:#e7f1ff; color:#4889bd; }
+    .material-art .icon { width:27px; height:27px; }
+    .material-art:after { content:'PDF'; position:absolute; bottom:7px; font-size:8px; font-weight:800; letter-spacing:.6px; }
+    .continue-info { min-width:0; flex:1; }
+    .subject-label { color:#73827d; font-size:9px; font-weight:700; margin-bottom:5px; }
+    .continue-info strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+    .continue-info small { display:block; margin-top:5px; color:var(--muted); font-size:9px; }
+    .progress-track { height:5px; background:#e6eeea; border-radius:99px; overflow:hidden; margin-top:10px; }
+    .progress-track span { display:block; height:100%; width:64%; border-radius:inherit; background:var(--teal); }
+    .progress-meta { display:flex; justify-content:space-between; color:#8a9691; font-size:8px; margin-top:5px; }
+    .circle-button { width:34px; height:34px; flex:none; display:grid; place-items:center; color:var(--teal); background:#fff; border:1px solid #e1ece7; border-radius:50%; }
+    .circle-button .icon { width:15px; height:15px; }
+    .streak-panel { background:linear-gradient(140deg,#fffdf7,#fffaf0); border-color:#f5edda; }
+    .streak-head { display:flex; justify-content:space-between; align-items:flex-start; }
+    .streak-head h3 { margin:0; font-size:13px; }.streak-head p { color:var(--muted); font-size:9px; margin:5px 0 0; }
+    .flame { font-size:21px; }
+    .streak-number { display:flex; align-items:baseline; gap:7px; margin:14px 0 11px; }
+    .streak-number strong { font-size:32px; letter-spacing:-1.5px; }.streak-number span { color:#83764e; font-size:10px; }
+    .week-days { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+    .day { text-align:center; color:#929890; font-size:8px; }
+    .day b { display:grid; place-items:center; width:25px; height:25px; margin:6px auto 0; border-radius:50%; background:#f4f1e7; color:#928b75; font-size:9px; }
+    .day.done b { background:#ffe3a2; color:#77520a; }.day.today b { outline:2px solid #e4a834; outline-offset:2px; }
+    .materials-list { display:grid; }
+    .material-row { display:flex; gap:11px; align-items:center; padding:11px 1px; border-bottom:1px solid #f0f3f1; }
+    .material-row:last-child { border-bottom:0; padding-bottom:1px; }
+    .file-icon { width:37px; height:39px; display:grid; place-items:center; flex:none; border-radius:10px; }
+    .file-icon .icon { width:17px; height:17px; }
+    .file-icon.pdf { background:#fff0ed; color:#e8705d; }.file-icon.ppt { background:#fff2e5; color:#db8c32; }.file-icon.doc { background:#e9f3ff; color:#588ac8; }.file-icon.video { background:#f0ecff; color:#8069bf; }
+    .material-row-info { min-width:0; flex:1; }
+    .material-row-info strong { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:10px; }
+    .material-row-info small { display:block; color:#919c97; font-size:9px; margin-top:4px; }
+    .status { padding:5px 7px; border-radius:7px; background:#e9f7ef; color:#329064; font-weight:700; font-size:8px; white-space:nowrap; }
+    .tasks { display:grid; gap:2px; }
+    .task-row { display:flex; align-items:center; gap:10px; min-height:51px; border-bottom:1px solid #f0f3f1; }
+    .task-row:last-child { border-bottom:0; }
+    .check { width:17px; height:17px; border:1.5px solid #cbd6d1; border-radius:6px; background:#fff; flex:none; display:grid; place-items:center; color:white; padding:0; }
+    .check:hover { border-color:var(--teal); }.check.checked { background:var(--teal); border-color:var(--teal); }.check svg { width:11px; height:11px; }
+    .task-title { min-width:0; flex:1; font-size:10px; font-weight:700; }.task-title small { display:block; color:#929d98; font-size:8px; font-weight:500; margin-top:4px; }
+    .task-due { color:#d27843; font-size:8px; font-weight:800; white-space:nowrap; }
+    .bottom-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:17px; }
+    .chart-panel { min-height:207px; }
+    .chart-summary { display:flex; align-items:baseline; gap:8px; margin:5px 0 8px; }.chart-summary strong { font-size:22px; letter-spacing:-1px; }.chart-summary span { color:#299477; font-size:9px; font-weight:700; }
+    .chart { display:grid; grid-template-columns:repeat(7,1fr); align-items:end; gap:12px; height:95px; padding:0 5px; border-bottom:1px solid #edf1ee; }
+    .chart-col { height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:7px; }
+    .bar-pair { display:flex; align-items:flex-end; gap:4px; height:75px; }
+    .bar { width:9px; min-height:5px; border-radius:5px 5px 2px 2px; background:#b9e8dc; }.bar.alt { background:#e2f4ee; }.bar.current { background:var(--teal); }
+    .chart-col small { color:#9aa49f; font-size:8px; margin-bottom:-16px; }
+    .schedule-list { display:grid; gap:0; }
+    .schedule-row { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid #f0f3f1; }
+    .schedule-row:last-child { border-bottom:0; padding-bottom:0; }
+    .schedule-time { width:43px; flex:none; color:#89958f; font-size:8px; line-height:1.6; }
+    .schedule-event { border-left:3px solid #54b7a3; padding-left:9px; min-width:0; }
+    .schedule-event.purple { border-color:#a28bda; }.schedule-event.orange { border-color:#f2a06a; }
+    .schedule-event strong { display:block; font-size:9px; }.schedule-event small { display:block; color:#8d9993; font-size:8px; margin-top:4px; }
+    .demo-note { display:flex; align-items:center; gap:7px; color:#8b938f; font-size:9px; padding:15px 2px 0; }
+    .demo-note .icon { width:13px; height:13px; color:#c19a41; flex:none; }
+    .overlay { position:fixed; z-index:50; inset:0; display:none; place-items:center; padding:18px; background:#172a2580; backdrop-filter:blur(4px); }
+    .overlay.open { display:grid; }
+    .modal { width:min(440px,100%); background:#fff; border-radius:20px; padding:22px; box-shadow:0 25px 80px #10231e3d; animation:pop .18s ease-out; }
+    @keyframes pop { from { opacity:0; transform:translateY(8px) scale(.98); } to { opacity:1; transform:none; } }
+    .modal-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:16px; }
+    .modal-top h2 { font-size:17px; margin:0; letter-spacing:-.5px; }.modal-top p { color:var(--muted); font-size:10px; line-height:1.6; margin:6px 0 0; }
+    .close-modal { border:0; background:#f2f5f3; width:30px; height:30px; border-radius:9px; color:#697671; font-size:18px; }
+    .form-field { display:grid; gap:6px; margin:12px 0; }.form-field label { color:#495651; font-size:10px; font-weight:800; }.form-field input { outline:0; width:100%; border:1px solid #e1e9e5; border-radius:10px; padding:11px 12px; font-size:11px; }.form-field input:focus { border-color:#7dc5b6; box-shadow:0 0 0 3px #0d948814; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }.secondary-button { border:1px solid #e2e9e5; background:#fff; color:#63706b; border-radius:10px; padding:10px 13px; font-weight:700; font-size:10px; }
+    .upload-zone { display:grid; place-items:center; gap:8px; min-height:125px; border:1px dashed #a9d8cd; border-radius:13px; background:#f7fcfa; color:#688078; text-align:center; padding:14px; cursor:pointer; }.upload-zone:hover { background:#effaf6; }.upload-zone .icon { width:24px; height:24px; color:var(--teal); }.upload-zone strong { font-size:11px; color:#3e6158; }.upload-zone small { font-size:9px; }.upload-zone input { display:none; }
+    .toast { position:fixed; z-index:70; right:22px; bottom:22px; max-width:min(360px,calc(100vw - 32px)); padding:12px 15px; border-radius:12px; color:#fff; background:#203b34; box-shadow:0 10px 25px #10231e35; font-size:11px; opacity:0; pointer-events:none; transform:translateY(8px); transition:.22s; }.toast.show { opacity:1; transform:none; }
+    .mobile-nav { display:none; }
+    body.dark { color-scheme:dark; --bg:#111a18; --surface:#182320; --surface-soft:#1d2925; --ink:#edf5f1; --muted:#9baaa4; --line:#2b3934; --shadow:0 12px 35px #0003; }
+    body.dark .sidebar, body.dark .panel, body.dark .stat-card, body.dark .quick-action, body.dark .search, body.dark .icon-button, body.dark .date-pill, body.dark .circle-button, body.dark .modal { background:var(--surface); color:var(--ink); }
+    body.dark .nav-item { color:#aab8b2; } body.dark .nav-item.active, body.dark .nav-item:hover { background:#203b34; color:#79d3c0; }
+    body.dark .hero { background:linear-gradient(108deg,#193a32,#20392f); } body.dark .hero h2, body.dark .stat-copy strong, body.dark .section-heading h3, body.dark .material-row-info strong, body.dark .task-title, body.dark .schedule-event strong { color:var(--ink); }
+    body.dark .hero p, body.dark .subject-label, body.dark .continue-info small, body.dark .material-row-info small, body.dark .task-title small { color:#a2b3ac; }
+    body.dark .continue-card { background:#1b2b26; border-color:#2b3934; } body.dark .streak-panel { background:#28251c; border-color:#403925; }
+    body.dark .material-row, body.dark .task-row, body.dark .schedule-row { border-color:#2b3934; } body.dark .search, body.dark .form-field input { border-color:#35443e; }
+    body.dark .modal { background:#182320; } body.dark .form-field input { background:#111a18; color:#edf5f1; }
+    body.dark .quick-icon.mint, body.dark .stat-icon.mint { background:#1b3b33; } body.dark .quick-icon.peach, body.dark .stat-icon.peach { background:#3a2b20; }
+    body.dark .mobile-nav { background:#182320; border-color:#2b3934; }
+    @media (max-width:1180px) {
+      .main { padding-left:26px; padding-right:26px; }.sidebar { width:220px; }.main { margin-left:220px; }
+      .quick-actions { grid-template-columns:repeat(3,minmax(0,1fr)); }.hero-art { margin-right:4px; }
+    }
+    @media (max-width:900px) {
+      .sidebar { transform:translateX(-100%); width:260px; box-shadow:15px 0 35px #10231e12; }.sidebar.open { transform:none; }
+      .main { margin-left:0; padding:18px 22px 90px; }.mobile-menu { display:grid; }.mobile-brand { display:flex; }.topbar { margin-bottom:21px; }
+      .dashboard-grid { grid-template-columns:minmax(0,1.35fr) minmax(250px,.85fr); }.stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .mobile-nav { position:fixed; z-index:15; display:grid; grid-template-columns:repeat(5,1fr); left:0; right:0; bottom:0; padding:8px 12px calc(8px + env(safe-area-inset-bottom)); background:#ffffffed; border-top:1px solid var(--line); backdrop-filter:blur(12px); }
+      .mobile-nav button { display:grid; justify-items:center; gap:4px; border:0; padding:4px 2px; background:transparent; color:#84918b; font-size:8px; font-weight:700; }.mobile-nav button.active { color:var(--teal); }.mobile-nav .nav-icon { width:18px; height:18px; }
+    }
+    @media (max-width:650px) {
+      .main { padding:14px 15px 89px; }.topbar { gap:9px; margin-bottom:20px; }.topbar-right { gap:7px; }.search-wrap { width:min(190px,42vw); }.search { height:39px; font-size:10px; }.icon-button { width:38px; height:38px; }.mobile-brand { font-size:15px; gap:7px; }.brand-mark { width:32px; height:32px; border-radius:11px; font-size:14px; }.welcome-row { align-items:flex-start; }.welcome-row h1 { font-size:23px; }.date-pill { display:none; }
+      .hero { min-height:180px; padding:22px 20px; }.hero h2 { font-size:19px; max-width:300px; }.hero p { max-width:300px; font-size:10px; }.hero-art { position:absolute; right:-42px; bottom:-9px; width:142px; height:121px; opacity:.72; transform:scale(.8); transform-origin:bottom right; }.hero-copy { position:relative; z-index:2; }.hero:before { right:0; }
+      .stats-grid { gap:9px; margin-bottom:18px; }.stat-card { min-height:77px; padding:11px; gap:9px; border-radius:14px; }.stat-icon { width:34px; height:34px; border-radius:10px; }.stat-icon .icon { width:17px; height:17px; }.stat-copy small { font-size:9px; }.stat-copy strong { font-size:18px; }.stat-change { display:none; }
+      .quick-actions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }.quick-action { min-height:62px; padding:9px; gap:8px; }.quick-action:last-child { grid-column:span 2; }.quick-icon { width:34px; height:34px; }.quick-action strong { font-size:9px; }
+      .dashboard-grid, .bottom-grid { grid-template-columns:1fr; gap:13px; }.column { gap:13px; }.panel { padding:14px; }.section-heading h3 { font-size:13px; }.chart-panel { min-height:195px; }
+      .continue-card { gap:10px; padding:10px; }.material-art { width:53px; height:58px; }.continue-info strong { font-size:10px; }.circle-button { width:30px; height:30px; }
+    }
+    @media (max-width:380px) { .mobile-brand .brand-text { display:none; }.search-wrap { width:42vw; }.topbar { gap:5px; }.hero-art { right:-55px; opacity:.55; }.hero h2 { max-width:240px; } }
+    @media (prefers-reduced-motion: reduce) { *,*:before,*:after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <a class="brand" href="#dashboard" aria-label="BrainSkim beranda">
+        <span class="brand-mark">b.</span><span class="brand-name">Brain<span>Skim</span></span>
+      </a>
+      <div class="nav-label">Menu utama</div>
+      <nav class="nav-list" id="desktopNav">
+        <button class="nav-item active" data-page="Dashboard"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="11" width="7" height="10" rx="2"/><rect x="3" y="14" width="8" height="7" rx="2"/></svg></span>Dashboard</button>
+        <button class="nav-item" data-page="My Folder"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg></span>My Folder</button>
+        <button class="nav-item" data-page="Skim AI"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3 13.8 9.2 20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>Skim AI<span class="nav-badge">AI</span></button>
+        <button class="nav-item" data-page="Calendar"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="m8 14 2 2 4-4"/></svg></span>Calendar</button>
+      </nav>
+      <div class="nav-label" style="margin-top:29px">Preferensi</div>
+      <nav class="nav-list">
+        <button class="nav-item" data-page="Profile"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Profil & Pengaturan</button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="streak-mini"><div class="streak-mini-top"><span>Streak belajar</span><span>🔥</span></div><strong>4 hari</strong><small>Terus jaga semangatmu!</small></div>
+      <div class="user-box"><div class="avatar">SI</div><div class="user-info"><strong>Sigit</strong><small>Mahasiswa</small></div><button class="more-button" aria-label="Opsi profil">···</button></div>
+    </aside>
+
+    <main class="main" id="dashboard">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menuToggle" aria-label="Buka navigasi"><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span></button>
+        <div class="mobile-brand"><span class="brand-mark">b.</span><span class="brand-text">Brain<span style="color:var(--teal)">Skim</span></span></div>
+        <div class="topbar-right">
+          <label class="search-wrap"><span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><input class="search" id="searchInput" type="search" placeholder="Cari materi, folder..." aria-label="Cari materi"></label>
+          <button class="icon-button" id="themeToggle" aria-label="Ganti tema" title="Ganti tema"><span class="icon"><svg viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg></span></button>
+          <button class="icon-button" id="notificationButton" aria-label="Notifikasi" title="Notifikasi"><span class="icon"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><i class="notification-dot"></i></button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="welcome-row">
+          <div><div class="eyebrow">Sabtu, 26 Desember 2026</div><h1>Selamat pagi, Sigit <span aria-hidden="true">☀️</span></h1><p class="welcome-copy">Siap belajar hal baru hari ini? Yuk, lanjutkan progresmu.</p></div>
+          <div class="date-pill"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span id="currentDate">Sabtu, 26 Desember 2026</span></div>
+        </section>
+
+        <section class="hero" aria-label="Sambutan BrainSkim">
+          <div class="hero-copy"><span class="hero-tag"><span>✦</span> YOUR LEARNING SPACE</span><h2>Belajar lebih terarah,<br>mulai dari satu langkah kecil.</h2><p>Rapikan materi kuliahmu dan ubah jadi cara belajar yang lebih mudah dipahami.</p><button class="primary-button" data-action="upload"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v4h16v-4"/></svg></span>Mulai dengan materi</button></div>
+          <div class="hero-art" aria-hidden="true"><div class="art-orbit"></div><span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span><div class="book"><div class="book-inner"><span>✳</span>LEARN<br>AT YOUR<br>OWN PACE</div></div><div class="plant">🌱</div></div>
+        </section>
+
+        <section class="stats-grid" aria-label="Statistik belajar">
+          <article class="stat-card"><div class="stat-icon mint"><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M8 7h8M8 11h6"/></svg></span></div><div class="stat-copy"><small>Materi dipelajari</small><strong>12</strong><span class="stat-change">+2 minggu ini</span></div></article>
+          <article class="stat-card"><div class="stat-icon peach"><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 6h16M8 10h8M8 14h5"/></svg></span></div><div class="stat-copy"><small>Flashcard dibuat</small><strong>48</strong><span class="stat-change">+12 minggu ini</span></div></article>
+          <article class="stat-card"><div class="stat-icon blue"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><div class="stat-copy"><small>Sesi belajar</small><strong>8</strong><span class="stat-change">+3 minggu ini</span></div></article>
+          <article class="stat-card"><div class="stat-icon purple"><span class="icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/><path d="M21 12a9 9 0 1 1-2.6-6.4"/></svg></span></div><div class="stat-copy"><small>Tugas selesai</small><strong id="completedCount">5</strong><span class="stat-change">Mantap!</span></div></article>
+        </section>
+
+        <section class="quick-section">
+          <div class="section-heading"><h3>Akses cepat</h3></div>
+          <div class="quick-actions">
+            <button class="quick-action" data-action="upload"><span class="quick-icon mint"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v4h16v-4"/></svg></span></span><span><strong>Upload materi</strong><small>PDF, PPTX, DOCX</small></span></button>
+            <button class="quick-action" data-action="folder"><span class="quick-icon peach"><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6m-3-3h6"/></svg></span></span><span><strong>Buat folder</strong><small>Atur per mata kuliah</small></span></button>
+            <button class="quick-action" data-action="ai"><span class="quick-icon purple"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3 13.8 9.2 20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span></span><span><strong>Tanya Skim AI</strong><small>Teman belajarmu</small></span></button>
+            <button class="quick-action" data-action="task"><span class="quick-icon yellow"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg></span></span><span><strong>Tambah tugas</strong><small>Catat deadline</small></span></button>
+            <button class="quick-action" data-action="youtube"><span class="quick-icon blue"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></span></span><span><strong>YouTube Skimmer</strong><small>Ringkas video kuliah</small></span></button>
+          </div>
+        </section>
+
+        <div class="dashboard-grid">
+          <div class="column">
+            <section class="panel">
+              <div class="section-heading"><h3>Lanjutkan belajar</h3><button class="text-link" data-page="My Folder">Lihat semua</button></div>
+              <div class="continue-card"><div class="material-art"><span class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span></div><div class="continue-info"><div class="subject-label">PEMROGRAMAN PYTHON · PDF</div><strong>Dasar-dasar Pemrograman Python</strong><small>Terakhir dibuka hari ini · 12 halaman</small><div class="progress-track"><span></span></div><div class="progress-meta"><span>Progres belajar</span><span>64%</span></div></div><button class="circle-button" data-action="continue" aria-label="Lanjutkan belajar"><span class="icon"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button></div>
+            </section>
+            <section class="panel">
+              <div class="section-heading"><h3>Materi terbaru</h3><button class="text-link" data-page="My Folder">Lihat semua</button></div>
+              <div class="materials-list" id="materialsList">
+                <div class="material-row" data-search="pengantar machine learning kecerdasan buatan pdf informatika"><span class="file-icon pdf"><span class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span></span><span class="material-row-info"><strong>Pengantar Machine Learning</strong><small>Informatika · PDF · 2.4 MB</small></span><span class="status">Selesai</span></div>
+                <div class="material-row" data-search="struktur data algoritma presentasi pptx"><span class="file-icon ppt"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8m-4-4v4M8 8h8M8 12h5"/></svg></span></span><span class="material-row-info"><strong>Struktur Data & Algoritma</strong><small>Struktur Data · PPTX · 5.1 MB</small></span><span class="status">Selesai</span></div>
+                <div class="material-row" data-search="statistika deskriptif docx data"><span class="file-icon doc"><span class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span></span><span class="material-row-info"><strong>Statistika Deskriptif</strong><small>Statistika · DOCX · 860 KB</small></span><span class="status">Selesai</span></div>
+              </div>
+              <div class="empty-search" id="emptySearch" style="display:none;color:var(--muted);font-size:10px;padding:15px 0 3px">Tidak ada materi yang cocok dengan pencarian.</div>
+            </section>
+            <div class="bottom-grid">
+              <section class="panel chart-panel">
+                <div class="section-heading"><h3>Aktivitas belajar</h3><button class="text-link">7 hari terakhir⌄</button></div><div class="chart-summary"><strong>6j 25m</strong><span>↗ 18% dari minggu lalu</span></div>
+                <div class="chart" aria-label="Grafik jam belajar selama seminggu"><div class="chart-col"><div class="bar-pair"><i class="bar alt" style="height:25px"></i><i class="bar" style="height:35px"></i></div><small>Sen</small></div><div class="chart-col"><div class="bar-pair"><i class="bar alt" style="height:36px"></i><i class="bar" style="height:48px"></i></div><small>Sel</small></div><div class="chart-col"><div class="bar-pair"><i class="bar alt" style="height:20px"></i><i class="bar" style="height:30px"></i></div><small>Rab</small></div><div class="chart-col"><div class="bar-pair"><i class="bar alt" style="height:46px"></i><i class="bar" style="height:58px"></i></div><small>Kam</small></div><div class="chart-col"><div class="bar-pair"><i class="bar alt" style="height:32px"></i><i class="bar" style="height:42px"></i></div><small>Jum</small></div><div class="chart-col"><div class="bar-pair"><i class="bar alt" style="height:56px"></i><i class="bar current" style="height:68px"></i></div><small>Sab</small></div><div class="chart-col"><div class="bar-pair"><i class="bar alt" style="height:12px"></i><i class="bar" style="height:16px"></i></div><small>Min</small></div></div>
+              </section>
+              <section class="panel">
+                <div class="section-heading"><h3>Jadwal hari ini</h3><button class="text-link" data-page="Calendar">Kalender</button></div>
+                <div class="schedule-list"><div class="schedule-row"><div class="schedule-time">09:00<br>10:30</div><div class="schedule-event"><strong>Interaksi Manusia & Komputer</strong><small>Ruang B-204 · Bu Ratna</small></div></div><div class="schedule-row"><div class="schedule-time">13:00<br>14:30</div><div class="schedule-event purple"><strong>Basis Data</strong><small>Lab Komputer 2 · Pak Dimas</small></div></div><div class="schedule-row"><div class="schedule-time">15:30<br>17:00</div><div class="schedule-event orange"><strong>Belajar mandiri</strong><small>Review materi mingguan</small></div></div></div>
+              </section>
+            </div>
+          </div>
+          <div class="column">
+            <section class="panel streak-panel"><div class="streak-head"><div><h3>Streak belajarmu</h3><p>Konsisten sedikit demi sedikit ✨</p></div><span class="flame">🔥</span></div><div class="streak-number"><strong>4</strong><span>hari berturut-turut</span></div><div class="week-days"><div class="day done">Sen<b>✓</b></div><div class="day done">Sel<b>✓</b></div><div class="day done">Rab<b>✓</b></div><div class="day done">Kam<b>✓</b></div><div class="day">Jum<b>5</b></div><div class="day today">Sab<b>6</b></div><div class="day">Min<b>7</b></div></div></section>
+            <section class="panel"><div class="section-heading"><h3>Tugas mendatang</h3><button class="text-link" data-page="Calendar">Lihat semua</button></div><div class="tasks" id="taskList"><div class="task-row"><button class="check" aria-label="Tandai tugas selesai" data-check></button><span class="task-title">Rangkuman bab 4 — Basis Data<small>Basis Data · Prioritas tinggi</small></span><span class="task-due">Besok</span></div><div class="task-row"><button class="check" aria-label="Tandai tugas selesai" data-check></button><span class="task-title">Latihan soal Statistika<small>Statistika · Prioritas sedang</small></span><span class="task-due">28 Des</span></div><div class="task-row"><button class="check" aria-label="Tandai tugas selesai" data-check></button><span class="task-title">Baca materi HCI<small>Interaksi Manusia & Komputer</small></span><span class="task-due">30 Des</span></div></div></section>
+            <section class="panel"><div class="section-heading"><h3>Folder belajarku</h3><button class="text-link" data-action="folder">+ Buat baru</button></div><div class="materials-list"><div class="material-row"><span class="quick-icon mint"><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span></span><span class="material-row-info"><strong>Informatika</strong><small>4 materi · Diperbarui hari ini</small></span><span style="color:#9ba7a2">›</span></div><div class="material-row"><span class="quick-icon yellow"><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span></span><span class="material-row-info"><strong>Basis Data</strong><small>3 materi · Diperbarui kemarin</small></span><span style="color:#9ba7a2">›</span></div></div></section>
+          </div>
+        </div>
+        <div class="demo-note"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span>Prototipe tampilan — angka dan aktivitas di halaman ini adalah data contoh.</div>
+      </div>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navigasi bawah">
+    <button class="active" data-page="Dashboard"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="11" width="7" height="10" rx="2"/><rect x="3" y="14" width="8" height="7" rx="2"/></svg></span>Beranda</button>
+    <button data-page="My Folder"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Folder</button>
+    <button data-page="Skim AI"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3 13.8 9.2 20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8z"/></svg></span>Skim AI</button>
+    <button data-page="Calendar"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>Kalender</button>
+    <button data-page="Profile"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Profil</button>
+  </nav>
+
+  <div class="overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><section class="modal"><div class="modal-top"><div><h2 id="modalTitle"></h2><p id="modalDescription"></p></div><button class="close-modal" id="closeModal" aria-label="Tutup">×</button></div><form id="modalForm"></form></section></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const icons = {
+      check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
+    };
+    const overlay = document.getElementById('modalOverlay');
+    const form = document.getElementById('modalForm');
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+    function openModal(title, description, body, onSubmit) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDescription').textContent = description;
+      form.innerHTML = body;
+      overlay.classList.add('open');
+      const firstInput = form.querySelector('input:not([type="file"])');
+      if (firstInput) setTimeout(() => firstInput.focus(), 40);
+      form.onsubmit = (event) => { event.preventDefault(); onSubmit(new FormData(form)); };
+    }
+    function closeModal() { overlay.classList.remove('open'); form.innerHTML = ''; }
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    overlay.addEventListener('click', event => { if (event.target === overlay) closeModal(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+
+    const actions = {
+      upload() {
+        openModal('Upload materi', 'Pilih dokumen kuliah untuk ditambahkan ke ruang belajarmu. Pemrosesan belum terhubung pada prototipe ini.', '<label class="upload-zone"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v4h16v-4"/></svg></span><strong id="fileName">Klik untuk memilih file</strong><small>Format PDF, PPTX, DOCX</small><input type="file" name="file" accept=".pdf,.pptx,.docx" required></label><div class="modal-actions"><button type="button" class="secondary-button" data-cancel>Batal</button><button class="primary-button" type="submit">Pilih materi</button></div>', data => {
+          const file = data.get('file'); if (!file || !file.name) return;
+          closeModal(); showToast('File “' + file.name + '” dipilih. Upload belum terhubung ke backend.');
+        });
+        const input = form.querySelector('input[type="file"]');
+        input.addEventListener('change', () => { if (input.files[0]) document.getElementById('fileName').textContent = input.files[0].name; });
+        form.querySelector('[data-cancel]').onclick = closeModal;
+      },
+      folder() {
+        openModal('Buat folder baru', 'Kelompokkan materi berdasarkan mata kuliah atau topik.', '<div class="form-field"><label for="folderName">Nama folder</label><input id="folderName" name="name" placeholder="Contoh: Pemrograman Web" required maxlength="60"></div><div class="modal-actions"><button type="button" class="secondary-button" data-cancel>Batal</button><button class="primary-button" type="submit">Buat folder</button></div>', data => {
+          const name = data.get('name').trim(); if (!name) return;
+          closeModal(); showToast('Folder “' + name + '” berhasil dibuat untuk sesi demo ini.');
+        });
+        form.querySelector('[data-cancel]').onclick = closeModal;
+      },
+      task() {
+        openModal('Tambah tugas', 'Catat tugas kuliah dan deadline yang perlu kamu ingat.', '<div class="form-field"><label for="taskName">Nama tugas</label><input id="taskName" name="title" placeholder="Contoh: Rangkuman bab 5" required maxlength="80"></div><div class="form-field"><label for="taskDate">Deadline</label><input id="taskDate" name="deadline" type="date" required></div><div class="modal-actions"><button type="button" class="secondary-button" data-cancel>Batal</button><button class="primary-button" type="submit">Simpan tugas</button></div>', data => {
+          const title = data.get('title').trim(); const date = data.get('deadline'); if (!title || !date) return;
+          const due = new Date(date + 'T12:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+          const row = document.createElement('div'); row.className = 'task-row';
+          const check = document.createElement('button'); check.className = 'check'; check.setAttribute('aria-label','Tandai tugas selesai'); check.setAttribute('data-check','');
+          const text = document.createElement('span'); text.className = 'task-title'; text.textContent = title;
+          const small = document.createElement('small'); small.textContent = 'Tugas baru · Prioritas sedang'; text.appendChild(small);
+          const dueEl = document.createElement('span'); dueEl.className = 'task-due'; dueEl.textContent = due;
+          row.append(check,text,dueEl); document.getElementById('taskList').prepend(row); bindCheck(check);
+          closeModal(); showToast('Tugas ditambahkan ke daftar demo.');
+        });
+        form.querySelector('[data-cancel]').onclick = closeModal;
+      },
+      youtube() {
+        openModal('YouTube Skimmer', 'Masukkan tautan video kuliah. Pemrosesan video belum aktif di prototipe lokal.', '<div class="form-field"><label for="youtubeUrl">URL video YouTube</label><input id="youtubeUrl" name="url" type="url" placeholder="https://youtube.com/watch?v=..." required></div><div class="modal-actions"><button type="button" class="secondary-button" data-cancel>Batal</button><button class="primary-button" type="submit">Periksa tautan</button></div>', data => {
+          const url = data.get('url');
+          if (!/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\//i.test(url)) { showToast('Masukkan tautan YouTube yang valid.'); return; }
+          closeModal(); showToast('Tautan valid. Pemrosesan AI belum terhubung.');
+        });
+        form.querySelector('[data-cancel]').onclick = closeModal;
+      },
+      ai() {
+        openModal('Tanya Skim AI', 'Coba tulis pertanyaan belajar. Asisten AI belum tersambung pada versi tampilan ini.', '<div class="form-field"><label for="aiQuestion">Pertanyaanmu</label><input id="aiQuestion" name="question" placeholder="Jelaskan konsep ini dengan sederhana..." required maxlength="300"></div><div class="modal-actions"><button type="button" class="secondary-button" data-cancel>Tutup</button><button class="primary-button" type="submit">Kirim pertanyaan</button></div>', () => { closeModal(); showToast('Skim AI belum terhubung. Pertanyaan tidak dikirim atau disimpan.'); });
+        form.querySelector('[data-cancel]').onclick = closeModal;
+      },
+      continue() { showToast('Learning Workspace akan tersedia di tahap berikutnya.'); }
+    };
+    document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => actions[button.dataset.action]?.()));
+
+    function bindCheck(button) {
+      button.addEventListener('click', () => {
+        button.classList.toggle('checked');
+        button.innerHTML = button.classList.contains('checked') ? icons.check : '';
+        const count = document.querySelectorAll('#taskList .check.checked').length;
+        document.getElementById('completedCount').textContent = 5 + count;
+        showToast(button.classList.contains('checked') ? 'Tugas ditandai selesai.' : 'Status tugas dikembalikan.');
+      });
+    }
+    document.querySelectorAll('[data-check]').forEach(bindCheck);
+
+    function selectPage(name) {
+      if (name === 'Dashboard') { document.getElementById('sidebar').classList.remove('open'); return; }
+      document.getElementById('sidebar').classList.remove('open');
+      showToast(name + ' belum tersedia pada prototipe tampilan awal.');
+    }
+    document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => selectPage(button.dataset.page)));
+    document.getElementById('menuToggle').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const dark = document.body.classList.contains('dark');
+      localStorage.setItem('brainskim-theme', dark ? 'dark' : 'light');
+      showToast(dark ? 'Mode gelap aktif.' : 'Mode terang aktif.');
+    });
+    if (localStorage.getItem('brainskim-theme') === 'dark') document.body.classList.add('dark');
+    document.getElementById('notificationButton').addEventListener('click', () => showToast('Kamu tidak punya notifikasi baru.'));
+    document.querySelector('.more-button').addEventListener('click', () => showToast('Pengaturan profil akan tersedia di tahap berikutnya.'));
+    document.getElementById('searchInput').addEventListener('input', event => {
+      const query = event.target.value.trim().toLocaleLowerCase('id');
+      const rows = [...document.querySelectorAll('#materialsList .material-row')];
+      let visible = 0;
+      rows.forEach(row => { const match = !query || row.dataset.search.includes(query); row.style.display = match ? 'flex' : 'none'; if (match) visible++; });
+      document.getElementById('emptySearch').style.display = visible ? 'none' : 'block';
+    });
+    const now = new Date();
+    const fmtDate = new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    document.getElementById('currentDate').textContent = fmtDate.format(now);
+    document.querySelector('.welcome-row .eyebrow').textContent = fmtDate.format(now);
+    const hour = now.getHours();
+    document.querySelector('.welcome-row h1').innerHTML = (hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam') + ', Sigit <span aria-hidden="true">' + (hour < 18 ? '☀️' : '🌙') + '</span>';
+  </script>
+</body>
+</html>

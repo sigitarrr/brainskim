@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation'
 import { useState, type ChangeEvent } from 'react'
 import { buang, kecilin } from '@/lib/berkas'
 import { idBaru, rapikan, selesai, ubah, type Matkul } from '@/lib/data'
+import { kepala } from '@/lib/akun'
 import { BATAS_FOTO, FOTO, gabung, type Kebaca } from '@/lib/jadwal'
 import { HARI, kelar, pendek, tawaran, titik, waktu } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
@@ -35,12 +36,12 @@ function Isian() {
     setSalah('')
     setHasil('')
     if (!FOTO.includes(f.type)) return setSalah('Pakai foto JPG, PNG, WEBP, atau file PDF.')
-    if (f.type === 'application/pdf' && f.size > BATAS_FOTO) return setSalah('PDF-nya lebih dari 10 MB. Coba difoto aja jadwalnya.')
+    if (f.type === 'application/pdf' && f.size > BATAS_FOTO) return setSalah('PDF-nya lebih dari 4 MB. Coba difoto aja jadwalnya.')
     setBaca(true)
     try {
       const form = new FormData()
       form.set('foto', await kecilin(f).catch(() => { throw new Error('Fotonya nggak bisa dibuka. Coba foto lain.') }))
-      const r = await fetch('/api/jadwal', { method: 'POST', body: form })
+      const r = await fetch('/api/jadwal', { method: 'POST', headers: await kepala(), body: form })
       const x: (Kebaca & { pesan?: string }) | null = await r.json().catch(() => null)
       if (!r.ok || !x?.matkul) throw new Error(x?.pesan ?? 'Skim lagi bermasalah. Coba lagi.')
       setBaris(b => gabung(b, x.matkul, idBaru))

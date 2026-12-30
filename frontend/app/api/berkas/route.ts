@@ -1,19 +1,11 @@
 import { adaB2, daftar, hapus, link } from '@/lib/b2'
 import { JATAH, MAKS } from '@/lib/jenis'
 import { gagal } from '@/lib/gemini-kirim'
+import { siapa } from '@/lib/jatah'
 
 const PENUH = 9.5e9 // jatah gratis B2 10 GB buat semua orang, disisain dikit
 let total = { jumlah: 0, kapan: 0 }
 const jumlah = (x: Record<string, number>) => Object.values(x).reduce((a, b) => a + b, 0)
-
-// Yang minta siapa? Ditanyain ke Supabase, bukan percaya kata browsernya.
-async function siapa(minta: Request) {
-  const tiket = minta.headers.get('authorization')
-  if (!tiket) return null
-  const r = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/user`, { headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, authorization: tiket }, cache: 'no-store' })
-  const id = r.ok ? (await r.json()).id : null
-  return typeof id === 'string' && /^[\w-]{10,60}$/.test(id) ? id : null
-}
 
 export async function POST(minta: Request) {
   if ((minta.headers.get('sec-fetch-site') ?? 'same-origin') !== 'same-origin') return gagal(403, 'Nggak boleh dari sini.')

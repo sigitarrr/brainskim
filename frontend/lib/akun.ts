@@ -15,6 +15,8 @@ export const useAkun = () => useSyncExternalStore(f => { pendengar.add(f); retur
 export const lagiLogin = () => baca().status !== 'tamu'
 
 const awan = () => import('./awan.ts')
+// Tanda pengenal buat dikirim ke server. Kosong kalau nggak login.
+export const kepala = async (): Promise<Record<string, string>> => { const t = dasar() && await awan().then(a => a.tiket()).catch(() => null); return t ? { authorization: `Bearer ${t}` } : {} }
 export const masukGoogle = () => awan().then(a => a.masuk())
 // Dipanggil waktu halaman Masuk kebuka: balik dari Google, atau udah login tapi isi browsernya kosong
 export const balikGoogle = () => /[?&#](code|error)=/.test(location.search + location.hash)

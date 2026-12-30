@@ -1,9 +1,11 @@
 // Obrolan sama Skim. Jawaban yang lagi jalan disimpan di sini, jadi tetap lanjut walau pindah menu.
 import { useSyncExternalStore } from 'react'
+import { kepala } from './akun.ts'
 import { laju, potong } from './alir.ts'
 import { ambil, macam } from './berkas.ts'
 import { baca, CONTOH, idBaru, materiKe, ubah, type Berkas, type Data, type Obrolan, type Ucapan } from './data.ts'
 import { BATAS } from './gemini.ts'
+import { dasar } from './sinkron.ts'
 import { tenang } from './lempar.ts'
 import { bacaMateri, type Materi } from './materi.ts'
 
@@ -41,6 +43,7 @@ async function keluarkan(id: string, isi: () => string, selesai: () => boolean, 
   }
 }
 
+const LANGSUNG = 4e6 // server gratisnya nolak kiriman di atas 4,5 MB
 const cari = (id: string | null) => baca()?.obrolan?.find(o => o.id === id)
 const ganti = (id: string, f: (o: Obrolan) => Obrolan) => ubah(d => ({ obrolan: d.obrolan?.map(o => o.id === id ? f(o) : o) }))
 
@@ -141,13 +144,16 @@ async function alirkan(id: string, pesan: Ucapan[], dibaca: Berkas[], punya: num
     form.set('pesan', JSON.stringify(pesan))
     if (materi) form.set('bentuk', 'materi')
     // file dulu baru video, urutannya sama kayak yang disusun server
+    const asli = dibaca.filter(b => !b.yt), lewatAkun = !!dasar() && asli.reduce((a, b) => a + b.ukuran, 0) > LANGSUNG
+    const siap = lewatAkun ? await import('./titip.ts').then(t => t.pastikan(asli.map(b => b.id))).catch(() => { throw new Error('Filenya belum bisa dikirim ke akunmu. Cek internet dan sisa tempatmu di Profil, terus coba lagi.') }) : []
     for (const b of dibaca.toSorted((a, b) => +!!a.yt - +!!b.yt)) {
       if (b.yt) { form.append('video', `${b.yt} ${b.nama}`); file.push(b); continue }
+      if (lewatAkun) { if (siap.includes(b.id)) { form.append('simpanan', `${b.id} ${b.nama}`); file.push(b) } continue }
       const isi = await ambil(b.id).catch(() => undefined)
       if (isi) { form.append('file', isi, b.nama); file.push(b) }
     }
     if (punya && !file.length) throw new Error(materi ? 'File aslinya belum bisa dibuka. Cek internetmu, atau buka di perangkat tempat kamu upload.' : 'File aslinya belum bisa dibuka. Cek internetmu, atau pilih Tanpa materi.')
-    const r = await fetch('/api/skim', { method: 'POST', body: form, signal: henti.signal })
+    const r = await fetch('/api/skim', { method: 'POST', headers: await kepala(), body: form, signal: henti.signal })
     if (!r.ok) throw new Error((await r.json().catch(() => null))?.pesan ?? 'Skim lagi bermasalah. Coba lagi.')
     const aliran = r.body!.getReader(), dekode = new TextDecoder()
     for (;;) {

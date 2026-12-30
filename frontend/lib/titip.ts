@@ -24,6 +24,25 @@ export async function unduh(id: string): Promise<Blob | undefined> {
   return f
 }
 
+async function naikin(id: string, f: Blob) {
+  const { url } = await minta({ aksi: 'taruh', id, ukuran: f.size }), r = await fetch(url, { method: 'PUT', body: f })
+  if (!r.ok) throw new Gagal(r.status)
+}
+// File yang mau dibaca Skim lewat akun harus udah ada di sana. Balikin id yang siap. Kuncinya sama kayak titipin, jadi nunggu kiriman yang lagi jalan.
+export async function pastikan(id: string[]) {
+  const kerja = async () => {
+    const { file } = await minta({ aksi: 'daftar' }) as { file: Record<string, number> }, siap: string[] = []
+    if (id.some(x => !(x in file))) await samain() // keterangannya duluan, biar nggak dikira yatim sama perangkat lain
+    for (const x of id) {
+      const f = x in file ? null : await ambilSini(x)
+      if (f) await naikin(x, f)
+      if (f || x in file) siap.push(x)
+    }
+    return siap
+  }
+  return navigator.locks ? await navigator.locks.request('brainskim-titip', kerja) : kerja()
+}
+
 let beres = '', jalan = false, jam: ReturnType<typeof setTimeout> | undefined, gagal = 0
 const keadaan = () => `${dasar()?.uid} ${semuaId(baca()).sort()}`
 export async function titipin() {
@@ -43,8 +62,7 @@ export async function titipin() {
     sisa = belum.length
     for (const [x, f] of belum) {
       aturAkun({ file: 'naik', sisa })
-      const { url } = await minta({ aksi: 'taruh', id: x, ukuran: f.size }), r = await fetch(url, { method: 'PUT', body: f })
-      if (!r.ok) throw new Gagal(r.status)
+      await naikin(x, f)
       sisa--
     }
     beres = kini; gagal = 0

@@ -4,7 +4,7 @@ import { MODEL } from './gemini.ts'
 import { bacaJam, HARI } from './tanggal.ts'
 
 export const FOTO = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
-export const BATAS_FOTO = 10 * 1024 * 1024
+export const BATAS_FOTO = 4 * 1024 * 1024 // server gratisnya nolak kiriman di atas 4,5 MB
 export const PALING_BANYAK = 20
 export type Kebaca = { matkul: Omit<Matkul, 'id'>[]; ragu: string[] }
 

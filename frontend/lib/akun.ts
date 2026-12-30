@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 import { dasar } from './sinkron.ts'
 
 // keluar: datanya milik akun, tapi loginnya udah habis. Tetap bisa dipakai, cuma belum kesimpan ke akun.
-export type Akun = { email: string | null; status: 'tamu' | 'nyimpen' | 'aman' | 'gagal' | 'keluar'; pesan?: string }
+export type Akun = { email: string | null; status: 'tamu' | 'nyimpen' | 'aman' | 'gagal' | 'keluar'; pesan?: string; file?: 'naik' | 'aman' | 'gagal' | 'penuh'; sisa?: number }
 export const ADA_GOOGLE = !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
 const awal: Akun = { email: null, status: 'tamu' }

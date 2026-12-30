@@ -1,24 +1,8 @@
 // Isi file dosen disimpan di IndexedDB, keterangannya (nama, pertemuan) ikut data biasa.
-export const JENIS: Record<string, string> = {
-  pdf: 'application/pdf',
-  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  jpg: 'image/jpeg', // foto papan tulis, selalu dari kecilin()
-  txt: 'text/plain;charset=utf-8', // catatan yang diketik di sini
-}
-const MB = 1024 * 1024
-export const JATAH = 500 * MB
-export const ukuran = (b: number) => b < MB ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / MB).toFixed(1).replace('.', ',')} MB`
-export const jenis = (nama: string) => nama.split('.').pop()!.toLowerCase()
-// video YouTube nggak punya akhiran nama, yang disimpan cuma ID-nya
-export const macam = (b: { nama: string; yt?: string }) => b.yt ? 'yt' : jenis(b.nama)
-
-export function tolak(f: { name: string; size: number }) {
-  if (!Object.hasOwn(JENIS, jenis(f.name))) return `${f.name} nggak bisa. Pakai PDF, DOCX, PPTX, atau foto.`
-  if (!f.size) return `${f.name} kosong, coba unduh ulang dari dosennya.`
-  if (f.size > 20 * MB) return `${f.name} lebih dari 20 MB.`
-  return null
-}
+// Kalau login, filenya dititipin juga ke akun (lib/titip.ts), jadi bisa diambil dari perangkat lain.
+import { jenis, JENIS } from './jenis.ts'
+import { dasar } from './sinkron.ts'
+export * from './jenis.ts'
 
 export // Foto dikecilin dulu di browser: kirimnya cepat, dan info lokasi di dalam fotonya ikut hilang
 async function kecilin(f: File): Promise<Blob> {
@@ -51,13 +35,16 @@ async function kerja<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBR
   } finally { db.close() }
 }
 export const taruh = (isi: [id: string, file: Blob][]) => kerja('readwrite', s => { isi.forEach(([id, f]) => s.put(f, id)) })
-export const ambil = (id: string) => kerja<Blob | undefined>('readonly', s => s.get(id))
+export const ambilSini = (id: string) => kerja<Blob | undefined>('readonly', s => s.get(id))
+// Nggak ada di browser ini? Diambil dari akunnya.
+export const ambil = async (id: string) => await ambilSini(id).catch(() => undefined) ?? (dasar() ? (await import('./titip.ts')).unduh(id) : undefined)
 export const buang = (id: string[]) => kerja('readwrite', s => { id.forEach(x => s.delete(x)) })
 export const kosongkan = () => kerja('readwrite', s => { s.clear() })
 
-// PDF dan foto dibuka di tab baru, sisanya diunduh. Balikin false kalau filenya sudah nggak ada di browser.
+// PDF dan foto dibuka di tab baru, sisanya diunduh. Balikin false kalau filenya nggak ketemu.
 export async function bukaFile(id: string, nama: string, hal = '') {
   const tab = ['pdf', 'jpg'].includes(jenis(nama)) ? window.open('') : null // dibuka sebelum await biar nggak diblokir
+  if (tab) tab.document.body.textContent = 'Lagi dibuka...'
   const f = await ambil(id).catch(() => undefined)
   if (!f) { tab?.close(); return false }
   // jenisnya dari akhiran nama, bukan dari file, supaya isi HTML nggak pernah dijalankan

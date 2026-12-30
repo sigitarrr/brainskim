@@ -131,6 +131,8 @@ export function tebak(d: Data, nama: string, kini: Date): { matkul: string; ke: 
   return { matkul: m.id, ke: angka >= 1 && angka <= UAS ? angka : terakhir(d, m, kini) || 1 }
 }
 
+// file yang isinya beneran disimpan: contoh sama video YouTube nggak punya isi
+export const semuaId = (d: Data | null | undefined) => d ? [d, ...d.arsip ?? []].flatMap(s => s.berkas.filter(b => b.id !== CONTOH && !b.yt).map(b => b.id)) : []
 export const terpakai = (d: Data) => [d, ...d.arsip ?? []].reduce((a, s) => a + s.berkas.reduce((b, f) => b + f.ukuran, 0), 0)
 export const namaSemester = (s: Pick<Data, 'semester' | 'mulai'>) => s.semester ? `Semester ${s.semester}` : s.mulai ? `Mulai ${waktu(s.mulai).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}` : 'Semester ini'
 // Tuker semester yang lagi dibuka sama salah satu arsip, atau mulai yang baru kalau id-nya null.

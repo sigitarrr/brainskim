@@ -21,7 +21,7 @@ const sosmed = [
   ['GitHub', '', 'https://github.com/sigitarrr'],
 ]
 const tanya = [
-  ['BrainSkim gratis?', 'Iya. Kamu bisa nyimpen materi sampai 500 MB.'],
+  ['BrainSkim gratis?', 'Iya. Kamu bisa nyimpen materi sampai 200 MB.'],
   ['Fileku bisa dilihat orang lain?', 'Nggak. File aslinya disimpan di browsermu sendiri. Tapi buat dirangkum, isinya dikirim ke AI Google.'],
   ['Bisa dipakai di iPhone?', 'Bisa. Buka lewat browser di iPhone, Android, atau laptop. Nggak perlu instal.'],
   ['File apa aja yang bisa masuk?', 'PDF, DOCX, dan PPTX, maksimal 20 MB per file. PDF hasil scan juga bisa.'],

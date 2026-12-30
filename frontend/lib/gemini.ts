@@ -1,5 +1,5 @@
 // Penyambung ke Gemini, cuma dipakai di server. Bentuk permintaannya dari aistudio.google.com/docs/text-generation
-import { JENIS, jenis } from './berkas.ts'
+import { JENIS, jenis } from './jenis.ts'
 import { SKEMA, SURUH_MATERI } from './materi.ts'
 import { idYoutube, linkVideo } from './youtube.ts'
 

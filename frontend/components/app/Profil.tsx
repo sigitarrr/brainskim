@@ -27,7 +27,7 @@ export function Profil() {
     else kosongkan().then(() => simpan(null), () => kabar('Gagal dihapus. Tutup tab BrainSkim yang lain, terus coba lagi.'))
   } })
   const google = () => { masukGoogle().catch(() => kabar('Nggak bisa nyambung ke Google. Cek internetmu, terus coba lagi.')) }
-  const pergi = () => buka({ jenis: 'yakin', judul: 'Keluar dari akun?', teks: 'Datamu aman di akun. File aslinya tetap di browser ini, dan kebuka lagi kalau kamu masuk di sini.', tombol: 'Keluar', lanjut: () => { stop(); keluar().catch(() => kabar('Belum bisa keluar, masih ada yang belum kesimpan ke akunmu. Cek internetmu dulu.')) } })
+  const pergi = () => buka({ jenis: 'yakin', judul: 'Keluar dari akun?', teks: 'Datamu aman di akun. Tinggal masuk lagi kalau mau buka.', tombol: 'Keluar', lanjut: () => { stop(); keluar().catch(() => kabar('Belum bisa keluar, masih ada yang belum kesimpan ke akunmu. Cek internetmu dulu.')) } })
   const { semester, mulaiBaru } = useSemester()
   const hapusArsip = (a: Arsip) => buka({ jenis: 'yakin', judul: `Hapus ${namaSemester(a)}?`, teks: `${a.matkul.length} matkul dan ${a.berkas.length} file di dalamnya hilang. Nggak bisa dibalikin.`, tombol: 'Hapus', lanjut: () => {
     ubah(d => ({ arsip: d.arsip?.filter(x => x.id !== a.id) }))
@@ -48,8 +48,8 @@ export function Profil() {
       <section className="kartu kuning identitas" data-k><b className="merah">{data.nama[0].toUpperCase()}</b><div><h2>{data.nama}</h2><p>{data.kampus ?? 'Jurusan dan kampus belum diisi'}</p><p>{data.semester ? `Semester ${data.semester}` : mingguKe(data, kini)}</p></div></section>
       <ul className="angka" data-k><li className="hijau"><strong>{penuh}%</strong>materi lengkap</li><li><strong>{tepat}</strong>tugas tepat waktu</li><li className="kuning"><strong>{data.berkas.length}</strong>file tersimpan</li></ul>
       <section className="kartu b-datamu" data-k><h2>Datamu</h2>
-        <div><div className="meter" role="progressbar" aria-label="Tempat terpakai" aria-valuenow={Math.round(pakai / JATAH * 100)}><i style={{ width: `${pakai / JATAH * 100}%` }} /></div><p>{pakai ? ukuran(pakai) : '0 MB'} terpakai dari 500 MB</p></div>
-        <p>{akun.email ? <><strong>File aslinya masih di browser ini aja.</strong> Simpan cadangan biar aman.</> : <><strong>Cuma ada di browser ini.</strong> Simpan cadangan biar aman, atau buat pindah ke perangkat lain.</>}</p>
+        <div><div className="meter" role="progressbar" aria-label="Tempat terpakai" aria-valuenow={Math.round(pakai / JATAH * 100)}><i style={{ width: `${pakai / JATAH * 100}%` }} /></div><p>{pakai ? ukuran(pakai) : '0 MB'} terpakai dari 200 MB</p></div>
+        <p>{akun.email ? { aman: <><strong>File aslinya juga ada di akunmu.</strong> Bisa dibuka dari HP atau laptop lain.</>, naik: <><strong>{akun.sisa} file lagi dikirim ke akunmu.</strong> Jangan ditutup dulu ya.</>, gagal: <><strong>File aslinya belum kekirim semua.</strong> Nanti dicoba lagi sendiri.</>, penuh: <><strong>Tempat di akunmu penuh.</strong> File yang baru cuma ada di browser ini.</>, '': <><strong>File aslinya masih di browser ini aja.</strong> Simpan cadangan biar aman.</> }[akun.file ?? ''] : <><strong>Cuma ada di browser ini.</strong> Simpan cadangan biar aman, atau buat pindah ke perangkat lain.</>}</p>
         <div className="b-dua"><button className="tombol putih hijau" disabled={sibuk} onClick={cadangkan}>{sibuk ? 'Lagi disiapin...' : 'Simpan cadangan'}</button><Pulihkan className="tombol putih" kabar={kabar} yakin={lanjut => buka({ jenis: 'yakin', judul: 'Pulihkan cadangan?', teks: 'Isi yang sekarang diganti semua sama isi cadangan.', tombol: 'Pulihkan', lanjut })} /></div>
         <p className="b-bawah"><Pindah href="/privasi">Privasi</Pindah><button onClick={hapus}>Hapus semua data</button></p></section>
       <div className="kanan">

@@ -1,4 +1,4 @@
-import { tolak } from '@/lib/berkas'
+import { tolak } from '@/lib/jenis'
 import { BATAS, periksa, saring, susun } from '@/lib/gemini'
 import { gagal, jaga, kirimGemini } from '@/lib/gemini-kirim'
 import { sahId } from '@/lib/youtube'

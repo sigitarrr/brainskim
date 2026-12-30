@@ -1,6 +1,6 @@
 // Cadangan jadi satu file: tanda, panjang keterangan, keterangan (JSON), terus isi semua file disambung.
 // Potongannya dibaca pakai slice, jadi cadangan 500 MB nggak perlu masuk memori sekaligus.
-import { baca, CONTOH, simpan, type Arsip, type Data, type Matkul } from './data.ts'
+import { baca, semuaId, simpan, type Arsip, type Data, type Matkul } from './data.ts'
 import { ambil, buang, macam, taruh } from './berkas.ts'
 import { rapihMateri, type Materi } from './materi.ts'
 import { sahId } from './youtube.ts'
@@ -67,7 +67,6 @@ export function sahData(x: any): Data | null {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-const semuaId = (d: Data | null | undefined) => d ? [d, ...d.arsip ?? []].flatMap(s => s.berkas.filter(b => b.id !== CONTOH && !b.yt).map(b => b.id)) : []
 
 // balikin jumlah file yang isinya udah nggak ada di browser, biar bisa dikabarin
 export async function unduhCadangan(kini: Date) {

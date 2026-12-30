@@ -297,8 +297,9 @@ function Catatan({ matkul, ke, lama, teks = '' }: { matkul: string; ke: number; 
     if (sibuk) return
     setSibuk(true)
     const file = new Blob([isi.trim()], { type: 'text/plain' })
-    const b: Berkas = { id: lama?.id ?? idBaru(), nama: lama?.nama ?? `Catatan ${ke ? acaraKe(m, ke) ?? `pertemuan ${ke}` : m.nama}.txt`, ukuran: file.size, matkul, ke, masuk: lama?.masuk ?? new Date().toISOString() }
-    try { await taruh([[b.id, file]]); ubah(d => ({ berkas: [...d.berkas.filter(x => x.id !== b.id), b], ...(lama && d.materi?.[`${matkul}:${ke}`] && { materi: { ...d.materi, [`${matkul}:${ke}`]: { ...d.materi[`${matkul}:${ke}`], usang: true } } }) })) } catch { setSibuk(false); return setGagal('Gagal disimpan, kemungkinan memori browsermu penuh.') }
+    const b: Berkas = { id: idBaru(), nama: lama?.nama ?? `Catatan ${ke ? acaraKe(m, ke) ?? `pertemuan ${ke}` : m.nama}.txt`, ukuran: file.size, matkul, ke, masuk: lama?.masuk ?? new Date().toISOString() }
+    try { await taruh([[b.id, file]]); ubah(d => ({ berkas: [...d.berkas.filter(x => x.id !== lama?.id), b], ...(lama && d.dibuka === lama.id && { dibuka: b.id }), ...(lama && d.materi?.[`${matkul}:${ke}`] && { materi: { ...d.materi, [`${matkul}:${ke}`]: { ...d.materi[`${matkul}:${ke}`], usang: true } } }) })) } catch { setSibuk(false); return setGagal('Gagal disimpan, kemungkinan memori browsermu penuh.') }
+    if (lama) buang([lama.id]).catch(() => {})
     buka(null)
     kabar(lama ? 'Catatannya udah diganti.' : `Catatannya masuk ke ${m.nama}.`)
   }
@@ -343,7 +344,7 @@ function FormUpload({ file = [], matkul, ke, foto }: { file?: File[]; matkul?: s
   }
   const m = data.matkul.find(x => x.id === di.matkul)!
   const total = terpakai(data) + pilih.reduce((a, f) => a + f.size, 0)
-  const salah = pilih.map(tolak).find(Boolean) ?? (total > JATAH ? 'Tempat 500 MB-mu nggak cukup. Hapus file lama dulu ya.' : null) ?? gagal
+  const salah = pilih.map(tolak).find(Boolean) ?? (total > JATAH ? 'Tempat 200 MB-mu nggak cukup. Hapus file lama dulu ya.' : null) ?? gagal
 
   // disimpan ke pertemuannya, terus langsung ke halaman ringkasan karena itu yang dicari
   function kirimVideo() {
@@ -402,7 +403,7 @@ export function useLihat() {
       const f = await ambil(b.id).catch(() => undefined)
       if (f) { ubah(() => ({ dibuka: b.id })); return buka({ jenis: 'catatan', matkul: b.matkul, ke: b.ke, lama: b, teks: await f.text() }) }
     }
-    if (await bukaFile(b.id, b.nama, hal)) ubah(() => ({ dibuka: b.id })); else kabar('File aslinya nggak ada di perangkat ini. Buka di perangkat tempat kamu upload, atau upload ulang.')
+    if (await bukaFile(b.id, b.nama, hal)) ubah(() => ({ dibuka: b.id })); else kabar('File aslinya belum bisa dibuka. Cek internetmu, atau buka di perangkat tempat kamu upload.')
   }
 }
 // asal: tulis matkul dan pertemuannya, dipakai di hasil cari karena nama filenya sering kembar

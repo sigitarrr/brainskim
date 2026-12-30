@@ -5,6 +5,7 @@ import { aturAkun } from './akun.ts'
 import { kolom, type Isi, type Tabel } from './baris.ts'
 import { buang, kosongkan } from './berkas.ts'
 import { dengar, simpan } from './data.ts'
+import { kosongin, lupain, titipin } from './titip.ts'
 import { dasar, kotor, simpanDasar, sinkron, type Gudang } from './sinkron.ts'
 
 const klien = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { flowType: 'pkce', detectSessionInUrl: true } })
@@ -36,11 +37,12 @@ const gudang = (uid: string): Gudang => ({
 })
 
 const namaDari = (u: User) => { const m = u.user_metadata, n = String(m?.given_name || m?.full_name || m?.name || u.email?.split('@')[0] || '').trim(); return n.split(/\s+/)[0].slice(0, 20) || 'Kamu' }
+export const tiket = async () => (await klien.auth.getSession()).data.session?.access_token
 const pengguna = async () => (await klien.auth.getSession()).data.session?.user
 // Satu-satu aja, walau BrainSkim kebuka di banyak tab
 const antre = <T>(f: () => Promise<T>): Promise<T> => navigator.locks ? navigator.locks.request('brainskim-awan', f) as Promise<T> : f()
 
-async function bersih() { await kosongkan().catch(() => {}); simpanDasar(null); simpan(null); await klien.auth.signOut({ scope: 'local' }).catch(() => {}); aturAkun({ email: null, status: 'tamu' }) }
+async function bersih() { lupain(); await kosongkan().catch(() => {}); simpanDasar(null); simpan(null); await klien.auth.signOut({ scope: 'local' }).catch(() => {}); aturAkun({ email: null, status: 'tamu' }) }
 
 export async function samain() {
   return antre(async () => {
@@ -60,7 +62,7 @@ let jam: ReturnType<typeof setTimeout> | undefined, gagal = 0, terakhir = 0, hid
 function jadwal(ms: number) {
   clearTimeout(jam)
   jam = setTimeout(async () => {
-    try { terakhir = Date.now(); await samain(); gagal = 0; if (dasar() && kotor() && await pengguna()) jadwal(1500) } catch {
+    try { terakhir = Date.now(); await samain(); gagal = 0; if (dasar() && await pengguna()) { if (kotor()) jadwal(1500); else void titipin() } } catch {
       aturAkun({ status: 'gagal', pesan: navigator.onLine ? 'Lagi nggak bisa nyambung.' : 'Kamu lagi offline.' })
       jadwal(Math.min(5000 * 2 ** gagal++, 300_000))
     }
@@ -103,12 +105,13 @@ export async function keluar() {
   if (kotor()) throw new Error('belum kesimpan')
   await antre(async () => {
     await klien.auth.signOut({ scope: 'local' }).catch(() => {}) // duluan, biar tab lain nggak keburu ngunduh lagi
-    simpanDasar(null); simpan(null)
-    aturAkun({ email: null, status: 'tamu' })
+    lupain(); simpanDasar(null); simpan(null)
+    aturAkun({ email: null, status: 'tamu', file: undefined })
   })
 }
 export async function hapus() {
   const u = await pengguna()
   if (!u) throw new Error('belum login')
+  await kosongin()
   await antre(async () => { cek(await klien.from('pengguna').delete().eq('id', u.id)); await bersih() })
 }

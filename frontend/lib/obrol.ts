@@ -101,7 +101,7 @@ async function alirkan(id: string, pesan: Ucapan[], sumber: string | null, mater
       const isi = await ambil(b.id).catch(() => undefined)
       if (isi) { form.append('file', isi, b.nama); file.push(b) }
     }
-    if (punya.length && !file.length) throw new Error(materi ? 'File aslinya nggak ada di perangkat ini. Buka di perangkat tempat kamu upload, atau upload ulang.' : 'File aslinya nggak ada di perangkat ini. Upload ulang, atau pilih Tanpa materi.')
+    if (punya.length && !file.length) throw new Error(materi ? 'File aslinya belum bisa dibuka. Cek internetmu, atau buka di perangkat tempat kamu upload.' : 'File aslinya belum bisa dibuka. Cek internetmu, atau pilih Tanpa materi.')
     const r = await fetch('/api/skim', { method: 'POST', body: form, signal: henti.signal })
     if (!r.ok) throw new Error((await r.json().catch(() => null))?.pesan ?? 'Skim lagi bermasalah. Coba lagi.')
     const aliran = r.body!.getReader(), dekode = new TextDecoder()

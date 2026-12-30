@@ -2,8 +2,8 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ambil, buang, bukaFile, JATAH, macam, siapkan, taruh, tolak, ukuran } from '@/lib/berkas'
-import { belumMasuk, CONTOH, idBaru, rapikan, singkat, status, tandai, tebak, ubah, acaraKe, aturAcara, selesai, terpakai, type Acara, type Berkas, type Matkul, type Tugas } from '@/lib/data'
-import { beda, HARI, iso, jadwalKe, libur, pendek, tawaran, sebut, tambah, titik, UAS, waktu } from '@/lib/tanggal'
+import { belumMasuk, CONTOH, idBaru, namaSemester, rapikan, singkat, status, tandai, tanyaMasuk, tebak, ubah, acaraKe, aturAcara, selesai, terpakai, type Acara, type Berkas, type Matkul, type Tugas } from '@/lib/data'
+import { beda, HARI, iso, jadwalKe, kelar, libur, pendek, tawaran, sebut, tambah, titik, UAS, waktu } from '@/lib/tanggal'
 import { ringkas } from '@/lib/obrol'
 import { bagiLogo } from '@/lib/logo'
 import { maskot, type Pose } from '@/lib/maskot'
@@ -14,6 +14,7 @@ import { IsiJam } from './IsiJam'
 import { KartuVideo } from './KartuVideo'
 import { Penanda } from './Penanda'
 import { useRuang, type Jendela } from './ruang'
+import { useSemester } from './semester'
 
 function Bingkai({ judul, pose, kirim, children }: { judul: string; pose?: Pose; kirim?: () => void; children: ReactNode }) {
   const { buka } = useRuang()
@@ -64,6 +65,7 @@ export function JendelaBuka({ isi }: { isi: Jendela }) {
   if (isi.jenis === 'upload' || isi.jenis === 'tanpa') return <FormFolder />
   if (isi.jenis === 'profil') return <FormProfil />
   if (isi.jenis === 'masuk') return <KapanMasuk />
+  if (isi.jenis === 'lagi') return <MasukLagi />
   if (isi.jenis === 'pertemuan') return <Pertemuan {...isi} />
   return <Yakin {...isi} />
 }
@@ -90,6 +92,35 @@ function KapanMasuk() {
         <button type="button" onClick={() => pilih(kini)}><strong>{tgl(kini)}</strong>Udah bener, kampusku beda</button>
       </div>
       <button type="button" className="b-tautan" onClick={() => { buka(null); router.push('/jadwal') }}>Isi tanggal lain</button>
+    </Bingkai>
+  )
+}
+
+// Habis semester kelar: tanya masuk lagi kapan. Kalau tanggalnya udah sampai, ajak isi jadwal baru.
+function MasukLagi() {
+  const { data, kini, buka, kabar } = useRuang(), { semester, lagi } = useSemester()
+  const [tgl, setTgl] = useState(lagi ?? ''), [salah, setSalah] = useState('')
+  const [sampai] = useState(() => tanyaMasuk(data, kini) === 'mulai')
+  const nanti = () => { ubah(() => ({ tanyaLagi: iso(tambah(kini, 7)) })); buka(null) }
+  if (sampai) return (
+    <Bingkai judul="Kuliah udah mulai lagi!" pose="senang" kirim={() => { buka(null); semester(null) }}>
+      <p>Isi jadwal barunya, yuk. {namaSemester(data)} disimpan utuh dan bisa dibuka lagi dari Profil.</p>
+      <div className="pilihan"><button type="button" className="tombol putih" onClick={nanti}>Nanti aja</button><button className="tombol">Isi jadwal baru</button></div>
+    </Bingkai>
+  )
+  function kirim() {
+    const d = waktu(tgl)
+    if (!kelar({ mulai: data.mulai, libur: data.libur }, d)) return setSalah('Itu masih semester yang kemarin.')
+    if (beda(d, kini) > 366) return setSalah('Kejauhan. Cek lagi tahunnya.')
+    ubah(() => ({ berikut: tgl, tanyaLagi: undefined }))
+    buka(null)
+    kabar(`Oke, masuk lagi ${pendek(d)}. Sampai situ kalendernya libur.`)
+  }
+  return (
+    <Bingkai judul="Libur! Masuk lagi kapan?" pose="tidur" kirim={kirim}>
+      <div className="isian"><label>Tanggal masuk semester depan<input type="date" value={tgl} required onChange={e => { setSalah(''); setTgl(e.target.value) }} /></label></div>
+      <p className={salah ? 'salah' : 'b-pesan'} role="alert">{salah || 'Semua pertemuan semester ini udah lewat.'}</p>
+      <div className="pilihan"><button type="button" className="tombol putih" onClick={nanti}>Belum tau</button><button className="tombol">Simpan</button></div>
     </Bingkai>
   )
 }

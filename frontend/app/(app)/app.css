@@ -585,3 +585,6 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
 @media (min-width:1101px),(min-width:701px) and (orientation:landscape){.b-cara:not(:has(>:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))}}
 .b-tamat .nama-tugas{max-width:calc(100% - 13rem)}.b-tamat .nama-tugas .b-tautan{align-self:center;display:inline;min-height:0;padding:0;vertical-align:baseline;font-size:inherit;line-height:inherit;margin-left:.3rem}
 @media (max-width:700px),(max-width:1100px) and (orientation:portrait){.b-tamat .nama-tugas{max-width:calc(100% - 165px)}.b-tamat .nama-tugas .b-tautan{display:block;margin:4px 0 0}}
+.app .b-pesan{padding:.55rem 0;border:2.5px solid transparent;border-inline:0}
+.b-tamat .nama-tugas>.b-tautan{margin-left:1.1rem}.b-tamat .nama-tugas span .b-tautan{display:inline;margin:0}
+@media (max-width:700px),(max-width:1100px) and (orientation:portrait){.b-tamat .nama-tugas>.b-tautan{margin-left:0}}

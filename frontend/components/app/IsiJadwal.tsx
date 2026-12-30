@@ -62,7 +62,7 @@ function Isian() {
     const ikut = (x: { matkul: string | null }) => hilang.some(m => m.id === x.matkul)
     const file = data.berkas.filter(ikut), tugas = data.tugas.filter(ikut)
     const lanjut = () => {
-      ubah(d => { const { berkas } = rapikan({ ...d, mulai: mulai || null, libur, matkul: isi, berkas: d.berkas.filter(b => !ikut(b)) }, kini); return { mulai: mulai || null, libur, matkul: isi, berkas, tugas: d.tugas.filter(t => !ikut(t)) } })
+      ubah(d => { const { berkas } = rapikan({ ...d, mulai: mulai || null, libur, matkul: isi, berkas: d.berkas.filter(b => !ikut(b)) }, kini); return { mulai: mulai || null, yakinMulai: mulai || undefined, libur, matkul: isi, berkas, tugas: d.tugas.filter(t => !ikut(t)) } })
       if (file.length) buang(file.map(b => b.id)).catch(() => {})
       kabar((data.matkul.length ? 'Jadwalnya udah diganti.' : `${isi.length} folder udah jadi!`) + (mulai ? '' : ' Kelasnya muncul di Kalender kalau tanggal masuknya udah diisi.'))
       router.push(data.matkul.length ? '/profil' : '/folder')

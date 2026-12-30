@@ -1,5 +1,5 @@
 import type { Materi } from './materi.ts'
-import { beda, hariKe, iso, jadwalKe, libur, minggu, UAS, UTS, waktu, type Libur } from './tanggal.ts'
+import { beda, hariKe, iso, jadwalKe, kelar, libur, minggu, UAS, UTS, waktu, type Libur } from './tanggal.ts'
 
 // hari null = folder tanpa jadwal (organisasi, lomba), filenya masuk pertemuan 0
 // sampai kosong = dikira 100 menit (2 SKS). acara: pertemuan yang isinya diganti, '' = UTS atau UAS bawaannya dijadiin materi biasa
@@ -12,10 +12,11 @@ export type Obrolan = { id: string; judul: string; matkul: string | null; kapan:
 // tanpa: pertemuan yang dosennya nggak ngasih materi, ditulis "idMatkul:pertemuan"
 // materi: bahan belajar yang udah dibikin Skim, kuncinya sama kayak tanpa
 // Semester yang lagi nggak dibuka disimpan utuh, jadi bisa dibuka lagi kapan aja
-export type Arsip = { id: string } & Pick<Data, 'semester' | 'mulai' | 'libur' | 'matkul' | 'tugas' | 'berkas' | 'tanpa' | 'materi' | 'obrolan' | 'dibuka'>
+export type Arsip = { id: string } & Pick<Data, 'semester' | 'mulai' | 'libur' | 'berikut' | 'matkul' | 'tugas' | 'berkas' | 'tanpa' | 'materi' | 'obrolan' | 'dibuka'>
 export type Data = {
-  nama: string; kampus?: string; semester?: number; mulai: string | null; libur?: Libur[]; matkul: Matkul[]; tugas: Tugas[]; berkas: Berkas[]
+  nama: string; kampus?: string; semester?: number; mulai: string | null; libur?: Libur[]; berikut?: string; matkul: Matkul[]; tugas: Tugas[]; berkas: Berkas[]
   tanpa?: string[]; materi?: Record<string, Materi>; arsip?: Arsip[]; obrolan?: Obrolan[]; dibuka?: string; kecil?: boolean
+  tanyaLagi?: string // sebelum tanggal ini jangan nanya soal masuk lagi
   tutupKelar?: string // kartu semester selesai yang udah ditutup, isinya tanggal masuk semester itu
   yakinMulai?: string // tanggal masuk yang udah ditanyain dan dibilang bener
 }
@@ -134,10 +135,18 @@ export const namaSemester = (s: Pick<Data, 'semester' | 'mulai'>) => s.semester 
 // Obrolan yang nyambung ke matkul ikut semesternya, yang umum tetap kebuka.
 export function gantiSemester(d: Data, id: string | null): Data {
   const tuju = d.arsip?.find(a => a.id === id), umum = (o: Obrolan) => o.matkul === null || o.matkul === 'semua'
-  const { semester, mulai, libur, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan = [], arsip = [], ...tetap } = d
-  const lama: Arsip = { id: idBaru(), semester, mulai, libur, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan: obrolan.filter(o => !umum(o)) }
+  const { semester, mulai, libur, berikut, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan = [], arsip = [], ...tetap } = d
+  const lama: Arsip = { id: idBaru(), semester, mulai, libur, berikut, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan: obrolan.filter(o => !umum(o)) }
   const nomor = [semester, ...arsip.map(a => a.semester)].filter(n => n !== undefined)
-  const baru = tuju ?? { semester: nomor.length ? Math.min(Math.max(...nomor) + 1, 14) : undefined, mulai: null, libur: undefined, matkul: [], tugas: [], berkas: [], tanpa: [], materi: {}, dibuka: undefined, obrolan: [] }
-  return { ...tetap, semester: baru.semester, mulai: baru.mulai, libur: baru.libur, matkul: baru.matkul, tugas: baru.tugas, berkas: baru.berkas, tanpa: baru.tanpa, materi: baru.materi, dibuka: baru.dibuka,
+  const baru = tuju ?? { semester: nomor.length ? Math.min(Math.max(...nomor) + 1, 14) : undefined, mulai: null, libur: undefined, berikut: undefined, matkul: [], tugas: [], berkas: [], tanpa: [], materi: {}, dibuka: undefined, obrolan: [] }
+  return { ...tetap, semester: baru.semester, mulai: baru.mulai, libur: baru.libur, berikut: baru.berikut, matkul: baru.matkul, tugas: baru.tugas, berkas: baru.berkas, tanpa: baru.tanpa, materi: baru.materi, dibuka: baru.dibuka,
     obrolan: [...obrolan.filter(umum), ...baru.obrolan ?? []], arsip: [...arsip.filter(a => a !== tuju), ...(matkul.length || tugas.length || berkas.length ? [lama] : [])] }
+}
+
+// lagi buka semester lama dari arsip, padahal yang lebih baru udah ada
+export const bukaLama = (d: Data) => !!d.arsip?.some(a => !a.mulai || a.mulai > (d.mulai ?? ''))
+// Pop-up habis semester kelar. tanggal: tanya kapan masuk lagi. mulai: tanggalnya udah sampai, ajak isi jadwal baru.
+export function tanyaMasuk(d: Data, kini: Date): 'tanggal' | 'mulai' | null {
+  if (!d.matkul.length || !kelar(d, kini) || bukaLama(d) || d.tanyaLagi && iso(kini) < d.tanyaLagi) return null
+  return !d.berikut ? 'tanggal' : iso(kini) >= d.berikut ? 'mulai' : null
 }

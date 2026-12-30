@@ -9,6 +9,7 @@ export type Jendela =
   | { jenis: 'folder'; matkul?: Matkul }
   | { jenis: 'profil' }
   | { jenis: 'masuk' }
+  | { jenis: 'lagi' }
   | { jenis: 'pertemuan'; matkul: Matkul; ke: number }
   | { jenis: 'yakin'; judul: string; teks: string; tombol: string; lanjut: () => void }
 

@@ -2,10 +2,10 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { macam, ukuran } from '@/lib/berkas'
-import { batas, belum, CONTOH, acaraKe, kelasHari, namaSemester, status, terakhir, ubah, warnaAntre, type Data, type Matkul, type Tugas } from '@/lib/data'
+import { batas, belum, CONTOH, acaraKe, bukaLama, kelasHari, namaSemester, status, terakhir, ubah, warnaAntre, type Data, type Matkul, type Tugas } from '@/lib/data'
 import { bagiLogo } from '@/lib/logo'
 import { tanya } from '@/lib/obrol'
-import { beda, HARI, hariKe, jadwalKe, kelar, lengkap, libur, masukLagi, minggu, pendek, sebut, titik, UAS, waktu } from '@/lib/tanggal'
+import { beda, HARI, hariKe, iso, jadwalKe, kelar, lengkap, libur, minggu, pendek, sebut, titik, UAS, waktu } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
 import { Skim } from '../Skim'
 import { Gambar } from './Gambar'
@@ -19,7 +19,7 @@ import { SkimPencet } from './SkimHidup'
 export const mingguKe = (d: Data, kini: Date) => {
   if (!d.mulai) return d.matkul.length ? 'Tanggal masuk belum diisi' : 'Belum ada jadwal'
   const m = minggu(d, kini)
-  return m < 1 ? `Masuk ${pendek(waktu(d.mulai))}` : m > UAS ? kelar(d, kini) ? 'Semester udah selesai' : 'Masa UAS' : libur(kini, d) ? 'Lagi libur' : `Minggu ke-${m}`
+  return m < 1 ? `Masuk ${pendek(waktu(d.mulai))}` : m > UAS ? kelar(d, kini) ? d.berikut && iso(kini) >= d.berikut ? 'Waktunya semester baru' : 'Semester udah selesai' : 'Masa UAS' : libur(kini, d) ? 'Lagi libur' : `Minggu ke-${m}`
 }
 // Folder yang materinya belum masuk tetap polos, yang merah cuma tulisannya. Kalau nggak, akun baru merah semua.
 export const warnaFolder = (d: Data, m: Matkul, kini: Date) => { const [w] = kabarMatkul(d, m, kini); return w === 'merah' ? '' : w }
@@ -38,15 +38,15 @@ const sisa = (t: Tugas, kini: Date) => {
 }
 
 export function Dashboard() {
-  const { data, kini, buka, kabar } = useRuang(), lihat = useLihat(), { mulaiBaru } = useSemester()
+  const { data, kini, buka, kabar } = useRuang(), lihat = useLihat(), { mulaiBaru, lagi } = useSemester()
   const [beres, setBeres] = useState<Tugas | null>(null)
   const [soal, setSoal] = useState(''), router = useRouter()
   if (!data.matkul.length) return <Baru />
 
   const antre = belum(data), dekat = beres ?? antre[0], logo = bagiLogo(data.matkul), 
     // arsip yang lebih baru = lagi buka semester lama, jadi nggak usah diajak pindah
-    tamat = !beres && kelar(data, kini) && data.tutupKelar !== data.mulai && !data.arsip?.some(a => !a.mulai || a.mulai > data.mulai!),
-    berikut = antre.filter(t => tamat || t.id !== dekat?.id).slice(0, 3), lagi = masukLagi(data, kini)
+    tamat = !beres && kelar(data, kini) && !bukaLama(data) && (data.tutupKelar !== data.mulai || !!data.berikut && iso(kini) >= data.berikut),
+    berikut = antre.filter(t => tamat || t.id !== dekat?.id).slice(0, 3)
   const nama = (t: Tugas) => data.matkul.find(m => m.id === t.matkul)?.nama ?? 'Di luar matkul'
   const n = dekat ? beda(batas(dekat), kini) : 0
   const lewat = dekat && batas(dekat) < kini
@@ -75,7 +75,7 @@ export function Dashboard() {
       {tamat ? <section className="kartu utama hijau b-tamat" data-k>
         <p className="baris-label">{namaSemester(data)}, {data.matkul.length} matkul, {data.berkas.length} file</p>
         <h2>Kelar!</h2>
-        <p className="nama-tugas"><span>{lagi ? `Masuk lagi ${pendek(waktu(lagi))}.` : 'Lanjut semester berikutnya?'}</span> <button className="b-tautan" onClick={() => ubah(() => ({ tutupKelar: data.mulai! }))}>Nanti aja</button></p>
+        <p className="nama-tugas"><span>Masuk lagi <button className="b-tautan" onClick={() => buka({ jenis: 'lagi' })}>{lagi ? pendek(waktu(lagi)) : 'kapan?'}</button></span> <button className="b-tautan" onClick={() => ubah(() => ({ tutupKelar: data.mulai! }))}>Nanti aja</button></p>
         <div className="jaga"><SkimPencet pose="senang" girang /><button className="tombol" onClick={mulaiBaru}>Semester baru</button></div>
       </section> : <section className={`kartu utama ${beres || !dekat ? 'hijau' : lewat ? 'merah' : 'kuning'}`} data-k>
         <p className="baris-label">{dekat ? <>Deadline terdekat <b className="lap-saja putih">{nama(dekat)}</b><b>{beres ? 'Udah dikumpulin' : sisa(dekat, kini)}</b></> : 'Deadline terdekat'}</p>

@@ -52,7 +52,7 @@ function sahSemester(x: any) {
     if (isi) materi[k] = { ...isi, kapan: m.kapan, file: m.file, pilih: m.pilih, lewat: Number(m.lewat) || 0, ...(m.usang && { usang: true }) }
   }
   return {
-    semester: nomor(x.semester), mulai: tgl(x.mulai) ? x.mulai as string : null, libur: larik(x.libur).filter(l => tgl(l.dari) && tgl(l.sampai) && l.dari <= l.sampai).map(l => ({ dari: l.dari, sampai: l.sampai })), matkul, berkas, materi,
+    semester: nomor(x.semester), mulai: tgl(x.mulai) ? x.mulai as string : null, libur: larik(x.libur).filter(l => tgl(l.dari) && tgl(l.sampai) && l.dari <= l.sampai).map(l => ({ dari: l.dari, sampai: l.sampai })), matkul, berkas, materi, ...(tgl(x.berikut) && { berikut: x.berikut as string }),
     tugas: larik(x.tugas).filter(t => kata(t.id) && kata(t.nama) && tgl(t.tgl) && jam(t.jam)).map(t => ({ id: t.id, nama: t.nama, matkul: ada.has(t.matkul) ? t.matkul : null, tgl: t.tgl, jam: t.jam, kelompok: !!t.kelompok, selesai: kapan(t.selesai) ? t.selesai : null })),
     tanpa: (Array.isArray(x.tanpa) ? x.tanpa : []).filter(kata),
     obrolan: larik(x.obrolan).filter(o => kata(o.id) && typeof o.judul === 'string' && (o.matkul === null || kata(o.matkul)) && kapan(o.kapan) && larik(o.pesan).length && o.pesan.every((p: any) => p && ['aku', 'skim'].includes(p.dari) && typeof p.teks === 'string'))

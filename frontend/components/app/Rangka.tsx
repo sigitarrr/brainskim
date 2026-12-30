@@ -2,7 +2,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { siapkan } from '@/lib/berkas'
-import { belumMasuk, kelasHari, ubah, usai } from '@/lib/data'
+import { belumMasuk, kelasHari, tanyaMasuk, ubah, usai } from '@/lib/data'
 import { useData } from '@/lib/useData'
 import { geserHalaman, tenang } from '@/lib/lempar'
 import { iso, liburSemester, masukPasLibur, tambah, tawaran, titik, waktu } from '@/lib/tanggal'
@@ -72,11 +72,12 @@ export function Rangka({ children }: { children: ReactNode }) {
   useEffect(hidupkan, [])
 
   const ragu = !!data?.mulai && data.mulai !== data.yakinMulai && jalur !== '/jadwal' && masukPasLibur(data.mulai) && !!tawaran(kini)
+  const nanya = ragu ? 'masuk' : data && jalur !== '/jadwal' && tanyaMasuk(data, kini) ? 'lagi' : null
   useEffect(() => {
-    if (!ragu) return
-    const t = setTimeout(() => { if (!document.querySelector('dialog[open]')) buka({ jenis: 'masuk' }) }, 500)
+    if (!nanya) return
+    const t = setTimeout(() => { if (!document.querySelector('dialog[open]')) buka({ jenis: nanya }) }, 500)
     return () => clearTimeout(t)
-  }, [ragu, buka])
+  }, [nanya, buka])
 
   const ruang = useMemo(() => data && { data, kini, buka, kabar }, [data, kini, buka, kabar])
   if (!ruang || !data) return <div className="app kotak-kotak" />

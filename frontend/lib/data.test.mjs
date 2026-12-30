@@ -1,7 +1,7 @@
 // Jalankan: npm test
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { belumMasuk, kelasHari, status, tebak, tandai, gantiSemester, acaraKe, aturAcara, selesai, usai } from './data.ts'
+import { belumMasuk, kelasHari, status, tebak, tandai, tanyaMasuk, gantiSemester, acaraKe, aturAcara, selesai, usai } from './data.ts'
 import { tolak } from './berkas.ts'
 import { beda, iso, jadwalKe, kelar, libur, liburSemester, masukLagi, minggu, senin, tawaran, waktu, bacaJam } from './tanggal.ts'
 
@@ -89,4 +89,14 @@ test('libur', () => {
   assert.deepEqual([masukLagi(gasal, hari), masukLagi(g, hari), masukLagi({ mulai: '2026-08-24' }, hari), masukLagi(g, waktu('2027-06-26')), masukLagi({ mulai: null }, hari)], ['2027-02-22', '2027-02-22', null, null, null])
   const baru = gantiSemester(k, null)
   assert.deepEqual([baru.libur, baru.arsip[0].libur], [undefined, k.libur])
+})
+
+test('habis semester ditanya masuk lagi kapan', () => {
+  const k = { ...d, mulai: '2026-08-03' }, hari = waktu('2026-12-30') // kampus lain, tanggalnya nggak ada di daftar
+  assert.deepEqual([tanyaMasuk(k, waktu('2026-11-20')), tanyaMasuk(k, hari), tanyaMasuk({ ...k, matkul: [] }, hari), tanyaMasuk({ ...k, tanyaLagi: '2027-01-06' }, hari), tanyaMasuk({ ...k, tanyaLagi: '2027-01-06' }, waktu('2027-01-06'))], [null, 'tanggal', null, null, 'tanggal'])
+  const b = { ...k, berikut: '2027-02-01' }
+  assert.deepEqual(['2026-12-30', '2027-01-31', '2027-02-01'].map(t => [tanyaMasuk(b, waktu(t)), liburSemester(b, waktu(t)), masukLagi(b, waktu(t))]), [[null, true, '2027-02-01'], [null, true, '2027-02-01'], ['mulai', false, '2027-02-01']])
+  // semester baru nggak kebawa tanggal lama, dan buka arsip nggak ditanya lagi
+  const baru = gantiSemester(b, null), lama = gantiSemester({ ...baru, mulai: '2027-02-01', matkul: [bd] }, baru.arsip[0].id)
+  assert.deepEqual([baru.berikut, baru.arsip[0].berikut, lama.berikut, tanyaMasuk({ ...lama, berikut: undefined }, hari)], [undefined, '2027-02-01', '2027-02-01', null])
 })

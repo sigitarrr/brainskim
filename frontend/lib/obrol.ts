@@ -1,7 +1,7 @@
 // Obrolan sama Skim. Jawaban yang lagi jalan disimpan di sini, jadi tetap lanjut walau pindah menu.
 import { useSyncExternalStore } from 'react'
 import { ambil, macam } from './berkas.ts'
-import { baca, CONTOH, idBaru, ubah, type Berkas, type Data, type Obrolan, type Ucapan } from './data.ts'
+import { baca, CONTOH, idBaru, materiKe, ubah, type Berkas, type Data, type Obrolan, type Ucapan } from './data.ts'
 import { BATAS } from './gemini.ts'
 import { bacaMateri, type Materi } from './materi.ts'
 
@@ -27,17 +27,31 @@ export const bukaObrolan = (id: string | null) => atur({ aktif: id, sumber: id ?
 export const pilihSumber = (sumber: string | null) => { if (cari(kini.aktif)) ganti(kini.aktif!, o => ({ ...o, matkul: sumber })); atur({ sumber }) }
 const daftarId = (x: string[]) => x.toSorted().join()
 // filenya nambah, dihapus, atau catatannya diganti sesudah bahan belajarnya jadi
-export const usang = (d: Data, sumber: string, m: Materi) => !!m.usang || daftarId(m.pilih) !== daftarId(muat(berkasSumber(d, sumber)).map(b => b.id))
+export const usang = (d: Data, sumber: string, m: Materi) => !!m.usang || daftarId(m.pilih) !== daftarId(bakalDibaca(d, sumber, m.lewati).map(b => b.id))
+// Yang dibaca Skim buat satu pertemuan: semua file kecuali yang nggak dicentang, urut dari yang paling dulu diupload
+export function bakalDibaca(d: Data, sumber: string, lewati: string[] = []) {
+  const semua = berkasSumber(d, sumber), sisa = semua.filter(b => !lewati.includes(b.id))
+  return muat(sisa.length ? sisa : semua).toSorted((a, b) => a.masuk.localeCompare(b.masuk) || a.nama.localeCompare(b.nama, 'id', { numeric: true }))
+}
+// Kenapa bahan belajarnya perlu dibikin ulang, kosong kalau masih cocok
+export function alasanUsang(d: Data, sumber: string, m: Materi) {
+  const ada = new Set(berkasSumber(d, sumber).map(b => b.id)), baru = bakalDibaca(d, sumber, m.lewati).filter(b => !m.pilih.includes(b.id)).length
+  if (baru) return `${baru} file belum ikut diringkas.`
+  if (m.pilih.some(id => !ada.has(id))) return 'Ada file yang udah dihapus.'
+  if (m.usang) return 'Catatannya udah kamu ubah.'
+  const gagal = m.pilih.filter(id => !m.file.includes(id)).length
+  return gagal ? `${gagal} file nggak kebuka waktu ini dibikin.` : usang(d, sumber, m) ? 'Materinya berubah sejak ini dibikin.' : ''
+}
 // Bikin bahan belajar satu pertemuan. false kalau Skim lagi ngerjain yang lain.
-export function ringkas(sumber: string, judul: string, ulang = false) {
-  if (kini.jalan?.id === sumber || (baca()!.materi?.[sumber] && !ulang)) return true
+export function ringkas(sumber: string, judul: string, ulang = false, lewati?: string[]) {
+  if (kini.jalan?.id === sumber || (materiKe(baca()!, sumber) && !ulang)) return true
   if (kini.jalan) return false
-  susunMateri(sumber, judul)
+  susunMateri(sumber, judul, lewati ?? materiKe(baca()!, sumber)?.lewati ?? [])
   return true
 }
-async function susunMateri(sumber: string, judul: string) {
-  const pilih = muat(berkasSumber(baca()!, sumber)).map(b => b.id)
-  const minta = () => alirkan(sumber, [{ dari: 'aku', teks: `Bikin bahan belajar dari materi ${judul}.` }], sumber, true)
+async function susunMateri(sumber: string, judul: string, tanpa: string[]) {
+  const isiKini = berkasSumber(baca()!, sumber), dibaca = bakalDibaca(baca()!, sumber, tanpa), pilih = dibaca.map(b => b.id), lewati = tanpa.filter(id => isiKini.some(b => b.id === id))
+  const minta = () => alirkan(sumber, [{ dari: 'aku', teks: `Bikin bahan belajar dari materi ${judul}.` }], dibaca, isiKini.length, true)
   // teksnya ada tapi nggak utuh = Gemini putus di tengah. Dicoba lagi sendiri, server otomatis pindah model.
   const baca1 = async () => { const h = await minta(); return { ...h, isi: h.galat || !h.teks ? null : bacaMateri(h.teks, h.file.map(macam)) } }
   let hasil = await baca1()
@@ -47,7 +61,7 @@ async function susunMateri(sumber: string, judul: string) {
   if (!salah) {
     if (!isi) salah = 'Jawaban Skim kepotong. Coba sekali lagi.'
     else try {
-      ubah(d => ({ materi: { ...Object.fromEntries(Object.entries(d.materi ?? {}).filter(([k]) => d.matkul.some(m => m.id === k.split(':')[0]))), ...(d.matkul.some(m => m.id === sumber.split(':')[0]) && { [sumber]: { ...isi, kapan: new Date().toISOString(), file: file.map(b => b.id), pilih, lewat: punya - file.length } }) } }))
+      ubah(d => ({ materi: { ...Object.fromEntries(Object.entries(d.materi ?? {}).filter(([k]) => d.matkul.some(m => m.id === k.split(':')[0]))), ...(d.matkul.some(m => m.id === sumber.split(':')[0]) && { [sumber]: { ...isi, kapan: new Date().toISOString(), file: file.map(b => b.id), pilih, lewat: punya - file.length, ...(lewati.length && { lewati }) } }) } }))
     } catch { salah = 'Nggak kesimpan, tempat di browser ini penuh. Hapus obrolan lama dulu di Riwayat.' }
   }
   atur({ jalan: null, galat: salah ? { id: sumber, teks: salah } : null })
@@ -75,7 +89,8 @@ export function tanya(teks: string, sumber?: string | null) {
 export async function jawab(id: string) {
   const o = cari(id)
   if (!o || kini.jalan) return
-  const r = await alirkan(id, o.pesan.slice(-BATAS.riwayat).map(({ dari, teks }) => ({ dari, teks })), o.matkul)
+  const punya = berkasSumber(baca()!, o.matkul)
+  const r = await alirkan(id, o.pesan.slice(-BATAS.riwayat).map(({ dari, teks }) => ({ dari, teks })), muat(punya), punya.length)
   let { galat } = r
   if (r.teks.trim()) {
     try { ganti(id, x => ({ ...x, pesan: [...x.pesan, { dari: 'skim', teks: r.teks, ...(r.file.length && { file: r.file.map(b => b.nama), lewat: r.punya - r.file.length }) }] })) }
@@ -86,22 +101,23 @@ export async function jawab(id: string) {
 
 // Kirim ke Skim dan tampung jawabannya sambil jalan. Dipakai obrolan dan bahan belajar.
 // Kalau dihentiin: galatnya kosong, dan buat bahan belajar teksnya juga dikosongin karena setengah jadi nggak kepakai.
-async function alirkan(id: string, pesan: Ucapan[], sumber: string | null, materi = false) {
+async function alirkan(id: string, pesan: Ucapan[], dibaca: Berkas[], punya: number, materi = false) {
   henti = new AbortController()
   atur({ jalan: { id, teks: '' }, galat: null })
   let teks = '', galat = ''
-  const file: Berkas[] = [], punya = berkasSumber(baca()!, sumber)
+  const file: Berkas[] = []
   try {
+    if (punya && !dibaca.length) throw new Error('Filenya lebih dari 18 MB, kegedean buat dibaca Skim. Bagi dua atau kecilin dulu ya.')
     const form = new FormData()
     form.set('pesan', JSON.stringify(pesan))
     if (materi) form.set('bentuk', 'materi')
     // file dulu baru video, urutannya sama kayak yang disusun server
-    for (const b of muat(punya).toSorted((a, b) => +!!a.yt - +!!b.yt)) {
+    for (const b of dibaca.toSorted((a, b) => +!!a.yt - +!!b.yt)) {
       if (b.yt) { form.append('video', `${b.yt} ${b.nama}`); file.push(b); continue }
       const isi = await ambil(b.id).catch(() => undefined)
       if (isi) { form.append('file', isi, b.nama); file.push(b) }
     }
-    if (punya.length && !file.length) throw new Error(materi ? 'File aslinya belum bisa dibuka. Cek internetmu, atau buka di perangkat tempat kamu upload.' : 'File aslinya belum bisa dibuka. Cek internetmu, atau pilih Tanpa materi.')
+    if (punya && !file.length) throw new Error(materi ? 'File aslinya belum bisa dibuka. Cek internetmu, atau buka di perangkat tempat kamu upload.' : 'File aslinya belum bisa dibuka. Cek internetmu, atau pilih Tanpa materi.')
     const r = await fetch('/api/skim', { method: 'POST', body: form, signal: henti.signal })
     if (!r.ok) throw new Error((await r.json().catch(() => null))?.pesan ?? 'Skim lagi bermasalah. Coba lagi.')
     const aliran = r.body!.getReader(), dekode = new TextDecoder()
@@ -115,5 +131,5 @@ async function alirkan(id: string, pesan: Ucapan[], sumber: string | null, mater
     if (henti.signal.aborted) { if (materi) teks = '' }
     else galat = e instanceof TypeError ? 'Nggak bisa nyambung. Cek internetmu, terus coba lagi.' : (e as Error).message
   }
-  return { teks, galat, file, punya: punya.length }
+  return { teks, galat, file, punya }
 }

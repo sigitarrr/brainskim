@@ -613,3 +613,11 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
 .app .intip.b-kecil{translate:0 4px}
 .intip.b-pergi svg{animation:b-tenggelam .4s ease-in forwards}.intip.b-pergi::before,.intip.b-pergi::after{animation:b-lepas .2s .25s forwards}
 @keyframes b-tenggelam{30%{transform:translateY(-6%)}to{transform:translateY(105%)}}@keyframes b-lepas{to{transform:scale(0)}}
+/* upload: banyak file, dan matkul yang belum ketebak */
+.app select.kuning{background-color:var(--kuning)}.app select:disabled{opacity:.4}
+.b-kotakfile{display:flex;align-items:center;gap:.7rem}.b-kotakfile>label{flex:1}.b-kotakfile .pilihfile>span{min-width:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.b-kotakfile .kotak{flex:none}
+.b-pisah{display:grid;gap:.6rem;max-height:min(15rem,30dvh);overflow:auto;scrollbar-width:thin;padding-right:.3rem}
+.b-pisah li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) auto;align-items:center;gap:.7rem}.b-pisah strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.b-pisah .sebaris{gap:.5rem;grid-template-columns:1.3fr 1fr}.jendela .b-pisah+.b-info{min-height:0}
+.app .b-pisah label{font-size:0;gap:0}.app .b-pisah select{height:2.8rem;font-size:1rem;padding-left:.8rem}
+.app:has(.b-lepas) .jendela[data-matkul]{outline:.5rem dashed var(--hijau);outline-offset:.4rem}
+@media (max-width:700px),(max-width:1100px) and (orientation:portrait){.b-pisah{max-height:36dvh}.b-pisah li{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;border:2.5px solid var(--tinta);border-radius:14px;padding:8px 10px}.b-pisah .sebaris{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))}.app .b-pisah select{font-size:16px;padding:0 28px 0 10px;background-position:right 7px center}}

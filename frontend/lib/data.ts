@@ -120,15 +120,53 @@ export const belumMasuk = (d: Data, kini: Date) => d.matkul.flatMap(m => {
 })
 
 const rapat = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
-// Tebak folder dan pertemuan dari nama file, kalau nggak ketemu pakai kelas yang paling baru mulai
-export function tebak(d: Data, nama: string, kini: Date): { matkul: string; ke: number } {
-  const n = rapat(nama)
-  const kode = nama.toUpperCase().split(/[^A-Z0-9]+/)
-  const m = d.matkul.find(x => n.includes(rapat(x.nama))) ?? d.matkul.find(x => kode.includes(singkat(x.nama)))
-    ?? kelasHari(d, kini).filter(x => waktu(iso(kini), x.jam) <= kini).at(-1) ?? d.matkul[0]
-  if (m.hari === null) return { matkul: m.id, ke: 0 }
-  const angka = Number(nama.match(/(?:pertemuan|pert|minggu|week|(?<![a-z])p)[\s._-]*(\d{1,2})(?!\d)/i)?.[1])
-  return { matkul: m.id, ke: angka >= 1 && angka <= UAS ? angka : terakhir(d, m, kini) || 1 }
+// Kata yang ada di banyak nama matkul, jadi nggak bisa dipakai nebak
+const UMUM = new Set('pengantar dasar pendidikan prinsip konsep teori praktikum lanjut sistem informasi teknologi komputer materi tugas kuliah semester pertemuan minggu'.split(' '))
+const BUKAN_KODE = new Set(['KE', 'DI', 'IMG', 'PPT', 'UTS', 'UAS', 'WA'])
+const pecah = (s: string) => s.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+// singkatan yang biasa dipakai: Pemrograman Web = PW, Pendidikan Agama Islam = PAI, Algoritma dan Pemrograman 2 = AP2
+function kodeMatkul(nama: string) {
+  const k = pecah(nama), awal = (x: string[]) => x.map(y => /^\d/.test(y) ? y : y[0]).join('').toUpperCase()
+  return k.length < 2 ? [] : [awal(k), awal(k.filter(x => x !== 'dan')), ...(k.some(x => /^\d/.test(x)) ? [] : [singkat(nama)])].filter(x => /^[A-Z]{2}/.test(x) && !BUKAN_KODE.has(x))
+}
+// Nama lengkap dulu, terus singkatan, terus kata khasnya. Kalau dua matkul sama kuat, mending kosong daripada nyasar.
+function matkulDari(d: Data, nama: string) {
+  const n = rapat(nama), kata = new Set(pecah(nama)), kode = new Set(nama.toUpperCase().split(/[^A-Z0-9]+/))
+  const menang = (nilai: (m: Matkul) => number) => {
+    const x = d.matkul.map(m => ({ id: m.id, n: nilai(m) })), atas = Math.max(0, ...x.map(y => y.n)), juara = x.filter(y => y.n === atas)
+    return atas && juara.length === 1 ? juara[0].id : ''
+  }
+  return menang(m => { const r = rapat(m.nama); return r && (r.length < 5 ? kata.has(r) : n.includes(r)) ? r.length : 0 })
+    || menang(m => Math.max(0, ...kodeMatkul(m.nama).filter(k => kode.has(k)).map(k => k.length)))
+    || menang(m => [...new Set(pecah(m.nama))].filter(k => k.length > 3 && !UMUM.has(k) && kata.has(k)).length)
+}
+// dari: alasan matkulnya kepilih. nomor: pertemuannya beneran ketulis di nama file.
+export type Tempat = { matkul: string; ke: number; dari?: 'nama' | 'kelas' | 'folder'; nomor?: boolean }
+// Tebak folder dan pertemuan dari nama file. Nggak ketemu = kelas hari ini, dan kalau itu juga nggak ada, matkulnya kosong biar dipilih sendiri.
+// tetap: foldernya udah pasti, tinggal pertemuannya.
+export function tebak(d: Data, file: string, kini: Date, tetap?: string): Tempat {
+  const nama = file.replace(/\.[a-z]{3,4}$/i, ''), pasti = d.matkul.find(x => x.id === tetap)?.id, dariNama = pasti ? '' : matkulDari(d, nama)
+  const id = pasti ?? (dariNama || kelasHari(d, kini).filter(x => waktu(iso(kini), x.jam) <= kini).at(-1)?.id)
+  const m = d.matkul.find(x => x.id === id), angka = Number(nama.match(/(?:pertemuan|pert|minggu|week|sesi|(?<![a-z])p)[\s._-]*(?:ke)?[\s._-]*(\d{1,2})(?!\d)/i)?.[1])
+  const ujian = nama.toUpperCase().match(/(?<![A-Z])(UTS|UAS)(?![A-Z])/)?.[1]
+  const diUjian = m && ujian ? Array.from({ length: UAS }, (_, i) => i + 1).find(n => acaraKe(m, n) === ujian) : undefined
+  const nomor = angka >= 1 && angka <= UAS ? angka : diUjian
+  if (!m) return { matkul: '', ke: nomor ?? 1, nomor: !!nomor }
+  return { matkul: m.id, ke: m.hari === null ? 0 : nomor ?? (terakhir(d, m, kini) || 1), dari: pasti ? 'folder' : dariNama ? 'nama' : 'kelas', nomor: m.hari !== null && !!nomor }
+}
+
+// Bahan belajar satu pertemuan. Kalau semua file asalnya udah dihapus, bahannya dianggap nggak ada.
+export function materiKe(d: Data, sumber: string) {
+  const x = d.materi?.[sumber]
+  return x?.file.some(id => d.berkas.some(b => b.id === id)) ? x : undefined
+}
+// File terakhir di pertemuannya dihapus = bahan belajarnya ikut, biar nggak nempel ke file berikutnya
+export function hapusBerkas(d: Data, id: string): Partial<Data> {
+  const b = d.berkas.find(x => x.id === id), berkas = d.berkas.filter(x => x.id !== id)
+  if (!b || berkas.some(x => x.matkul === b.matkul && x.ke === b.ke)) return { berkas }
+  const materi = { ...d.materi }
+  delete materi[`${b.matkul}:${b.ke}`]
+  return { berkas, materi }
 }
 
 // file yang isinya beneran disimpan: contoh sama video YouTube nggak punya isi

@@ -49,7 +49,7 @@ function sahSemester(x: any) {
   for (const [k, m] of Object.entries<any>(x.materi && typeof x.materi === 'object' ? x.materi : {})) {
     if (!ada.has(k.split(':')[0]) || !m || !Array.isArray(m.file) || !m.file.every(kata) || !Array.isArray(m.pilih) || !m.pilih.every(kata) || !kapan(m.kapan)) continue
     const isi = rapihMateri(m, m.file.map((id: string) => { const b = berkas.find(y => y.id === id); return b ? macam(b) : 'pdf' }))
-    if (isi) materi[k] = { ...isi, kapan: m.kapan, file: m.file, pilih: m.pilih, lewat: Number(m.lewat) || 0, ...(m.usang && { usang: true }) }
+    if (isi) materi[k] = { ...isi, kapan: m.kapan, file: m.file, pilih: m.pilih, lewat: Number(m.lewat) || 0, ...(m.usang && { usang: true }), ...(Array.isArray(m.lewati) && { lewati: m.lewati.filter(kata) }) }
   }
   return {
     semester: nomor(x.semester), mulai: tgl(x.mulai) ? x.mulai as string : null, libur: larik(x.libur).filter(l => tgl(l.dari) && tgl(l.sampai) && l.dari <= l.sampai).map(l => ({ dari: l.dari, sampai: l.sampai })), matkul, berkas, materi, ...(tgl(x.berikut) && { berikut: x.berikut as string }),

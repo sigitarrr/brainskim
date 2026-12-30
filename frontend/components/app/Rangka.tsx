@@ -3,7 +3,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { nyalain } from '@/lib/akun'
 import { siapkan } from '@/lib/berkas'
-import { belumMasuk, kelasHari, tanyaMasuk, ubah, usai } from '@/lib/data'
+import { acaraKe, belumMasuk, kelasHari, tanyaMasuk, ubah, usai } from '@/lib/data'
 import { useData } from '@/lib/useData'
 import { geserHalaman, tenang } from '@/lib/lempar'
 import { iso, liburSemester, masukPasLibur, tambah, tawaran, titik, waktu } from '@/lib/tanggal'
@@ -47,20 +47,25 @@ export function Rangka({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', segar)
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', segar) }
   }, [])
-  // File bisa dilepas di mana aja. Di atas folder = masuk ke folder itu, di dalam isi folder = masuk ke situ juga.
+  // File bisa dilepas di mana aja. Di atas folder atau pertemuan = masuk ke situ, di dalam halamannya = masuk ke situ juga. Bentuknya "idMatkul" atau "idMatkul:pertemuan".
   const [seret, setSeret] = useState<string | null>(null)
   useEffect(() => {
-    const milik = (e: DragEvent) => (e.target as Element).closest?.('[data-matkul]')?.getAttribute('data-matkul') ?? /^\/folder\/(?!contoh$)([^/]+)(?:\/\d+)?$/.exec(jalur)?.[1] ?? ''
+    const milik = (e: DragEvent) => {
+      const el = (e.target as Element).closest?.<HTMLElement>('[data-matkul]'), [, id, ke] = /^\/folder\/(?!contoh$)([^/]+)(?:\/(\d+))?$/.exec(jalur) ?? []
+      return el ? [el.dataset.matkul, el.dataset.ke].filter(Boolean).join(':') : [id, ke].filter(Boolean).join(':')
+    }
+    // jendela pertemuan juga boleh dilepasin file. Jendela upload ngurus sendiri.
+    const boleh = () => jalur !== '/jadwal' && !document.querySelector('dialog[open]:not([data-matkul])')
     const bukan = (e: DragEvent) => !e.dataTransfer?.types.includes('Files') || (e.target as Element).matches?.('input[type=file]')
-    const atas = (e: DragEvent) => { if (bukan(e)) return; e.preventDefault(); if (jalur !== '/jadwal' && !document.querySelector('dialog[open]')) setSeret(milik(e)) }
+    const atas = (e: DragEvent) => { if (bukan(e)) return; e.preventDefault(); if (boleh()) setSeret(milik(e)) }
     const keluar = (e: DragEvent) => { if (!e.relatedTarget) setSeret(null) }
     const lepas = (e: DragEvent) => {
       setSeret(null)
       if (bukan(e)) return
       e.preventDefault() // kalau nggak, browser malah ngebuka filenya
       const file = [...e.dataTransfer!.files]
-      const ke = milik(e) || undefined
-      if (file.length && jalur !== '/jadwal' && !document.querySelector('dialog[open]')) siapkan(file).then(file => buka({ jenis: 'upload', matkul: ke, file }))
+      const [matkul, ke] = milik(e).split(':')
+      if (file.length && boleh()) siapkan(file).then(file => buka({ jenis: 'upload', matkul: matkul || undefined, ke: ke ? Number(ke) : undefined, file }))
     }
     addEventListener('dragover', atas); addEventListener('dragleave', keluar); addEventListener('drop', lepas)
     return () => { removeEventListener('dragover', atas); removeEventListener('dragleave', keluar); removeEventListener('drop', lepas) }
@@ -89,6 +94,7 @@ export function Rangka({ children }: { children: ReactNode }) {
   // di Dashboard yang belum masuk sudah kelihatan di daftar matkul, jadi di sini gantian kelas besok
   const hariIni = kelasHari(data, kini), besok = kelasHari(data, tambah(kini, 1)), kurang = jalur === '/dashboard' ? [] : belumMasuk(data, kini)
   const lebih = (n: number, ke: string) => n > 0 && <Pindah href={ke} aria-label={`${n} lagi, lihat semua`}>+{n}</Pindah>
+  const [seretKe, seretNo] = (seret ?? '').split(':'), tuju1 = data.matkul.find(m => m.id === seretKe)
   const polos = jalur === '/jadwal' // isi jadwal satu layar penuh, tanpa menu
   return (
     <Ruang value={ruang}>
@@ -116,7 +122,7 @@ export function Rangka({ children }: { children: ReactNode }) {
         </aside>}
         <main>{children}</main>
         {jendela && <JendelaBuka key={jendela.no} isi={jendela.isi} />}
-        {seret !== null && <div className="b-lepas"><p><Skim pose="senang" /><strong>Lepasin aja di sini!</strong><span>{data.matkul.find(m => m.id === seret) ? `Masuk ke ${data.matkul.find(m => m.id === seret)!.nama}` : 'Foldernya dipilih habis ini'}</span></p></div>}
+        {seret !== null && <div className="b-lepas"><p><Skim pose="senang" /><strong>Lepasin aja di sini!</strong><span>{tuju1 ? `Masuk ke ${tuju1.nama}${seretNo ? `, ${acaraKe(tuju1, Number(seretNo)) ?? `pertemuan ${seretNo}`}` : ''}` : 'Foldernya ditebak dari nama filenya'}</span></p></div>}
         <div className="kabar" role="status">{pesan && <p key={pesan.no}><span>{pesan.teks}</span>{pesan.batal && <button onClick={() => { pesan.batal!(); setPesan(null) }}>Batalin</button>}</p>}</div>
       </div>
     </Ruang>

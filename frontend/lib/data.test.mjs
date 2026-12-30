@@ -1,7 +1,7 @@
 // Jalankan: npm test
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { belumMasuk, kelasHari, status, tebak, tandai, tanyaMasuk, gantiSemester, acaraKe, aturAcara, selesai, usai } from './data.ts'
+import { belumMasuk, hapusBerkas, kelasHari, materiKe, status, tebak, tandai, tanyaMasuk, gantiSemester, acaraKe, aturAcara, selesai, usai } from './data.ts'
 import { tolak } from './berkas.ts'
 import { beda, iso, jadwalKe, kelar, libur, liburSemester, masukLagi, minggu, senin, tawaran, waktu, bacaJam } from './tanggal.ts'
 
@@ -35,10 +35,29 @@ test('dosen nggak ngasih materi', () => {
   assert.equal(status({ ...x, ...tandai(x, 'pw', 6, false) }, pw, 6, kini), 'bolong')
 })
 test('tebakan upload', () => {
-  assert.deepEqual(tebak(d, 'Pemrograman_Web pertemuan 5.pdf', kini), { matkul: 'pw', ke: 5 })
-  assert.deepEqual(tebak(d, 'PW_P3.pptx', kini), { matkul: 'pw', ke: 3 })
-  assert.deepEqual(tebak(d, 'slide baru 2026.pdf', kini), { matkul: 'bd', ke: 7 })
-  assert.deepEqual(tebak(d, 'rapat himpunan.docx', kini), { matkul: 'org', ke: 0 })
+  const t = (nama, x = d, saat = kini, tetap) => { const { matkul, ke, dari = '' } = tebak(x, nama, saat, tetap); return `${matkul} ${ke} ${dari}` }
+  assert.equal(t('Pemrograman_Web pertemuan 5.pdf'), 'pw 5 nama')
+  assert.equal(t('PW_P3.pptx'), 'pw 3 nama')
+  assert.equal(t('slide baru 2026.pdf'), 'bd 7 kelas')
+  assert.equal(t('rapat himpunan.docx'), 'org 0 nama')
+  assert.equal(t('BD pertemuan ke-4.pdf'), 'bd 4 nama')
+  assert.equal(t('kisi-kisi UTS basis data.pdf'), 'bd 8 nama')
+  // lagi nggak ada kelas: jangan asal milih matkul pertama
+  const libur = waktu('2026-10-11', '10:00'), M = ['Etika Profesi', 'Prinsip Organisasi dan Manajemen', 'Pendidikan Pancasila', 'Dasar-dasar Sistem Informasi', 'Matematika Dasar', 'Pengantar Kecerdasan Buatan', 'Interaksi Manusia dan Komputer', 'Pendidikan Agama Islam', 'Algoritma dan Pemrograman', 'Algoritma dan Pemrograman 2']
+  const x = { ...d, matkul: M.map((nama, i) => ({ id: 'm' + i, nama, hari: 1, jam: '07:30' })) }, u = nama => t(nama, x, libur).split(' ')[0]
+  assert.deepEqual(['IMG_3687.jpg', 'pengantar bisnis.pdf', 'algoritma.pdf', 'tugas ke 2.docx', 'Screenshot 2026-12-30.png'].map(u), ['', '', '', '', ''])
+  assert.deepEqual(['PAI pert 3.pdf', 'materi agama.pdf', 'pancasila 2.pdf', 'IMK_P2.pptx', 'POM.pdf', 'DDSI minggu 1.pdf'].map(u), ['m7', 'm7', 'm2', 'm6', 'm1', 'm3'])
+  assert.deepEqual(['Algoritma dan Pemrograman 2 p3.pdf', 'Algoritma dan Pemrograman pertemuan 2.pdf', 'AP2 P1.pdf'].map(u), ['m9', 'm8', 'm9'])
+  // foldernya udah pasti: nama file cuma dipakai buat pertemuannya
+  assert.equal(t('PAI pert 3.pdf', x, libur, 'm0'), 'm0 3 folder')
+})
+test('file terakhir dihapus, bahan belajarnya ikut', () => {
+  const b = (id, ke) => ({ id, nama: id, ukuran: 1, matkul: 'bd', ke, masuk: '' }), m = file => ({ file, pilih: file })
+  const x = { ...d, berkas: [b('a', 1), b('b', 1), b('c', 2)], materi: { 'bd:1': m(['a']), 'bd:2': m(['c']) } }
+  assert.deepEqual(Object.keys({ ...x, ...hapusBerkas(x, 'c') }.materi), ['bd:1'])
+  assert.deepEqual(Object.keys({ ...x, ...hapusBerkas(x, 'b') }.materi), ['bd:1', 'bd:2'])
+  // sisa yang nggak pernah diringkas nggak boleh nampilin rangkuman file yang udah nggak ada
+  assert.ok(materiKe(x, 'bd:1')); assert.equal(materiKe({ ...x, ...hapusBerkas(x, 'a') }, 'bd:1'), undefined)
 })
 test('file yang ditolak', () => {
   assert.equal(tolak({ name: 'A.PDF', size: 5 }), null)

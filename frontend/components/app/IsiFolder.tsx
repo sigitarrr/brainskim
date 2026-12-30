@@ -39,7 +39,7 @@ export function IsiFolder({ id }: { id: string }) {
         ? <section className="kartu" data-k><h2>Semua file</h2>{file.length ? <DaftarFile file={file} /> : <p className="hampa">Belum ada file di sini.</p>}<Taruh matkul={id} /></section>
         : <section className="kartu" data-k><div className="b-judul"><h2>16 pertemuan</h2><span className="b-jagain hp-saja"><SkimPencet pose={pose} /></span></div><div className="kisi">{Array.from({ length: UAS }, (_, i) => {
             const n = i + 1, s = status(data, m, n, kini), ada = file.filter(b => b.ke === n), d = tgl(n)
-            return <button key={n} className={s === 'ujian' && ada.length ? 'ujian ada' : s} onClick={() => buka({ jenis: 'pertemuan', matkul: m, ke: n })} aria-label={`${acaraKe(m, n) ?? `Pertemuan ${n}`}, ${ada.length ? `${ada.length} file` : s === 'bolong' ? 'belum masuk' : s === 'tanpa' ? d && libur(d, data) ? 'libur' : 'nggak ada materi' : 'kosong'}`}>
+            return <button key={n} data-matkul={id} data-ke={n} className={s === 'ujian' && ada.length ? 'ujian ada' : s} onClick={() => buka({ jenis: 'pertemuan', matkul: m, ke: n })} aria-label={`${acaraKe(m, n) ?? `Pertemuan ${n}`}, ${ada.length ? `${ada.length} file` : s === 'bolong' ? 'belum masuk' : s === 'tanpa' ? d && libur(d, data) ? 'libur' : 'nggak ada materi' : 'kosong'}`}>
               <b>{acaraKe(m, n) ?? n}</b><small>{ada.length ? ada.length > 1 ? `${ada.length} file` : ada[0].nama.replace(/\.\w+$/, '') : s === 'bolong' ? 'Bolong' : s === 'tanpa' ? d && libur(d, data) ? 'Libur' : 'Nggak ada' : d?.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</small></button>
           })}</div></section>}
       <div className="sisi">

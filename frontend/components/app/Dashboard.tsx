@@ -10,7 +10,6 @@ import { Pindah } from '../Pindah'
 import { Skim } from '../Skim'
 import { Gambar } from './Gambar'
 import { Contoh, Ikon } from './Ikon'
-import { useLihat } from './Jendela'
 import { Kepala } from './Rangka'
 import { useRuang } from './ruang'
 import { useSemester } from './semester'
@@ -46,7 +45,7 @@ const sisa = (t: Tugas, kini: Date) => {
 }
 
 export function Dashboard() {
-  const { data, kini, buka, kabar } = useRuang(), lihat = useLihat(), { mulaiBaru, lagi } = useSemester()
+  const { data, kini, buka, kabar } = useRuang(), { mulaiBaru, lagi } = useSemester()
   const [beres, setBeres] = useState<Tugas | null>(null)
   const [soal, setSoal] = useState(''), router = useRouter()
   if (!data.matkul.length) return <Baru />
@@ -63,6 +62,9 @@ export function Dashboard() {
   // yang terakhir dibaca duluan, kalau belum pernah baca ya yang terakhir masuk
   const akhir = data.berkas.find(b => b.id === data.dibuka) ?? data.berkas.toSorted((a, b) => b.masuk.localeCompare(a.masuk))[0]
   const punya = akhir && data.matkul.find(m => m.id === akhir.matkul)
+  // yang tanpa pertemuan nggak punya halaman rangkuman, jadi dibuka foldernya
+  const keRangkuman = !akhir ? '' : akhir.id === CONTOH ? '/folder/contoh' : !punya ? '/folder' : akhir.ke ? `/folder/${punya.id}/${akhir.ke}` : `/folder/${punya.id}`
+  const bacaLagi = () => ubah(() => ({ dibuka: akhir!.id }))
   const tanyain = (teks: string, sumber: string | null) => { if (tanya(teks, sumber)) router.push('/skim'); else if (teks.trim()) kabar('Skim masih jawab obrolan yang lain. Tunggu bentar ya.') }
 
   function kumpulkan(t: Tugas) {
@@ -87,7 +89,7 @@ export function Dashboard() {
         <h2>Kelar!</h2>
         <p className="nama-tugas"><span>Masuk lagi <button className="b-tautan" onClick={() => buka({ jenis: 'lagi' })}>{lagi ? pendek(waktu(lagi)) : 'kapan?'}</button></span> <button className="b-tautan" onClick={() => ubah(() => ({ tutupKelar: data.mulai! }))}>Nanti aja</button></p>
         <div className="jaga"><SkimPencet pose="senang" girang /><button className="tombol" onClick={mulaiBaru}>Semester baru</button></div>
-      </section> : <section className={`kartu utama ${beres || !dekat ? 'hijau' : lewat ? 'merah' : 'kuning'}${(dekat?.nama.length ?? 0) < 28 ? ' b-ringkas' : ''}`} data-k>
+      </section> : <section className={`kartu utama ${beres || !dekat ? 'hijau' : lewat ? 'merah' : 'kuning'}${(dekat?.nama.length ?? 0) < 28 ? ' b-pendek' : ''}`} data-k>
         <p className="baris-label">{dekat ? <>Deadline terdekat <b className="lap-saja putih">{nama(dekat)}</b><b>{beres ? 'Udah dikumpulin' : sisa(dekat, kini)}</b></> : 'Deadline terdekat'}</p>
         <h2 className={besar.length > 7 ? 'panjang' : ''}>{besar}</h2>
         <p className="nama-tugas">{dekat ? <span>{dekat.nama}, <span className="utuh">jam {titik(dekat.jam)}</span></span> : 'Nggak ada tugas yang nunggu.'}</p>
@@ -109,11 +111,11 @@ export function Dashboard() {
         })}{lain > 0 && <li className="hp-saja" data-k><Pindah href="/folder" className="b-lain"><Ikon n="folder" /><strong>Lihat yang lain</strong><small>{lain} folder lagi</small></Pindah></li>}{data.matkul.length < 5 && <li data-k><button className="b-tambah" onClick={() => buka({ jenis: 'folder' })}><Ikon n="tambah" />Tambah folder</button></li>}</ul>
       </section>
       <div className="duanya">
-        <button className="kartu lanjut" data-k onClick={() => akhir ? lihat(akhir) : buka({ jenis: 'upload' })}>
+        <section className="kartu lanjut" data-k>
           <span>{akhir ? akhir.id === data.dibuka ? 'Lanjut baca' : 'Terakhir masuk' : 'Belum ada file'}<strong>{akhir ? akhir.nama.replace(/\.\w+$/, '') : 'Upload yang pertama'}</strong><span className="maju">{!akhir ? 'PDF, DOCX, atau PPTX' : akhir.ke ? <><i className="jalan"><i style={{ width: `${akhir.ke / UAS * 100}%` }} /></i>{(punya && acaraKe(punya, akhir.ke)) ?? `Pertemuan ${akhir.ke}`} dari {UAS}</> : 'Tanpa pertemuan'}</span></span>
-          {akhir && <span className="cuplik" aria-hidden="true"><b>{data.matkul.find(m => m.id === akhir.matkul)?.nama ?? 'Materi'}</b><mark>{macam(akhir).toUpperCase()}, masuk {pendek(new Date(akhir.masuk))}{akhir.id === CONTOH ? ', contoh' : akhir.yt ? ', YouTube' : `, ${ukuran(akhir.ukuran)}`}</mark><i /><i /></span>}
-          <span className="tombol">{akhir ? 'Buka file' : 'Pilih file'}</span>
-        </button>
+          {akhir && <Pindah href={keRangkuman} onClick={bacaLagi} className="cuplik" aria-hidden="true" tabIndex={-1}><b>{data.matkul.find(m => m.id === akhir.matkul)?.nama ?? 'Materi'}</b><mark>{macam(akhir).toUpperCase()}, masuk {pendek(new Date(akhir.masuk))}{akhir.id === CONTOH ? ', contoh' : akhir.yt ? ', YouTube' : `, ${ukuran(akhir.ukuran)}`}</mark><i /><i /></Pindah>}
+          {akhir ? <Pindah href={keRangkuman} onClick={bacaLagi} className="tombol">Buka file</Pindah> : <button className="tombol" onClick={() => buka({ jenis: 'upload' })}>Pilih file</button>}
+        </section>
         <section className="kartu hijau bingung" data-k><h2>Ada yang bikin bingung?</h2>
           <form onSubmit={e => { e.preventDefault(); if (soal.trim()) tanyain(soal, null); else e.currentTarget.querySelector('input')?.focus() }}><input value={soal} onChange={e => setSoal(e.target.value)} maxLength={4000} aria-label="Tanya Skim" placeholder="Tanya Skim apa aja" /><button aria-label="Kirim"><Ikon n="kirim" /></button></form>
           <p>{['Apa itu SWOT?', 'Kasih satu soal'].map(x => <button key={x} onClick={() => tanyain(x, null)}>{x}</button>)}</p></section>

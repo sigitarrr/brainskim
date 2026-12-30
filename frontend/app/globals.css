@@ -7,8 +7,8 @@ a{color:inherit}
 body{font:400 17px/1.45 var(--isi),system-ui,sans-serif;color:var(--tinta);background:var(--kertas)}
 h1,h2,h3,.merek{font-family:var(--judul),var(--isi),sans-serif;font-weight:800;letter-spacing:-.04em;line-height:1}
 :focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
-/* kotak ketikan: garisnya menebal ke dalam, nggak ada yang keluar kotak */
-:where(input,textarea,select):focus-visible{outline:2px solid var(--tinta);outline-offset:-5px}
+/* kotak ketikan: nggak ada garis tambahan waktu diketik, kursornya udah cukup. Garis transparannya cuma muncul di mode kontras tinggi */
+:where(input:not([type=checkbox],[type=radio],[type=file]),textarea,select):focus-visible{outline-color:transparent}
 .kotak-kotak{background-color:var(--kertas);background-image:linear-gradient(var(--garis) 2px,transparent 2px),linear-gradient(90deg,var(--garis) 2px,transparent 2px);background-size:2rem 2rem}
 .kartu{border:3px solid var(--tinta);border-radius:32px;box-shadow:9px 9px 0 var(--tinta)}
 :where(.kartu,.kecil){background:#fff}

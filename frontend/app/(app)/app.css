@@ -103,14 +103,14 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
 .minggu strong{letter-spacing:-.025em}
 .kurang{background:var(--merah);color:inherit;border-radius:.4rem;padding:0 .35rem;font-weight:600;white-space:nowrap}
 .duanya{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--sela)}
-.app .lanjut{display:flex;align-items:center;gap:1.3rem;overflow:hidden;padding:1rem 1.8rem;text-align:left;font-size:1.2rem;line-height:1.35;transition:translate .13s,box-shadow .13s}
-.app .lanjut:active{translate:5px 5px;box-shadow:2px 2px 0 var(--tinta)}.lanjut:active .tombol{translate:none}
+.app .lanjut{display:flex;align-items:center;gap:1.3rem;overflow:hidden;padding:1rem 1.8rem;text-align:left;font-size:1.2rem;line-height:1.35}
 .lanjut>span:first-child{flex:1;min-width:0}
 .lanjut strong{font:800 1.8rem/1.1 var(--judul);letter-spacing:-.03em;margin:.1rem 0 .3rem;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .lanjut>.tombol{flex:none}
 .maju{display:flex;align-items:center;gap:.7rem;font-size:1rem;white-space:nowrap}
 .jalan{flex:1;max-width:11rem;height:.8rem;border:2.5px solid var(--tinta);border-radius:1rem;background:#fff;overflow:hidden}.jalan i{display:block;height:100%;background:var(--hijau)}
-.cuplik{align-self:flex-start;flex:none;width:13rem;height:11rem;margin-top:.2rem;border:2.5px solid var(--tinta);border-radius:.7rem;background:var(--kertas);padding:.7rem .9rem;font-size:.95rem;rotate:-2deg}
+.cuplik{align-self:flex-start;flex:none;width:13rem;height:11rem;margin-top:.2rem;border:2.5px solid var(--tinta);border-radius:.7rem;background:var(--kertas);padding:.7rem .9rem;font-size:.95rem;rotate:-2deg;text-decoration:none;transition:translate .2s,rotate .2s}
+@media (hover:hover){.cuplik:hover{translate:0 -.5rem;rotate:0deg}}.cuplik:active{translate:0 -.2rem}
 .cuplik b{display:block;font:800 1.1rem/1.3 var(--judul);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cuplik mark{background:var(--kuning);color:inherit;font-weight:600;padding:0 .2rem;margin-left:-.2rem;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .cuplik i{display:block;height:.5rem;margin-top:.5rem;border-radius:1rem;background:#DDD6C3}.cuplik i:last-child{width:73%}
@@ -159,7 +159,6 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
 .app .cari{flex-direction:row;font-weight:400;align-items:center;gap:.7rem;height:3.3rem;padding:0 1.1rem;border:3px solid var(--tinta);border-radius:1rem;background:#fff;box-shadow:4px 4px 0 var(--tinta)}
 .kepala .cari{flex:1;max-width:23rem}
 .cari input{flex:1;min-width:0;height:100%;border:0;background:none;font:inherit;font-size:1rem;outline:0}
-.cari:focus-within{outline:2px solid var(--tinta);outline-offset:-5px}
 .ketemu{display:flex;flex-direction:column;gap:1rem;margin-bottom:1.5rem}
 .rak{flex:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(11.5rem,auto);gap:calc(var(--sela)*.75) var(--sela)}
 /* satu baris jangan ditarik setinggi layar, misalnya pas hasil carinya cuma satu */
@@ -653,7 +652,8 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
   .b-judul{display:flex;align-items:center;gap:.9rem}.b-judul .cap{margin-right:auto}.app .b-judul .cap{line-height:2.6rem;padding-block:0}.app .b-judul .tombol{height:2.6rem;padding:0 1.3rem;box-shadow:4px 4px 0 var(--tinta)}
   .minggu .gbr{inset:.6rem;width:calc(100% - 1.2rem);height:calc(100% - 1.2rem)}
   
-  .bingung p{gap:.8rem}.app .dash:not(.baru) .bingung{padding:.8rem 1.4rem .9rem;gap:.55rem}.app .dash:not(.baru) .bingung h2{font-size:1.4rem}.app .dash:not(.baru) .bingung input{height:2.75rem}.dash:not(.baru) .bingung form button{top:.22rem}
+  /* cukup satu ajakan dan satu kotak ketik, sisanya ruang kosong */
+  .dash:not(.baru) .bingung p{display:none}.app .dash:not(.baru) .bingung{padding:0 1.6rem;gap:.9rem}.app .dash:not(.baru) .bingung h2{font-size:1.45rem}.app .dash:not(.baru) .bingung input{height:3rem;box-shadow:none}.dash:not(.baru) .bingung form button{top:.35rem;right:.35rem;width:2.3rem;height:2.3rem}
   .aksi .tombol.hijau{border:3px solid var(--tinta);color:var(--tinta);--sh:var(--tinta)}.lanjut .jalan{min-width:2.6rem}
 }
 /* jendela pendek: susunan sama, cuma lebih rapat */
@@ -664,12 +664,12 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
   .app .b-judul .cap{font-size:1.1rem;line-height:1.9rem;padding:0 .8rem}.app .b-judul .tombol{height:1.9rem;font-size:.95rem;padding:0 1rem;border-radius:.75rem;box-shadow:3px 3px 0 var(--tinta)}
   .minggu .gbr{inset:.3rem;width:calc(100% - .6rem);height:calc(100% - .6rem)}
   .app .lanjut{font-size:1rem;padding:0 1.3rem}.lanjut strong{font-size:1.5rem;margin:0 0 .15rem}.lanjut .cuplik{margin-top:.8rem;padding:.45rem .8rem}.lanjut>.tombol{height:2.9rem}
-  .app .dash:not(.baru) .bingung{padding:.4rem 1.3rem .5rem;gap:.35rem}.app .dash:not(.baru) .bingung h2{font-size:1.25rem;line-height:1.1}.app .dash:not(.baru) .bingung input{height:2.15rem}.dash:not(.baru) .bingung form button{top:.13rem;width:1.8rem;height:1.8rem}.dash:not(.baru) .bingung p button{padding:0 .5rem;line-height:1.5}
+  .app .dash:not(.baru) .bingung{padding:0 1.4rem;gap:.6rem}.app .dash:not(.baru) .bingung h2{font-size:1.2rem;line-height:1.1}.app .dash:not(.baru) .bingung input{height:2.4rem}.dash:not(.baru) .bingung form button{top:.25rem;right:.3rem;width:1.9rem;height:1.9rem}
 }
 @media (min-width:1101px) and (max-height:620px),(min-width:701px) and (orientation:landscape) and (max-height:620px){
-  .dash:not(.baru){grid-template-rows:minmax(0,1.2fr) minmax(0,1fr) 5.3rem}.dash:not(.baru) .bingung p{display:none}
-  .app .dash:not(.baru) .bingung{padding-bottom:.6rem}
-  .app .dash:not(.baru) .utama{padding-block:.7rem}.app .dash:not(.baru) .utama h2{font-size:min(50cqh,24cqw)}.app .dash:not(.baru) .utama.b-ringkas h2:not(.panjang){font-size:min(63cqh,24cqw)}.dash:not(.baru) .berikut .tugas li:nth-child(3){display:none}
+  .dash:not(.baru){grid-template-rows:minmax(0,1.2fr) minmax(0,1fr) 5.3rem}
+  .app .dash:not(.baru) .bingung{gap:.35rem}.app .dash:not(.baru) .bingung h2{font-size:1.1rem}.app .dash:not(.baru) .bingung input{height:2.2rem}.dash:not(.baru) .bingung form button{top:.15rem}
+  .app .dash:not(.baru) .utama{padding-block:.7rem}.app .dash:not(.baru) .utama h2{font-size:min(50cqh,24cqw)}.app .dash:not(.baru) .utama.b-pendek h2:not(.panjang){font-size:min(63cqh,24cqw)}.dash:not(.baru) .berikut .tugas li:nth-child(3){display:none}
 }
 /* nama matkul dibolehin dua baris biar kebaca. Tinggi tulisannya disamain, jadi garis gambarnya tetap lurus */
 @media (min-width:1101px),(min-width:701px) and (orientation:landscape){

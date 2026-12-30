@@ -36,7 +36,7 @@ export function petakan(d: Data): Baris {
   const b: Baris = new Map()
   const isi = (t: Tabel, x: Isi) => { const y = rapi(x) as Isi, k = kunci(t, y); if (!b.has(k) && String(y.id ?? '').length <= 60) b.set(k, { t, isi: y }) }
   const buka = d.idSem!
-  isi('pengguna', { nama: d.nama.trim().slice(0, 20) || 'Kamu', kampus: d.kampus?.slice(0, 60) || null, semester_buka: buka, setelan: { tanyaLagi: d.tanyaLagi, tutupKelar: d.tutupKelar, yakinMulai: d.yakinMulai, sambut: d.sambut } })
+  isi('pengguna', { nama: d.nama.trim().slice(0, 20) || 'Kamu', kampus: d.kampus?.slice(0, 60) || null, semester_buka: buka, setelan: { tanyaLagi: d.tanyaLagi, tutupKelar: d.tutupKelar, yakinMulai: d.yakinMulai, sambut: d.sambut }, email_nyala: !d.emailMati })
   for (const s of [{ ...d, id: buka }, ...d.arsip ?? []] as Arsip[]) {
     isi('semester', { id: s.id, nomor: s.semester ?? null, mulai: s.mulai || null, berikut: s.berikut || null, libur: s.libur ?? [], tanpa: s.tanpa ?? [], dibuka: s.dibuka ?? null })
     const ada = new Set(s.matkul.map(m => m.id))
@@ -50,7 +50,7 @@ export function petakan(d: Data): Baris {
 }
 
 const KOLOM: Record<Tabel, string[]> = {
-  pengguna: ['nama', 'kampus', 'semester_buka', 'setelan'], semester: ['id', 'nomor', 'mulai', 'berikut', 'libur', 'tanpa', 'dibuka'], matkul: ['id', 'semester', 'nama', 'hari', 'jam', 'sampai', 'acara'],
+  pengguna: ['nama', 'kampus', 'semester_buka', 'setelan', 'email_nyala'], semester: ['id', 'nomor', 'mulai', 'berikut', 'libur', 'tanpa', 'dibuka'], matkul: ['id', 'semester', 'nama', 'hari', 'jam', 'sampai', 'acara'],
   tugas: ['id', 'semester', 'matkul', 'nama', 'tgl', 'jam', 'kelompok', 'selesai'], berkas: ['id', 'matkul', 'ke', 'nama', 'ukuran', 'masuk', 'yt'], materi: ['matkul', 'ke', 'isi'], obrolan: ['id', 'semester', 'judul', 'matkul', 'kapan', 'pesan'],
 }
 export const kolom = (t: Tabel) => KOLOM[t].join()
@@ -104,6 +104,6 @@ export function susun(b: Baris, lama: Data | null): Data {
   }
   const semester = ambil('semester').sort(waktu('mulai')), buka = semester.find(s => s.id === p.semester_buka) ?? { id: p.semester_buka, mulai: null, libur: [], tanpa: [] }
   const kini = isi(buka), setelan = p.setelan as Pick<Data, 'tanyaLagi' | 'tutupKelar' | 'yakinMulai' | 'sambut'>
-  return { nama: p.nama as string, ...(p.kampus ? { kampus: p.kampus as string } : {}), ...(lama?.kecil && { kecil: true }), ...setelan, idSem: buka.id as string, ...kini,
+  return { nama: p.nama as string, ...(p.kampus ? { kampus: p.kampus as string } : {}), ...(lama?.kecil && { kecil: true }), ...(p.email_nyala === false && { emailMati: true }), ...setelan, idSem: buka.id as string, ...kini,
     obrolan: [...obrolan.filter(o => !o.semester).map(obrol), ...kini.obrolan], arsip: semester.filter(s => s !== buka).map(s => ({ id: s.id as string, ...isi(s) })) }
 }

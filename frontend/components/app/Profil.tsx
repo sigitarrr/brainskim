@@ -62,6 +62,7 @@ export function Profil() {
         {ADA_GOOGLE && <section className={`kartu b-akun${akun.email && akun.status !== 'gagal' && akun.status !== 'keluar' ? ' hijau' : ''}`} data-k>
           <p><strong>{akun.email ?? 'Belum pakai akun'}</strong><span role="status">{{ tamu: 'Masuk biar kebuka juga di HP dan laptop lain.', nyimpen: 'Lagi nyimpen ke akunmu...', aman: 'Udah kesimpan di akunmu.', gagal: `${akun.pesan ?? ''} Nanti dicoba lagi sendiri.`, keluar: 'Loginnya habis. Masuk lagi biar kesimpan.' }[akun.status]}</span></p>
           {akun.status === 'tamu' || akun.status === 'keluar' ? <button className="tombol" onClick={google}>Masuk pakai Google</button> : <button className="b-tautan" onClick={pergi}>Keluar</button>}
+          {akun.email && <label className="saklar b-email"><span><strong>Email pengingat</strong>Paling banyak satu sehari, sekitar jam 6 sore.</span><input type="checkbox" role="switch" checked={!data.emailMati} onChange={e => { const nyala = e.target.checked; ubah(() => ({ emailMati: nyala ? undefined : true })); kabar(nyala ? 'Email pengingat nyala.' : 'Email pengingat dimatiin.') }} /></label>}
         </section>}
       </div>
       <button className="tombol putih hijau hp-saja" onClick={() => buka({ jenis: 'profil' })}>Edit profil</button>

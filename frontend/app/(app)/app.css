@@ -692,3 +692,11 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
 /* panel riwayat */
 .app .aksi .b-nyala{background:var(--kuning)}
 .b-tukar>:is(.riwayat,.sisi){animation:b-muncul .24s cubic-bezier(.3,1.2,.5,1)}
+/* saklar email di kartu akun */
+.kanan>.b-akun:has(.b-email){flex-wrap:wrap;row-gap:.6rem}.b-akun:has(.b-email)>p{flex:1}
+.app .b-akun .b-email{flex:1 0 100%;gap:1rem;font-weight:400;border-top:2.5px solid var(--tinta);padding-top:.6rem}.b-email span{min-width:0}.b-email input{flex:none}.app .b-email input:checked{background:var(--kuning)}
+@media (min-width:1101px) and (max-height:620px),(min-width:701px) and (orientation:landscape) and (max-height:620px){
+  .app .profilku .identitas,.app .profilku .angka li{min-height:0;padding-block:.55rem}.app .profilku .identitas>b{width:3.9rem;height:3.9rem;font-size:2.5rem}.app .profilku section{gap:.5rem}.app .profilku .identitas{gap:1rem}.app .profilku,.app .profilku .kanan{gap:.8rem}
+  .kanan>.b-akun:has(.b-email){row-gap:.35rem;padding-block:.5rem!important}.app .b-akun .b-email{padding-top:.4rem}.app .b-email input{height:1.9rem}
+  .app .profilku .semester{padding-block:.6rem .8rem}
+}

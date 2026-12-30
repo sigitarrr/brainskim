@@ -62,7 +62,7 @@ function sahSemester(x: any) {
 }
 export function sahData(x: any): Data | null {
   if (!x || typeof x !== 'object' || !kata(x.nama) || !Array.isArray(x.matkul) || !Array.isArray(x.tugas) || !Array.isArray(x.berkas)) return null
-  return { nama: x.nama.trim().slice(0, 20), ...(kata(x.kampus) && { kampus: x.kampus.slice(0, 60) }), ...(x.kecil === true && { kecil: true }), ...sahSemester(x),
+  return { nama: x.nama.trim().slice(0, 20), ...(kata(x.kampus) && { kampus: x.kampus.slice(0, 60) }), ...(x.kecil === true && { kecil: true }), ...(x.emailMati === true && { emailMati: true }), ...sahSemester(x),
     arsip: larik(x.arsip).filter(a => kata(a.id)).map((a): Arsip => ({ id: a.id, ...sahSemester(a) })) }
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */

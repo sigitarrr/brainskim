@@ -1,9 +1,9 @@
-// Email pengingat: kapan dikirim dan tampilannya. Ngirimnya nyusul bareng login (tahap 2).
+// Email pengingat: kapan dikirim dan tampilannya. Yang ngirim lib/pengirim.ts.
 import { batas, belum, belumMasuk, type Data, type Matkul, type Tugas } from './data.ts'
 import { beda, HARI, hariKe, liburSemester, masukLagi, pendek, titik, waktu } from './tanggal.ts'
 
 // Dicek sekali sehari jam 18.00, paling banyak satu email.
-// Jamnya ikut jam server, jadi servernya harus disetel ke Asia/Jakarta.
+// Jamnya ikut jam server. lib/pengirim.ts yang mastiin itu Asia/Jakarta.
 // rekap: Minggu, isinya seminggu ke depan. dekat: ada yang dikumpulin besok, lusa sekalian disebut. masuk: seminggu sebelum kuliah lagi.
 export type Email = { jenis: 'dekat' | 'rekap'; tugas: Tugas[]; bolong: { m: Matkul; n: number }[] } | { jenis: 'masuk'; mulai: string }
 
@@ -21,6 +21,8 @@ export function emailHariIni(d: Data, kini: Date, sudah: string[] = []): Email |
 }
 // tugas yang habis email ini nggak perlu diingetin lagi
 export const dicatat = (e: Email, kini: Date) => e.jenis === 'masuk' ? [] : e.tugas.filter(t => beda(batas(t), kini) <= 2).map(t => t.id)
+// Yang deadline-nya diundur jauh habis masuk email dianggap belum pernah, biar diingetin lagi
+export const sudahDiingetin = (t: { id: string; tgl: string; diingetin: string | null }[]) => t.filter(x => x.diingetin && beda(waktu(x.tgl), new Date(x.diingetin)) <= 2).map(x => x.id)
 
 const aman = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 const T = '#111111', BESAR = `font-family:'Arial Black',Arial,sans-serif;font-weight:900`, ISI = 'font-family:Arial,Helvetica,sans-serif'

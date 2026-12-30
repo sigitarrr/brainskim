@@ -20,6 +20,7 @@ export type Data = {
   tutupKelar?: string // kartu semester selesai yang udah ditutup, isinya tanggal masuk semester itu
   sambut?: boolean // pop-up perkenalan udah pernah muncul
   idSem?: string // penanda semester yang lagi dibuka, biar tetap dikenal di akun walau pindah ke arsip
+  emailMati?: boolean // email pengingat dimatiin dari Profil
   yakinMulai?: string // tanggal masuk yang udah ditanyain dan dibilang bener
 }
 

@@ -134,7 +134,7 @@ export function DaftarTugas({ tugas, ujian = [], kosong, hitung, gambar }: { tug
 
 function Baru() {
   const { data, kini } = useRuang()
-  const langkah = [['Isi jadwal', 'Cukup sekali per semester'], ['Upload materi pertama', 'Bisa langsung kamu tanyain ke Skim'], ['Catat tugas', 'Biar kelihatan sebelum telat']]
+  const langkah = [['Isi jadwal', 'Cukup sekali per semester'], ['Upload materi pertama', 'Langsung bisa ditanyain'], ['Catat tugas', 'Biar kelihatan sebelum telat']]
   return <>
     <Kepala atas={data.arsip?.length ? data.mulai ? mingguKe(data, kini) : 'Semester baru' : 'Baru gabung'} judul={lengkap(kini)} />
     <div className="dash baru">
@@ -142,12 +142,12 @@ function Baru() {
         <h2 className="panjang">Halo, {data.nama}!</h2>
         <p className="nama-tugas">Isi jadwal kuliahmu dulu, yuk. Folder dan kalendernya langsung jadi.</p>
         <Pindah href="/jadwal" className="tombol">Isi jadwal</Pindah>
-        <div className="jaga"><SkimPencet pose="senang" /></div>
+        <div className="jaga"><SkimPencet pose="senang" main /></div>
       </section>
       <section className="kartu berikut" data-k><h2>Tiga langkah aja</h2><ol className="tugas">{langkah.map(([a, b], i) => <li key={a}><b className={i ? '' : 'kuning'}>{i + 1}</b><span><strong>{a}</strong>{b}</span></li>)}</ol></section>
       <section className="habisitu"><h2 className="cap">Habis itu muncul di sini</h2><ul>
         <li data-k><Contoh n="folder" /><h3>Folder <span>tiap matkul</span></h3><p>Pertemuan 1 sampai 16 udah disiapin.</p></li>
-        <li data-k><Contoh n="kalender" /><h3>Kalender <span>kuliah</span></h3><p>Kelas dan deadline kelihatan di satu tempat.</p></li>
+        <li data-k><Contoh n="kalender" /><h3>Kalender <span>kuliah</span></h3><p>Kelas dan deadline jadi satu.</p></li>
         <li data-k><Contoh n="email" /><h3>Email <span>pengingat</span></h3><p>Nyusul. Jarang, cuma pas penting.</p></li>
       </ul></section>
     </div>

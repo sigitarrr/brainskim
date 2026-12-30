@@ -7,9 +7,30 @@ import { salto } from '../SkimSalto'
 
 // girang: langsung salto begitu muncul.
 // Skim yang bisa dipencet: salto sebentar, terus balik ke posenya. Kalau posenya jadi senang, dia salto sendiri.
-export function SkimPencet({ pose, girang }: { pose: Pose; girang?: boolean }) {
+// main: nggak diem di tempat, gantian loncat, jalan, baca, rebahan, salto.
+const loncat: Keyframe[] = [{ translate: '0 0', scale: '1 1' }, { translate: '0 0', scale: '1.12 .84', offset: .12 }, { translate: '0 -26%', scale: '.95 1.06', offset: .32 }, { translate: '0 0', scale: '1.1 .88', offset: .52 }, { translate: '0 -16%', scale: '.97 1.03', offset: .72 }, { translate: '0 0', scale: '1.05 .94', offset: .9 }, { translate: '0 0', scale: '1 1' }]
+const jalan: Keyframe[] = [[0, 0], [-12, -6], [-24, 0], [-36, -6], [-48, 0], [-48, 0], [-36, -6], [-24, 0], [-12, -6], [0, 0]].map(([x, y], i) => ({ translate: `${x}% ${y}%`, rotate: `${y ? i % 4 ? 6 : -6 : 0}deg` }))
+const rebahan: Keyframe[] = [{ rotate: '0deg', translate: '0 0' }, { rotate: '-90deg', translate: '-8% 13%', offset: .12 }, { rotate: '-86deg', translate: '-8% 12%', offset: .5 }, { rotate: '-90deg', translate: '-8% 13%', offset: .88 }, { rotate: '0deg', translate: '0 0' }]
+const adegan: [Pose, Keyframe[] | null, number][] = [['senang', loncat, 1300], ['baca', null, 2200], ['diam', jalan, 2600], ['senang', null, 1300], ['tidur', rebahan, 4200], ['nandain', loncat, 1300]]
+
+export function SkimPencet({ pose, girang, main }: { pose: Pose; girang?: boolean; main?: boolean }) {
   const badan = useRef<HTMLSpanElement>(null), lalu = useRef<Pose | null>(girang ? null : pose)
-  const [senang, setSenang] = useState(false)
+  const [senang, setSenang] = useState(false), [gaya, setGaya] = useState<Pose | null>(null)
+  useEffect(() => {
+    if (!main || tenang()) return
+    let i = 0, t = setTimeout(function lanjut() {
+      const el = badan.current
+      let jeda = 1200
+      if (el && !document.hidden && !document.querySelector('dialog[open]') && !el.getAnimations().length) {
+        const [p, k, ms] = adegan[i++ % adegan.length]
+        setGaya(p)
+        if (k) el.animate(k, { duration: ms, easing: 'ease-in-out' }); else if (p === 'senang') salto(el)
+        jeda = ms + 900
+      }
+      t = setTimeout(lanjut, jeda)
+    }, 1500)
+    return () => clearTimeout(t)
+  }, [main])
   useEffect(() => {
     if (pose === 'senang' && lalu.current !== pose) salto(badan.current)
     lalu.current = pose
@@ -19,7 +40,7 @@ export function SkimPencet({ pose, girang }: { pose: Pose; girang?: boolean }) {
     const t = setTimeout(() => setSenang(false), 1300)
     return () => clearTimeout(t)
   }, [senang])
-  return <button type="button" className="sentuh" aria-label="Skim, pencet biar salto" onClick={() => { setSenang(true); salto(badan.current) }}><span ref={badan}><Skim pose={senang ? 'senang' : pose} /></span></button>
+  return <button type="button" className="sentuh" aria-label="Skim, pencet biar salto" onClick={() => { setSenang(true); salto(badan.current) }}><span ref={badan}><Skim pose={senang ? 'senang' : gaya ?? pose} /></span></button>
 }
 
 // Skim ngintip dari pinggir kartu. Dipencet dia lompat terus hilang, muncul lagi waktu menunya dibuka lagi.
@@ -72,11 +93,13 @@ export function lirik(e: PointerEvent) {
 
 const lompatKecil: Keyframe[] = [{ scale: '1 1', translate: '0 0' }, { scale: '1.08 .88', translate: '0 0', offset: .2 }, { scale: '.95 1.06', translate: '0 -11%', offset: .5 }, { scale: '1.06 .92', translate: '0 0', offset: .8 }, { scale: '1 1', translate: '0 0' }]
 const angguk: Keyframe[] = [{ scale: '1 1' }, { scale: '1.05 .92' }, { scale: '1 1' }]
-// gerakan pas lagi nganggur: lompat, goyang, joget, ngulet
+// gerakan pas lagi nganggur: lompat, goyang, joget, ngulet, muter, lompat dua kali
 const iseng: [Keyframe[], number][] = [
   [lompatKecil, 480],
   [[{ rotate: '0deg' }, { rotate: '-7deg' }, { rotate: '7deg' }, { rotate: '-4deg' }, { rotate: '0deg' }], 800],
   [[{ translate: '0 0' }, { translate: '-5% -3%' }, { translate: '0 0' }, { translate: '5% -3%' }, { translate: '0 0' }], 700],
+  [[{ rotate: '0deg', translate: '0 0' }, { rotate: '180deg', translate: '0 -12%' }, { rotate: '360deg', translate: '0 0' }], 700],
+  [[...lompatKecil.map(k => ({ scale: k.scale, translate: k.translate })), ...lompatKecil.slice(1).map(k => ({ scale: k.scale, translate: k.translate }))], 900],
   [[{ scale: '1 1' }, { scale: '1.1 .86' }, { scale: '.92 1.1' }, { scale: '1.03 .97' }, { scale: '1 1' }], 850],
 ]
 function gerak(s: Element, k: Keyframe[], duration: number, delay = 0) {

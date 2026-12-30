@@ -3,7 +3,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ambil, buang, bukaFile, JATAH, macam, siapkan, taruh, tolak, ukuran } from '@/lib/berkas'
 import { belumMasuk, CONTOH, idBaru, rapikan, singkat, status, tandai, tebak, ubah, acaraKe, aturAcara, selesai, terpakai, type Acara, type Berkas, type Matkul, type Tugas } from '@/lib/data'
-import { beda, HARI, iso, jadwalKe, libur, pendek, sebut, tambah, titik, UAS, waktu } from '@/lib/tanggal'
+import { beda, HARI, iso, jadwalKe, libur, pendek, UNEJ, sebut, tambah, titik, UAS, waktu } from '@/lib/tanggal'
 import { ringkas } from '@/lib/obrol'
 import { bagiLogo } from '@/lib/logo'
 import { maskot, type Pose } from '@/lib/maskot'
@@ -63,6 +63,7 @@ export function JendelaBuka({ isi }: { isi: Jendela }) {
   if (isi.jenis === 'catatan') return <Catatan {...isi} />
   if (isi.jenis === 'upload' || isi.jenis === 'tanpa') return <FormFolder />
   if (isi.jenis === 'profil') return <FormProfil />
+  if (isi.jenis === 'masuk') return <KapanMasuk />
   if (isi.jenis === 'pertemuan') return <Pertemuan {...isi} />
   return <Yakin {...isi} />
 }
@@ -70,6 +71,28 @@ export function JendelaBuka({ isi }: { isi: Jendela }) {
 function Yakin({ judul, teks, tombol, lanjut }: Extract<Jendela, { jenis: 'yakin' }>) {
   const { buka } = useRuang()
   return <Bingkai judul={judul} pose="panik" kirim={() => { buka(null); lanjut() }}><p>{teks}</p><div className="pilihan"><Batal teks="Nggak jadi" /><button className="tombol">{tombol}</button></div></Bingkai>
+}
+
+function KapanMasuk() {
+  const { data, buka, kabar } = useRuang(), router = useRouter(), [gasal, genap] = UNEJ, kini = data.mulai!
+  const tgl = (s: string) => pendek(waktu(s))
+  function pilih(mulai: string) {
+    const { yakinMulai } = data
+    ubah(() => ({ mulai, yakinMulai: mulai }))
+    buka(null)
+    kabar(`Oke, tanggal masuknya ${tgl(mulai)}.`, () => ubah(() => ({ mulai: kini, yakinMulai })))
+  }
+  return (
+    <Bingkai judul="Kuliahmu mulai kapan?" pose="baca">
+      <p>Yang kesimpan sekarang {tgl(kini)}, padahal itu lagi libur semester. Yang bener yang mana?</p>
+      <div className="b-cara">
+        <button type="button" className="kuning" onClick={() => pilih(genap.mulai)}><strong>Masih libur</strong>UNEJ genap, masuk {tgl(genap.mulai)}</button>
+        <button type="button" onClick={() => pilih(gasal.mulai)}><strong>Semester kemarin</strong>UNEJ gasal, mulai {tgl(gasal.mulai)}</button>
+        <button type="button" onClick={() => pilih(kini)}><strong>Udah bener</strong>Emang mulai {tgl(kini)}</button>
+      </div>
+      <button type="button" className="b-tautan" onClick={() => { buka(null); router.push('/jadwal') }}>Kampus lain? Isi tanggalnya sendiri</button>
+    </Bingkai>
+  )
 }
 
 // Jam 24 disimpan 23.59 biar tetap kehitung di hari yang sama. Jam tugas lama yang nggak pas, misalnya 10.30, tetap ikut di pilihan.

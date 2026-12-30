@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { siapkan } from '@/lib/berkas'
 import { belumMasuk, kelasHari, ubah, useData, usai } from '@/lib/data'
 import { geserHalaman, tenang } from '@/lib/lempar'
-import { iso, liburSemester, tambah, titik, waktu } from '@/lib/tanggal'
+import { iso, liburSemester, masukPasLibur, tambah, titik, waktu } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
 import { Logo, Skim } from '../Skim'
 import { Ikon } from './Ikon'
@@ -69,6 +69,13 @@ export function Rangka({ children }: { children: ReactNode }) {
     lalu.current = jalur
   }, [jalur, siap])
   useEffect(hidupkan, [])
+
+  const ragu = !!data?.mulai && data.mulai !== data.yakinMulai && jalur !== '/jadwal' && masukPasLibur(data.mulai)
+  useEffect(() => {
+    if (!ragu) return
+    const t = setTimeout(() => { if (!document.querySelector('dialog[open]')) buka({ jenis: 'masuk' }) }, 500)
+    return () => clearTimeout(t)
+  }, [ragu, buka])
 
   const ruang = useMemo(() => data && { data, kini, buka, kabar }, [data, kini, buka, kabar])
   if (!ruang || !data) return <div className="app kotak-kotak" />

@@ -2,7 +2,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { macam, ukuran } from '@/lib/berkas'
-import { batas, belum, CONTOH, acaraKe, status, terakhir, ubah, warnaAntre, type Data, type Matkul, type Tugas } from '@/lib/data'
+import { batas, belum, CONTOH, acaraKe, kelasHari, status, terakhir, ubah, warnaAntre, type Data, type Matkul, type Tugas } from '@/lib/data'
 import { bagiLogo } from '@/lib/logo'
 import { tanya } from '@/lib/obrol'
 import { beda, HARI, hariKe, jadwalKe, lengkap, libur, minggu, pendek, sebut, titik, UAS, waktu } from '@/lib/tanggal'
@@ -27,7 +27,7 @@ export function kabarMatkul(d: Data, m: Matkul, kini: Date): [warna: string, tek
   if (m.hari === null) return ['', 'Tanpa jadwal']
   const n = terakhir(d, m, kini), jam = titik(m.jam)
   if (n && status(d, m, n, kini) === 'bolong') return ['merah', `Pertemuan ${n} belum masuk!`]
-  if (m.hari === hariKe(kini) && d.mulai && status(d, m, minggu(d, kini), kini) === 'kini') return ['kuning', `Nanti ${jam}`]
+  if (kelasHari(d, kini).some(x => x.id === m.id) && status(d, m, minggu(d, kini), kini) === 'kini') return ['kuning', `Nanti ${jam}`]
   if (n && d.mulai && n === minggu(d, kini)) return ['hijau', { ujian: `${acaraKe(m, n)} minggu ini`, tanpa: libur(jadwalKe(d, m.hari, m.jam, n), d) ? 'Libur' : 'Nggak ada materi' }[status(d, m, n, kini) as string] ?? 'Sudah masuk']
   return ['', `${HARI[m.hari - 1]} ${jam}`]
 }

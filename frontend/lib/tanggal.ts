@@ -56,6 +56,8 @@ export const liburSemester = (k: Kuliah, d: Date) => {
   const m = minggu(k, d), akhir = UNEJ.find(u => u.mulai === k.mulai)?.selesai
   return m < 1 || m > UAS && !(akhir && iso(d) <= akhir)
 }
+// Dulu tanggal masuk yang kosong diisi Senin minggu itu, jadi yang jatuh di libur semester ditanyain lagi
+export const masukPasLibur = (mulai: string) => mulai > UNEJ[0].selesai && mulai < UNEJ[1].mulai
 
 export const titik = (jam: string) => jam.replace(':', '.')
 export const lengkap = (d: Date) => d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })

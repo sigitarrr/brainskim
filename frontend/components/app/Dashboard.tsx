@@ -1,6 +1,6 @@
 'use client'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { macam, ukuran } from '@/lib/berkas'
 import { batas, belum, CONTOH, acaraKe, bukaLama, kelasHari, namaSemester, status, terakhir, ubah, warnaAntre, type Data, type Matkul, type Tugas } from '@/lib/data'
 import { bagiLogo } from '@/lib/logo'
@@ -14,7 +14,7 @@ import { useLihat } from './Jendela'
 import { Kepala } from './Rangka'
 import { useRuang } from './ruang'
 import { useSemester } from './semester'
-import { SkimPencet } from './SkimHidup'
+import { IntipPindah, SkimPencet } from './SkimHidup'
 
 export const mingguKe = (d: Data, kini: Date) => {
   if (!d.mulai) return d.matkul.length ? 'Tanggal masuk belum diisi' : 'Belum ada jadwal'
@@ -72,6 +72,7 @@ export function Dashboard() {
       <button className="tombol putih" onClick={() => buka({ jenis: 'upload' })}>Upload materi</button>
     </Kepala>
     <div className="dash">
+      <IntipPindah />
       {tamat ? <section className="kartu utama hijau b-tamat" data-k>
         <p className="baris-label">{namaSemester(data)}, {data.matkul.length} matkul, {data.berkas.length} file</p>
         <h2>Kelar!</h2>
@@ -84,7 +85,7 @@ export function Dashboard() {
         <div className="jaga"><SkimPencet pose={beres ? 'senang' : dekat ? lewat ? 'panik' : 'jam' : 'senang'} />
           {dekat ? <button className="tombol" disabled={!!beres} onClick={() => kumpulkan(dekat)}>Kumpulkan</button> : <button className="tombol" onClick={() => buka({ jenis: 'tugas' })}>Tambah tugas</button>}</div>
       </section>}
-      <section className="kartu berikut" data-k><div className="judul"><h2>Deadline berikutnya</h2><button className="kotak pencet plus" aria-label="Tambah tugas" title="Tambah tugas" onClick={() => buka({ jenis: 'tugas' })}><Ikon n="tambah" /></button></div><DaftarTugas tugas={berikut} kosong="Belum ada lagi. Santai dulu." hitung gambar /></section>
+      <section className="kartu berikut" data-k><div className="judul"><h2>Deadline berikutnya</h2><button className="kotak pencet plus" aria-label="Tambah tugas" title="Tambah tugas" onClick={() => buka({ jenis: 'tugas' })}><Ikon n="tambah" /></button></div><DaftarTugas tugas={berikut} kosong="Belum ada lagi. Santai dulu." hitung /></section>
       <div className="cepat hp-saja" data-k>
         <button onClick={() => buka({ jenis: 'upload' })}><b className="hijau"><Ikon n="naik" /></b>Upload</button>
         <button onClick={() => buka({ jenis: 'tugas' })}><b className="merah"><Ikon n="catat" /></b>Tugas</button>
@@ -92,10 +93,10 @@ export function Dashboard() {
         <button onClick={() => tanyain('Kasih aku satu soal latihan, terus cek jawabanku.', akhir ? akhir.matkul : null)}><b><Ikon n="petir" /></b>Latihan</button>
       </div>
       <section className="mingguan">
-        <ul className={`minggu${data.matkul.length > 8 ? ' banyak' : ''}`}>{data.matkul.map(m => {
+        <ul className={`minggu${data.matkul.length > 8 ? ' banyak' : data.matkul.length < 5 ? ' b-dikit' : ''}`} style={{ '--n': data.matkul.length } as CSSProperties}>{data.matkul.map(m => {
           const [warna, teks] = kabarMatkul(data, m, kini), bolong = warna === 'merah'
           return <li key={m.id} data-k><Pindah href={`/folder/${m.id}`} className={`pencet ${warnaFolder(data, m, kini)}`} aria-label={`${m.nama}, ${teks}`}><span><Gambar logo={logo.get(m.id)!} /></span><strong>{m.nama}</strong><small>{bolong ? <mark className="kurang">Belum masuk</mark> : teks}</small></Pindah></li>
-        })}</ul>
+        })}{data.matkul.length < 5 && <li data-k><button className="b-tambah" onClick={() => buka({ jenis: 'folder' })}><Ikon n="tambah" />Tambah folder</button></li>}</ul>
       </section>
       <div className="duanya">
         <button className="kartu lanjut" data-k onClick={() => akhir ? lihat(akhir) : buka({ jenis: 'upload' })}>
@@ -138,6 +139,7 @@ function Baru() {
   return <>
     <Kepala atas={data.arsip?.length ? data.mulai ? mingguKe(data, kini) : 'Semester baru' : 'Baru gabung'} judul={lengkap(kini)} />
     <div className="dash baru">
+      <IntipPindah />
       <section className="kartu utama kuning" data-k>
         <h2 className="panjang">Halo, {data.nama}!</h2>
         <p className="nama-tugas">Isi jadwal kuliahmu dulu, yuk. Folder dan kalendernya langsung jadi.</p>

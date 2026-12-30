@@ -50,6 +50,50 @@ export function Intip({ di }: { di?: { gridArea: string } }) {
   return <button type="button" className="intip" style={di} aria-label="Skim lagi ngintip, pencet" onClick={e => { lompat(e.currentTarget.querySelector('svg')!.getBoundingClientRect()); setAda(false) }}><span className="klip"><Skim pose="ngintip" /></span></button>
 }
 
+// Tempat ngintip: tepi atas kartu yang kelihatan di layar dan nggak nutupin tulisan, tombol, atau gambar.
+function tempatKosong(dash: HTMLElement, w: number, h: number) {
+  const main = dash.closest('main')!, halang: DOMRect[] = [], r = document.createRange()
+  const jalan = document.createTreeWalker(main, NodeFilter.SHOW_TEXT)
+  while (jalan.nextNode()) if (jalan.currentNode.textContent!.trim()) { r.selectNodeContents(jalan.currentNode); halang.push(...r.getClientRects()) }
+  main.querySelectorAll('.tombol,.kotak,.papan,input,.jaga,svg').forEach(e => { if (!e.closest('.intip')) halang.push(e.getBoundingClientRect()) })
+  const menu = document.querySelector('.samping')?.getBoundingClientRect() // di HP menunya nempel di bawah
+  const bawah = menu && menu.top > innerHeight / 2 ? menu.top : innerHeight, asal = dash.getBoundingClientRect(), hasil: { x: number; y: number }[] = []
+  dash.querySelectorAll('.kartu,.minggu a,.b-tambah').forEach(k => {
+    const { left, right, top } = k.getBoundingClientRect(), y = top - h
+    if (y < 4 || top > bawah - 20) return
+    for (let x = left + 18; x < right - w - 18; x += 30) if (!halang.some(b => b.width && b.left < x + w + 8 && b.right > x - 8 && b.top < top + 6 && b.bottom > y - 4)) hasil.push({ x: x - asal.left, y: y - asal.top })
+  })
+  return hasil
+}
+
+// Skim kecil di Dashboard: ngintip sebentar, tenggelam, terus nongol di tempat lain. Dipencet langsung kabur.
+export function IntipPindah() {
+  const akar = useRef<HTMLSpanElement>(null), pindah = useRef<(jeda: number) => void>(undefined)
+  const [di, setDi] = useState<{ x: number; y: number; ke: number } | null>(null), [pergi, setPergi] = useState(false)
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>, lama = { x: -999, y: -999 }, ke = 0
+    const nongol = () => {
+      const { offsetWidth: w, offsetHeight: h } = akar.current!, semua = document.hidden ? [] : tempatKosong(akar.current!.parentElement!, w, h)
+      const jauh = semua.filter(s => Math.hypot(s.x - lama.x, s.y - lama.y) > 160), pilih = jauh.length ? jauh : semua
+      setPergi(false)
+      if (!pilih.length) { setDi(null); t = setTimeout(nongol, 3000); return }
+      lama = pilih[Math.floor(Math.random() * pilih.length)]
+      setDi({ ...lama, ke: ++ke })
+      if (!tenang()) t = setTimeout(turun, 4500)
+    }
+    const turun = () => { setPergi(true); t = setTimeout(nongol, 900) }
+    pindah.current = jeda => { clearTimeout(t); setDi(null); t = setTimeout(nongol, jeda) }
+    const ukur = () => pindah.current!(500)
+    t = setTimeout(nongol, 1200)
+    addEventListener('resize', ukur)
+    return () => { clearTimeout(t); removeEventListener('resize', ukur) }
+  }, [])
+  return <>
+    <span ref={akar} className="intip b-kecil" style={{ visibility: 'hidden' }} aria-hidden="true" />
+    {di && <button key={di.ke} type="button" tabIndex={-1} className={`intip b-kecil${pergi ? ' b-pergi' : ''}`} style={{ left: di.x, top: di.y }} aria-label="Skim lagi ngintip, pencet" onClick={e => { lompat(e.currentTarget.querySelector('svg')!.getBoundingClientRect()); pindah.current!(1600) }}><span className="klip"><Skim pose="ngintip" /></span></button>}
+  </>
+}
+
 async function lompat(r: DOMRect) {
   if (tenang()) return
   const e = document.createElement('div')
@@ -110,7 +154,7 @@ export const mendarat = (s: Element) => gerak(s, lompatKecil, 480)
 // Semua Skim di layar ikut aktif: gantian iseng sendiri, lompat pas ada yang dipencet, ngangguk pas kamu ngetik
 export function hidupkan() {
   const skim = () => tenang() || document.hidden ? [] : [...(document.querySelector('dialog[open]') ?? document).querySelectorAll('.app .maskot')]
-    .filter(s => { const r = s.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && !s.closest('.b-terbang') })
+    .filter(s => { const r = s.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && !s.closest('.b-terbang,.intip') })
   const pencet = () => skim().forEach((s, i) => gerak(s, lompatKecil, 420, i * 60))
   const ketik = () => skim().forEach(s => gerak(s, angguk, 260))
   const jam = setInterval(() => {

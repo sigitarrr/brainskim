@@ -106,11 +106,10 @@ export function Rangka({ children }: { children: ReactNode }) {
               const lagi = (+waktu(iso(kini), m.jam) - +kini) / 36e5, lewat = usai(m, kini, kini)
               return <Pindah key={m.id} href={`/folder/${m.id}`} className={lewat ? 'hijau' : 'kuning'}><strong>{m.nama}</strong>{titik(m.jam)}{lewat ? ', selesai' : lagi <= 0 ? ', lagi jalan' : lagi < 1 ? ', sebentar lagi' : `, ${Math.round(lagi)} jam lagi`}</Pindah>
             })}
-            {!hariIni.length && <p><strong>{data.matkul.length ? liburSemester(data, kini) ? 'Libur semester' : 'Nggak ada kelas' : 'Belum ada jadwal'}</strong>Skim tidur dulu</p>}
+            {!hariIni.length && <p><strong>{data.matkul.length ? liburSemester(data, kini) ? 'Libur semester' : 'Nggak ada kelas' : 'Belum ada jadwal'}</strong>{data.matkul.length ? 'Bebas hari ini' : 'Isi dulu, yuk'}</p>}
             {kurang.length > 0
               ? <><h2>Belum masuk{lebih(kurang.length - 1, '/folder')}</h2><button className="merah" onClick={() => buka({ jenis: 'upload', matkul: kurang[0].m.id, ke: kurang[0].n })}><strong>{kurang[0].m.nama}</strong>Pertemuan {kurang[0].n}, upload</button></>
               : besok.length > 0 && <><h2>Besok{lebih(besok.length - 1, '/kalender')}</h2><Pindah href={`/folder/${besok[0].id}`}><strong>{besok[0].nama}</strong>{titik(besok[0].jam)}</Pindah></>}
-            {!hariIni.length && !kurang.length && <Skim pose="tidur" />}
           </div>
           <button className="kecilin" aria-pressed={!!data.kecil} aria-label="Kecilin menu" onClick={() => ubah(d => ({ kecil: !d.kecil }))}><Ikon n="kecil" /><span>Kecilin menu</span></button>
           <Pindah href="/profil" aria-label={`Profil ${data.nama}`} className={`profil${jalur === '/profil' ? ' kuning' : ''}`}><Ikon n="orang" /><span>{data.nama}</span></Pindah>

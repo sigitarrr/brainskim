@@ -105,7 +105,7 @@ export function Dashboard() {
       </div>
       <section className="mingguan">
         <div className="b-judul"><h2 className="cap">Materi minggu ini</h2>{lain > 0 && <Pindah href="/folder" className="tombol putih">Lihat yang lain</Pindah>}<button className="tombol putih" onClick={() => buka({ jenis: 'folder' })}>+ Tambah folder</button></div>
-        <ul className={`minggu${data.matkul.length < 5 ? ' b-dikit' : ''}${tampil.some(m => m.nama.length > 16) ? ' b-panjang' : ''}`} style={{ '--n': data.matkul.length } as CSSProperties}>{tampil.map(m => {
+        <ul className={`minggu${data.matkul.length < 5 ? ' b-dikit' : ''}${tampil.some(m => m.nama.length > 17) ? ' b-panjang' : ''}`} style={{ '--n': data.matkul.length } as CSSProperties}>{tampil.map(m => {
           const [warna, teks] = kabarMatkul(data, m, kini), bolong = warna === 'merah'
           return <li key={m.id} data-k><Pindah href={`/folder/${m.id}`} className={`pencet ${warnaFolder(data, m, kini)}`} aria-label={`${m.nama}, ${teks}`}><span><Gambar logo={logo.get(m.id)!} /></span><strong>{m.nama}</strong><small>{bolong ? <mark className="kurang">Belum masuk</mark> : teks}</small></Pindah></li>
         })}{lain > 0 && <li className="hp-saja" data-k><Pindah href="/folder" className="b-lain"><Ikon n="folder" /><strong>Lihat yang lain</strong><small>{lain} folder lagi</small></Pindah></li>}{data.matkul.length < 5 && <li data-k><button className="b-tambah" onClick={() => buka({ jenis: 'folder' })}><Ikon n="tambah" />Tambah folder</button></li>}</ul>

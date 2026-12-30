@@ -85,7 +85,7 @@ function Isi({ b, ubah }: { b: Berkas; ubah: () => void }) {
   const [teks, setTeks] = useState('')
   useEffect(() => {
     let batal = false
-    ambil(b.id).then(f => f?.text()).then(t => { if (!batal) setTeks(t ?? 'Isinya udah nggak ada di browser ini.') }, () => { if (!batal) setTeks('Isinya nggak bisa dibuka.') })
+    ambil(b.id).then(f => f?.text()).then(t => { if (!batal) setTeks(t ?? 'Isi catatan ini cuma ada di perangkat tempat kamu nulisnya.') }, () => { if (!batal) setTeks('Isinya nggak bisa dibuka.') })
     return () => { batal = true }
   }, [b])
   return <div className="b-catat"><h3>Catatanmu <button className="b-hal" onClick={ubah}>Ubah</button></h3><p>{teks}</p></div>

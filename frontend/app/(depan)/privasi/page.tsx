@@ -4,10 +4,10 @@ import { TombolMulai } from '@/components/TombolMulai'
 export const metadata: Metadata = { title: 'Privasi', description: 'Apa yang disimpan BrainSkim, di mana, dan apa yang dikirim ke Google.' }
 
 const isi = [
-  { judul: 'Disimpan di browsermu', warna: 'hijau', teks: ['Nama panggilan, jadwal, tugas, obrolan, dan file materimu cuma ada di browser yang kamu pakai.', 'BrainSkim belum punya akun dan belum nyimpen datamu di server.', 'Kalau data browsernya dihapus, isinya ikut hilang. Simpan cadangan dari Profil.'] },
+  { judul: 'Disimpan di akunmu', warna: 'hijau', teks: ['Kalau masuk pakai Google, yang disimpan di database BrainSkim: nama, email, jadwal, tugas, rangkuman, dan obrolan sama Skim.', 'Pengguna lain nggak bisa buka datamu. Pengelola BrainSkim bisa masuk ke database buat ngurus layanannya.', 'File asli dosen nggak ikut. Itu cuma ada di browser tempat kamu upload.', 'Tanpa akun, semuanya cuma ada di browser itu. Kalau data browsernya dihapus, isinya ikut hilang.'] },
   { judul: 'Dikirim ke Google', warna: 'putih', teks: ['Baru dikirim kalau kamu minta Skim bikin rangkuman, jawab pertanyaan, atau baca foto jadwal.', 'Yang dikirim: materi yang dipilih, obrolanmu, dan foto jadwalnya.', 'BrainSkim pakai layanan gratis Google. Isinya bisa dipakai Google buat ngembangin layanannya, jadi jangan kirim data pribadi atau rahasia.'] },
   { judul: 'Video YouTube', warna: 'putih', teks: ['Link yang kamu tempel dicek ke YouTube buat ngambil judul dan gambarnya.', 'Yang bisa diringkas cuma video publik.'] },
-  { judul: 'Hapus kapan aja', warna: 'merah', teks: ['Buka Profil, terus pencet Hapus semua data. Jadwal, file, dan obrolan di browser ini langsung hilang.', 'Yang udah terlanjur dikirim ke Google ikut aturan Google.', 'Fitur Skim AI buat umur 18 tahun ke atas.'] },
+  { judul: 'Hapus kapan aja', warna: 'merah', teks: ['Buka Profil, terus pencet Hapus semua data. Jadwal, file, dan obrolan langsung hilang dari browser itu dan dari akunmu.', 'Alamat emailnya masih kecatat sebagai akun login. Mau dihapus juga? Hubungi pengelolanya lewat kontak di halaman depan.', 'Yang udah terlanjur dikirim ke Google ikut aturan Google.', 'Fitur Skim AI buat umur 18 tahun ke atas.'] },
 ]
 
 export default function Page() {

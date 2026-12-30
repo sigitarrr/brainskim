@@ -460,7 +460,7 @@ html:has(.halaman){font-size:max(10px,calc(16px*var(--s)))}
   #mind{left:18px;top:592px;width:calc(100% - 40px);height:122px}#belajar #mind h3{left:50%;top:0;translate:-50% 0}#mind .peta{inset:0;font-size:15px}#mind .peta b{width:54px;font-size:15px;top:64%}#mind .peta button{width:33%;height:36%;border-width:2.5px;border-radius:11px;left:0}#mind .peta button:nth-of-type(even){left:67%}#mind .peta button:nth-of-type(n+3){top:62%}#mind .peta small{display:none}
 }
 /* isian nama di halaman Masuk */
-.masuk form{display:flex;align-items:end;gap:1rem}.masuk label{flex:1;font-weight:700;display:flex;flex-direction:column;gap:.4rem}
+.masuk .tombol{white-space:normal;text-align:center}.masuk form>.tombol{flex:none}.masuk form{display:flex;align-items:end;gap:1rem}.masuk label{flex:1;font-weight:700;display:flex;flex-direction:column;gap:.4rem}
 .masuk input{width:100%;height:3.8rem;border:3px solid var(--tinta);border-radius:1.1rem;padding:0 1.2rem;font:600 1.3rem var(--isi);color:var(--tinta);background:#fff}
 /* alamat yang salah */
 .b-nyasar{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.5rem;text-align:center;font-size:1.2rem}.b-nyasar .skim{width:9rem}.b-nyasar h1{font:800 clamp(2rem,6vw,3.5rem)/1.05 var(--judul);letter-spacing:-.03em}.b-nyasar .tombol{margin-top:.6rem}

@@ -381,7 +381,7 @@ export function useLihat() {
       const f = await ambil(b.id).catch(() => undefined)
       if (f) { ubah(() => ({ dibuka: b.id })); return buka({ jenis: 'catatan', matkul: b.matkul, ke: b.ke, lama: b, teks: await f.text() }) }
     }
-    if (await bukaFile(b.id, b.nama, hal)) ubah(() => ({ dibuka: b.id })); else kabar('Filenya udah nggak ada di browser ini. Upload ulang ya.')
+    if (await bukaFile(b.id, b.nama, hal)) ubah(() => ({ dibuka: b.id })); else kabar('File aslinya nggak ada di perangkat ini. Buka di perangkat tempat kamu upload, atau upload ulang.')
   }
 }
 // asal: tulis matkul dan pertemuannya, dipakai di hasil cari karena nama filenya sering kembar

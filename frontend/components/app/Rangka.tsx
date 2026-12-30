@@ -1,6 +1,7 @@
 'use client'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { nyalain } from '@/lib/akun'
 import { siapkan } from '@/lib/berkas'
 import { belumMasuk, kelasHari, tanyaMasuk, ubah, usai } from '@/lib/data'
 import { useData } from '@/lib/useData'
@@ -70,6 +71,7 @@ export function Rangka({ children }: { children: ReactNode }) {
     lalu.current = jalur
   }, [jalur, siap])
   useEffect(hidupkan, [])
+  useEffect(nyalain, [])
 
   const ragu = !!data?.mulai && data.mulai !== data.yakinMulai && jalur !== '/jadwal' && masukPasLibur(data.mulai) && !!tawaran(kini)
   const nanya = ragu ? 'masuk' : data && jalur !== '/jadwal' && tanyaMasuk(data, kini) ? 'lagi' : null

@@ -573,7 +573,8 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
 .app .b-datamu .b-bawah{margin-top:auto;display:flex;justify-content:space-between;gap:1rem}.b-bawah :is(a,button){background:none;border:0;padding:.3rem 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .app .profilku .semester{flex:1}.semester .kotakan{flex:none}.app .semester>.tombol{margin-top:auto}
 .b-arsip{display:grid;gap:.5rem}.b-arsip li{display:flex;align-items:center;gap:.6rem}.b-arsip li>button:first-child{flex:1;min-width:0;text-align:left;border:2.5px solid var(--tinta);border-radius:1rem;background:#fff;padding:.5rem 1.1rem;box-shadow:3px 3px 0 var(--tinta);transition:translate .13s,box-shadow .13s,background .2s}.b-arsip li>button:first-child:hover{background:var(--kertas)}.b-arsip li>button:first-child:active{translate:3px 3px;box-shadow:none}.b-arsip strong{display:block}
-.kanan>.b-nyusul{flex:none!important;padding-block:.8rem!important}.b-nyusul strong{display:block}
+.kanan>.b-akun{flex:none!important;padding-block:.8rem!important;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:1rem}.b-akun p{min-width:0}.b-akun :is(strong,span){display:block}.b-akun strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.b-akun :is(.tombol,.b-tautan){flex:none;align-self:center}
+@media (max-width:700px){.kanan>.b-akun:has(.tombol){flex-direction:column;align-items:stretch}.b-akun .tombol{align-self:stretch}}
 .jadwalku li.b-ragu :is(input,select){background:var(--kuning)}
 
 .app .mulai{align-items:end}.b-masuk{display:grid;gap:.5rem}.app .b-masuk p{max-width:none;display:block}.b-masuk>div{display:flex;flex-wrap:wrap;gap:.5rem}

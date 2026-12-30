@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { ADA_GOOGLE, hapusAkun, keluar, lagiLogin, masukGoogle, useAkun } from '@/lib/akun'
 import { buang, JATAH, kosongkan, ukuran } from '@/lib/berkas'
 import { unduhCadangan } from '@/lib/cadangan'
 import { batas, namaSemester, simpan, status, terpakai, ubah, type Arsip } from '@/lib/data'
@@ -19,7 +20,14 @@ export function Profil() {
   const penuh = lewat.length ? Math.round(lewat.filter(s => s === 'ada').length / lewat.length * 100) : 0
   const selesai = data.tugas.filter(t => t.selesai), tepat = selesai.filter(t => new Date(t.selesai!) <= batas(t)).length
   const pakai = terpakai(data)
-  const hapus = () => buka({ jenis: 'yakin', judul: 'Hapus semuanya?', teks: 'Jadwal, tugas, obrolan, arsip semester, dan semua file di browser ini hilang. Nggak bisa dibalikin.', tombol: 'Hapus semua', lanjut: () => { stop(); kosongkan().then(() => simpan(null), () => kabar('Gagal dihapus. Tutup tab BrainSkim yang lain, terus coba lagi.')) } })
+  const akun = useAkun()
+  const hapus = () => buka({ jenis: 'yakin', judul: 'Hapus semuanya?', teks: `Jadwal, tugas, obrolan, arsip semester, dan semua file di browser ini${akun.email ? ' dan di akunmu' : ''} hilang. Nggak bisa dibalikin.`, tombol: 'Hapus semua', lanjut: () => {
+    stop()
+    if (lagiLogin()) hapusAkun().catch(() => kabar('Gagal dihapus dari akunmu. Cek internet, atau masuk lagi dulu.'))
+    else kosongkan().then(() => simpan(null), () => kabar('Gagal dihapus. Tutup tab BrainSkim yang lain, terus coba lagi.'))
+  } })
+  const google = () => { masukGoogle().catch(() => kabar('Nggak bisa nyambung ke Google. Cek internetmu, terus coba lagi.')) }
+  const pergi = () => buka({ jenis: 'yakin', judul: 'Keluar dari akun?', teks: 'Datamu aman di akun. File aslinya tetap di browser ini, dan kebuka lagi kalau kamu masuk di sini.', tombol: 'Keluar', lanjut: () => { stop(); keluar().catch(() => kabar('Belum bisa keluar, masih ada yang belum kesimpan ke akunmu. Cek internetmu dulu.')) } })
   const { semester, mulaiBaru } = useSemester()
   const hapusArsip = (a: Arsip) => buka({ jenis: 'yakin', judul: `Hapus ${namaSemester(a)}?`, teks: `${a.matkul.length} matkul dan ${a.berkas.length} file di dalamnya hilang. Nggak bisa dibalikin.`, tombol: 'Hapus', lanjut: () => {
     ubah(d => ({ arsip: d.arsip?.filter(x => x.id !== a.id) }))
@@ -41,7 +49,7 @@ export function Profil() {
       <ul className="angka" data-k><li className="hijau"><strong>{penuh}%</strong>materi lengkap</li><li><strong>{tepat}</strong>tugas tepat waktu</li><li className="kuning"><strong>{data.berkas.length}</strong>file tersimpan</li></ul>
       <section className="kartu b-datamu" data-k><h2>Datamu</h2>
         <div><div className="meter" role="progressbar" aria-label="Tempat terpakai" aria-valuenow={Math.round(pakai / JATAH * 100)}><i style={{ width: `${pakai / JATAH * 100}%` }} /></div><p>{pakai ? ukuran(pakai) : '0 MB'} terpakai dari 500 MB</p></div>
-        <p><strong>Cuma ada di browser ini.</strong> Simpan cadangan biar aman, atau buat pindah ke perangkat lain.</p>
+        <p>{akun.email ? <><strong>File aslinya masih di browser ini aja.</strong> Simpan cadangan biar aman.</> : <><strong>Cuma ada di browser ini.</strong> Simpan cadangan biar aman, atau buat pindah ke perangkat lain.</>}</p>
         <div className="b-dua"><button className="tombol putih hijau" disabled={sibuk} onClick={cadangkan}>{sibuk ? 'Lagi disiapin...' : 'Simpan cadangan'}</button><Pulihkan className="tombol putih" kabar={kabar} yakin={lanjut => buka({ jenis: 'yakin', judul: 'Pulihkan cadangan?', teks: 'Isi yang sekarang diganti semua sama isi cadangan.', tombol: 'Pulihkan', lanjut })} /></div>
         <p className="b-bawah"><Pindah href="/privasi">Privasi</Pindah><button onClick={hapus}>Hapus semua data</button></p></section>
       <div className="kanan">
@@ -49,7 +57,10 @@ export function Profil() {
           <p className="kotakan kuning"><span><strong>{namaSemester(data)}</strong>{mingguKe(data, kini)}, {data.matkul.length} matkul</span><Pindah href="/jadwal">{data.matkul.length ? 'Ubah jadwal' : 'Isi jadwal'}</Pindah></p>
           {!!data.arsip?.length && <ul className="b-arsip">{data.arsip.map(a => <li key={a.id}><button onClick={() => semester(a)}><strong>{namaSemester(a)}</strong>{a.matkul.length} matkul, {a.berkas.length} file</button><button className="kotak kecilan" aria-label={`Hapus ${namaSemester(a)}`} title="Hapus" onClick={() => hapusArsip(a)}><Ikon n="hapus" /></button></li>)}</ul>}
           {data.matkul.length > 0 && <button className="tombol putih" onClick={mulaiBaru}>Mulai semester baru</button>}</section>
-        <p className="kartu b-nyusul" data-k><strong>Pengingat email nyusul</strong>Nyala bareng login akun Google.</p>
+        {ADA_GOOGLE && <section className={`kartu b-akun${akun.email && akun.status !== 'gagal' && akun.status !== 'keluar' ? ' hijau' : ''}`} data-k>
+          <p><strong>{akun.email ?? 'Belum pakai akun'}</strong><span role="status">{{ tamu: 'Masuk biar kebuka juga di HP dan laptop lain.', nyimpen: 'Lagi nyimpen ke akunmu...', aman: 'Udah kesimpan di akunmu.', gagal: `${akun.pesan ?? ''} Nanti dicoba lagi sendiri.`, keluar: 'Loginnya habis. Masuk lagi biar kesimpan.' }[akun.status]}</span></p>
+          {akun.status === 'tamu' || akun.status === 'keluar' ? <button className="tombol" onClick={google}>Masuk pakai Google</button> : <button className="b-tautan" onClick={pergi}>Keluar</button>}
+        </section>}
       </div>
       <button className="tombol putih hijau hp-saja" onClick={() => buka({ jenis: 'profil' })}>Edit profil</button>
     </div>

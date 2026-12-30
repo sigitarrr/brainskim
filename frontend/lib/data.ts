@@ -18,10 +18,11 @@ export type Data = {
   tanpa?: string[]; materi?: Record<string, Materi>; arsip?: Arsip[]; obrolan?: Obrolan[]; dibuka?: string; kecil?: boolean
   tanyaLagi?: string // sebelum tanggal ini jangan nanya soal masuk lagi
   tutupKelar?: string // kartu semester selesai yang udah ditutup, isinya tanggal masuk semester itu
+  idSem?: string // penanda semester yang lagi dibuka, biar tetap dikenal di akun walau pindah ke arsip
   yakinMulai?: string // tanggal masuk yang udah ditanyain dan dibilang bener
 }
 
-// shortcut: data disimpan di browser ini saja, pindah ke Supabase kalau akun Google sudah nyambung (tahap 2)
+// Yang dipakai layar selalu data di browser ini. Kalau udah login, lib/sinkron.ts nyamain sama yang di akun.
 const KUNCI = 'brainskim'
 const pendengar = new Set<() => void>()
 let isi: Data | null | undefined
@@ -135,11 +136,11 @@ export const namaSemester = (s: Pick<Data, 'semester' | 'mulai'>) => s.semester 
 // Obrolan yang nyambung ke matkul ikut semesternya, yang umum tetap kebuka.
 export function gantiSemester(d: Data, id: string | null): Data {
   const tuju = d.arsip?.find(a => a.id === id), umum = (o: Obrolan) => o.matkul === null || o.matkul === 'semua'
-  const { semester, mulai, libur, berikut, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan = [], arsip = [], ...tetap } = d
-  const lama: Arsip = { id: idBaru(), semester, mulai, libur, berikut, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan: obrolan.filter(o => !umum(o)) }
+  const { idSem, semester, mulai, libur, berikut, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan = [], arsip = [], ...tetap } = d
+  const lama: Arsip = { id: idSem ?? idBaru(), semester, mulai, libur, berikut, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan: obrolan.filter(o => !umum(o)) }
   const nomor = [semester, ...arsip.map(a => a.semester)].filter(n => n !== undefined)
   const baru = tuju ?? { semester: nomor.length ? Math.min(Math.max(...nomor) + 1, 14) : undefined, mulai: null, libur: undefined, berikut: undefined, matkul: [], tugas: [], berkas: [], tanpa: [], materi: {}, dibuka: undefined, obrolan: [] }
-  return { ...tetap, semester: baru.semester, mulai: baru.mulai, libur: baru.libur, berikut: baru.berikut, matkul: baru.matkul, tugas: baru.tugas, berkas: baru.berkas, tanpa: baru.tanpa, materi: baru.materi, dibuka: baru.dibuka,
+  return { ...tetap, idSem: tuju?.id ?? idBaru(), semester: baru.semester, mulai: baru.mulai, libur: baru.libur, berikut: baru.berikut, matkul: baru.matkul, tugas: baru.tugas, berkas: baru.berkas, tanpa: baru.tanpa, materi: baru.materi, dibuka: baru.dibuka,
     obrolan: [...obrolan.filter(umum), ...baru.obrolan ?? []], arsip: [...arsip.filter(a => a !== tuju), ...(matkul.length || tugas.length || berkas.length ? [lama] : [])] }
 }
 

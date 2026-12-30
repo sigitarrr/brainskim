@@ -5,6 +5,7 @@ import { idYoutube, linkVideo } from './youtube.ts'
 
 export type Pesan = { dari: 'aku' | 'skim'; teks: string }
 export const MODEL = 'gemini-helium'
+export const CADANGAN = 'gemini-3.5-flash-lite' // dipakai kalau MODEL lagi penuh
 export const BATAS = { teks: 4000, riwayat: 20, file: 10, video: 3, ukuran: 18 * 1024 * 1024 }
 
 const SIFAT = `Kamu Skim, teman belajar mahasiswa Indonesia di aplikasi BrainSkim. Jawab pakai bahasa Indonesia santai (kamu, nggak, udah) dengan kata yang gampang, kecuali diminta bahasa lain.

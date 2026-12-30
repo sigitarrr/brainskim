@@ -4,10 +4,11 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type Reac
 import { acaraKe, ubah, type Data, type Obrolan } from '@/lib/data'
 import { BATAS } from '@/lib/gemini'
 import { berkasSumber, bukaObrolan, jawab, muat, pilihSumber, stop, tanya, useObrol } from '@/lib/obrol'
+import { tenang } from '@/lib/lempar'
 import { beda } from '@/lib/tanggal'
 import { detik, idYoutube, linkVideo } from '@/lib/youtube'
 import { Pindah } from '../Pindah'
-import { Logo, Skim } from '../Skim'
+import { Logo } from '../Skim'
 import { Ikon } from './Ikon'
 import { Kepala } from './Rangka'
 import { useRuang } from './ruang'
@@ -80,6 +81,17 @@ export function Cakap({ o, sumber, saran }: { o?: Obrolan; sumber: string | null
     if (pesan) terbang(pesan, e, kotak.current!)
   }, [o, banyak, lagi])
   useEffect(() => { const e = daftar.current!; if (e.scrollHeight - e.scrollTop - e.clientHeight < 160) e.scrollTop = e.scrollHeight }, [jalan?.teks])
+  // kotak mikirnya melar jadi kotak jawaban, bukan diganti mendadak
+  const kotakMikir = useRef<DOMRect>(null), mulaiJawab = lagi && !!jalan.teks
+  useLayoutEffect(() => {
+    const e = daftar.current!, m = e.querySelector('.mikir'), r = kotakMikir.current
+    kotakMikir.current = m?.getBoundingClientRect() ?? null
+    const baru = !m && r && mulaiJawab && !tenang() ? [...e.querySelectorAll<HTMLElement>('.dia')].at(-1) : null
+    if (!baru) return
+    const { width, height } = baru.getBoundingClientRect(), cara = { duration: 300, easing: 'cubic-bezier(.3,.7,.2,1)' }
+    baru.animate([{ width: r!.width + 'px', height: r!.height + 'px' }, { width: width + 'px', height: height + 'px' }], cara)
+    baru.querySelector(':scope>div')?.animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1 }], cara)
+  }, [lagi, mulaiJawab])
   function kirim(e?: FormEvent) {
     e?.preventDefault()
     if (jalan && !lagi) return kabar('Skim masih jawab obrolan yang lain. Tunggu bentar ya.')
@@ -112,16 +124,11 @@ export function Cakap({ o, sumber, saran }: { o?: Obrolan; sumber: string | null
   )
 }
 
-// Nunggu jawaban: Skim goyang-goyang, di awan pikirannya ada catatan yang distabilo sendiri. Tanpa tulisan, keterangannya cuma buat pembaca layar.
+// Nunggu jawaban: bentuknya sama persis kayak jawabannya nanti, isinya garis yang distabilo sendiri. Keterangannya cuma buat pembaca layar.
 function Mikir({ baca }: { baca: boolean }) {
-  return <div className={`mikir${baca ? ' baca' : ''}`} role="img" aria-label={baca ? 'Skim lagi baca bahannya' : 'Skim lagi mikir'}>
-    <span className="b-goyang"><Skim pose={baca ? 'baca' : 'diam'} /></span>
-    <svg viewBox="0 0 190 130" fill="none" stroke="#111" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round">
-      <circle className="b-gelembung" cx="12" cy="104" r="6" fill="#fff" /><circle className="b-gelembung" cx="32" cy="88" r="9" fill="#fff" />
-      <g className="b-awan"><path fill="#fff" d="M70 102Q46 104 44 82Q30 66 48 52Q46 26 74 28Q86 6 110 16Q134 4 146 26Q174 26 172 52Q188 70 170 84Q166 106 142 100Q124 116 104 104Q86 114 70 102Z" />
-        {[['M70 46H142', '#FFD83D'], ['M70 65H150', '#3EDC97'], ['M70 84H122', '#FF5C5C']].map(([d, w]) => <g key={d}><path d={d} stroke="#DDD6C3" strokeWidth="5" /><path className="b-coret" d={d} pathLength={1} stroke={w} strokeWidth="13" strokeLinecap="butt" /></g>)}
-      </g>
-    </svg>
+  return <div className="dia mikir" role="img" aria-label={baca ? 'Skim lagi baca bahannya' : 'Skim lagi mikir'}>
+    <svg viewBox="0 0 150 46" fill="none">{[['M0 8H128', '#FFD83D'], ['M0 23H150', '#3EDC97'], ['M0 38H84', '#FF5C5C']].map(([d, w]) => <g key={d}><path d={d} stroke="#DDD6C3" strokeWidth="4" /><path className="b-coret" d={d} pathLength={1} stroke={w} strokeWidth="11" /></g>)}</svg>
+    <span className="si-skim"><Logo /></span>
   </div>
 }
 

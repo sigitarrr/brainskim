@@ -2,7 +2,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ambil, buang, bukaFile, JATAH, macam, siapkan, taruh, tolak, ukuran } from '@/lib/berkas'
-import { belumMasuk, CONTOH, idBaru, namaSemester, rapikan, singkat, status, tandai, tanyaMasuk, tebak, ubah, acaraKe, aturAcara, selesai, terpakai, type Acara, type Berkas, type Matkul, type Tugas } from '@/lib/data'
+import { belumMasuk, CONTOH, idBaru, namaSemester, rapikan, singkat, status, tandai, tanyaMasuk, tebak, ubah, acaraKe, aturAcara, selesai, terpakai, type Acara, type Berkas, type Data, type Matkul, type Tugas } from '@/lib/data'
 import { beda, HARI, iso, jadwalKe, kelar, libur, pendek, tawaran, sebut, tambah, titik, UAS, waktu } from '@/lib/tanggal'
 import { ringkas } from '@/lib/obrol'
 import { bagiLogo } from '@/lib/logo'
@@ -64,6 +64,7 @@ export function JendelaBuka({ isi }: { isi: Jendela }) {
   if (isi.jenis === 'catatan') return <Catatan {...isi} />
   if (isi.jenis === 'upload' || isi.jenis === 'tanpa') return <FormFolder />
   if (isi.jenis === 'profil') return <FormProfil />
+  if (isi.jenis === 'sambut') return <Sambut />
   if (isi.jenis === 'masuk') return <KapanMasuk />
   if (isi.jenis === 'lagi') return <MasukLagi />
   if (isi.jenis === 'pertemuan') return <Pertemuan {...isi} />
@@ -162,16 +163,36 @@ function FormTugas({ tugas, tgl, matkul }: { tugas?: Tugas; tgl?: string; matkul
   )
 }
 
-function FormProfil() {
-  const { data, buka, kabar } = useRuang()
-  const [x, setX] = useState({ nama: data.nama, kampus: data.kampus ?? '', semester: String(data.semester ?? '') })
+type IsiDiri = { nama: string; kampus: string; semester: string }
+const diri = (d: Data): IsiDiri => ({ nama: d.nama, kampus: d.kampus ?? '', semester: String(d.semester ?? '') })
+const simpanDiri = (x: IsiDiri) => ubah(() => ({ nama: x.nama.trim(), kampus: x.kampus.trim() || undefined, semester: Number(x.semester) || undefined }))
+function IsianDiri({ x, setX }: { x: IsiDiri; setX: (x: IsiDiri) => void }) {
   return (
-    <Bingkai judul="Edit profil" pose="nandain" kirim={() => { ubah(() => ({ nama: x.nama.trim(), kampus: x.kampus.trim() || undefined, semester: Number(x.semester) || undefined })); buka(null); kabar('Profilnya udah diganti.') }}>
-      <div className="isian">
-        <label>Nama panggilan<input value={x.nama} onChange={e => setX({ ...x, nama: e.target.value })} required pattern=".*\S.*" maxLength={20} autoFocus /></label>
-        <label>Jurusan dan kampus<input value={x.kampus} onChange={e => setX({ ...x, kampus: e.target.value })} maxLength={60} placeholder="Misal: Sistem Informasi, Universitas Jember" /></label>
-        <label>Semester<select value={x.semester} onChange={e => setX({ ...x, semester: e.target.value })}><option value="">Belum diisi</option>{Array.from({ length: 14 }, (_, i) => <option key={i} value={i + 1}>Semester {i + 1}</option>)}</select></label>
-      </div>
+    <div className="isian">
+      <label>Nama panggilan<input value={x.nama} onChange={e => setX({ ...x, nama: e.target.value })} required pattern=".*\S.*" maxLength={20} autoFocus /></label>
+      <label>Jurusan dan kampus<input value={x.kampus} onChange={e => setX({ ...x, kampus: e.target.value })} maxLength={60} placeholder="Misal: Sistem Informasi, Universitas Jember" /></label>
+      <label>Semester<select value={x.semester} onChange={e => setX({ ...x, semester: e.target.value })}><option value="">Belum diisi</option>{Array.from({ length: 14 }, (_, i) => <option key={i} value={i + 1}>Semester {i + 1}</option>)}</select></label>
+    </div>
+  )
+}
+// Muncul sekali buat orang baru. Boleh dilewatin, isinya bisa diganti kapan aja dari Profil.
+function Sambut() {
+  const { data, buka } = useRuang(), router = useRouter(), [x, setX] = useState(() => diri(data))
+  useEffect(() => ubah(() => ({ sambut: true })), [])
+  return (
+    <Bingkai judul="Kenalan dulu, yuk!" pose="senang" kirim={() => { simpanDiri(x); buka(null); router.push('/jadwal') }}>
+      <p>Boleh dilewatin. Bisa diisi kapan aja dari Profil.</p>
+      <IsianDiri x={x} setX={setX} />
+      <div className="pilihan"><Batal teks="Lewati" /><button className="tombol">Lanjut isi jadwal</button></div>
+    </Bingkai>
+  )
+}
+
+function FormProfil() {
+  const { data, buka, kabar } = useRuang(), [x, setX] = useState(() => diri(data))
+  return (
+    <Bingkai judul="Edit profil" pose="nandain" kirim={() => { simpanDiri(x); buka(null); kabar('Profilnya udah diganti.') }}>
+      <IsianDiri x={x} setX={setX} />
       <div className="pilihan"><Batal /><button className="tombol">Simpan</button></div>
     </Bingkai>
   )

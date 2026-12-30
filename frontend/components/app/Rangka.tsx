@@ -74,7 +74,8 @@ export function Rangka({ children }: { children: ReactNode }) {
   useEffect(nyalain, [])
 
   const ragu = !!data?.mulai && data.mulai !== data.yakinMulai && jalur !== '/jadwal' && masukPasLibur(data.mulai) && !!tawaran(kini)
-  const nanya = ragu ? 'masuk' : data && jalur !== '/jadwal' && tanyaMasuk(data, kini) ? 'lagi' : null
+  const nanya = ragu ? 'masuk' : data && jalur !== '/jadwal' && tanyaMasuk(data, kini) ? 'lagi'
+    : data && jalur === '/dashboard' && !data.sambut && !data.kampus && !data.matkul.length && !data.arsip?.length ? 'sambut' : null
   useEffect(() => {
     if (!nanya) return
     const t = setTimeout(() => { if (!document.querySelector('dialog[open]')) buka({ jenis: nanya }) }, 500)

@@ -8,6 +8,7 @@ export type Jendela =
   | { jenis: 'catatan'; matkul: string; ke: number; lama?: Berkas; teks?: string }
   | { jenis: 'folder'; matkul?: Matkul }
   | { jenis: 'profil' }
+  | { jenis: 'sambut' }
   | { jenis: 'masuk' }
   | { jenis: 'lagi' }
   | { jenis: 'pertemuan'; matkul: Matkul; ke: number }

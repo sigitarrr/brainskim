@@ -148,7 +148,7 @@ function Baru() {
       <section className="habisitu"><h2 className="cap">Habis itu muncul di sini</h2><ul>
         <li data-k><Contoh n="folder" /><h3>Folder <span>tiap matkul</span></h3><p>Pertemuan 1 sampai 16 udah disiapin.</p></li>
         <li data-k><Contoh n="kalender" /><h3>Kalender <span>kuliah</span></h3><p>Kelas dan deadline kelihatan di satu tempat.</p></li>
-        <li data-k><Contoh n="email" /><h3>Email <span>pengingat</span></h3><p>Nyusul, nyala bareng login akun Google.</p></li>
+        <li data-k><Contoh n="email" /><h3>Email <span>pengingat</span></h3><p>Nyusul. Jarang, cuma pas penting.</p></li>
       </ul></section>
     </div>
   </>

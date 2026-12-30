@@ -13,6 +13,7 @@ import { Ikon } from './Ikon'
 import { IsiJam } from './IsiJam'
 import { KartuVideo } from './KartuVideo'
 import { Penanda } from './Penanda'
+import { sampah } from './sampah'
 import { useRuang, type Jendela } from './ruang'
 import { useSemester } from './semester'
 
@@ -144,6 +145,7 @@ function FormTugas({ tugas, tgl, matkul }: { tugas?: Tugas; tgl?: string; matkul
   function hapus() {
     ubah(x => ({ tugas: x.tugas.filter(y => y.id !== t.id) }))
     buka(null)
+    sampah()
     kabar(`${tugas!.nama} dihapus.`, () => ubah(x => ({ tugas: [...x.tugas, tugas!] })))
   }
   return (
@@ -230,6 +232,7 @@ function FormFolder({ lama }: { lama?: Matkul }) {
     const lanjut = () => {
       ubah(d => ({ matkul: d.matkul.filter(x => x.id !== m.id), berkas: d.berkas.filter(b => !milik(b)), tugas: d.tugas.filter(t => !milik(t)) }))
       buka(null)
+      sampah()
       if (jalur === `/folder/${m.id}`) router.replace('/folder')
       if (!file.length) return kabar(`Folder ${lama!.nama} dihapus.`, () => ubah(d => ({ matkul: d.matkul.toSpliced(urutan, 0, lama!), tugas: [...d.tugas, ...tugas] })))
       buang(file.map(b => b.id)).catch(() => {})
@@ -494,7 +497,7 @@ export function DaftarFile({ file, asal, ket }: { file: Berkas[]; asal?: boolean
   const dari = (b: Berkas) => { const m = data.matkul.find(m => m.id === b.matkul)!; return `${m.nama}${b.ke ? `, ${acaraKe(m, b.ke) ?? `pertemuan ${b.ke}`}` : ''}` }
   const hapus = (b: Berkas) => buka({
     jenis: 'yakin', judul: 'Hapus file ini?', teks: `${b.nama} bakal hilang dan nggak bisa dibalikin.`, tombol: 'Hapus',
-    lanjut: () => { ubah(d => hapusBerkas(d, b.id)); buang([b.id]).catch(() => {}); kabar('Filenya udah dihapus.') },
+    lanjut: () => { sampah(); ubah(d => hapusBerkas(d, b.id)); buang([b.id]).catch(() => {}); kabar('Filenya udah dihapus.') },
   })
   return (
     <ul className="file">{file.map(b => (

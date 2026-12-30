@@ -5,7 +5,7 @@ const garis = {
   tutup: 'M6 12h12', kirim: 'M12 20V4M5 11l7-7 7 7', henti: 'M7 7h10v10H7Z',
   orang: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 21c1-5 4-7 8-7s7 2 8 7',
   pensil: 'M4 20l1-5L16 4l4 4L9 19ZM13.500 6.500l4 4', foto: 'M3 7h4l2-3h6l2 3h4v13H3ZM12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z',
-  hapus: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', cari: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.500 15.500 21 21', kiri: 'M15 5l-7 7 7 7', kanan: 'M9 5l7 7-7 7',
+  silang: 'M6 6l12 12M18 6L6 18', hapus: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', cari: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.500 15.500 21 21', kiri: 'M15 5l-7 7 7 7', kanan: 'M9 5l7 7-7 7',
 }
 export function Ikon({ n }: { n: keyof typeof garis }) {
   return <svg className="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={garis[n]} /></svg>

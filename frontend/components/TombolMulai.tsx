@@ -1,5 +1,5 @@
 'use client'
-import { useData } from '@/lib/data'
+import { useData } from '@/lib/useData'
 import { Pindah } from './Pindah'
 
 // Yang udah pernah mulai di browser ini langsung ditawarin lanjut, nggak disuruh masuk lagi

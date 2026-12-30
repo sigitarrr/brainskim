@@ -1,7 +1,8 @@
 'use client'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { simpan, useData } from '@/lib/data'
+import { simpan } from '@/lib/data'
+import { useData } from '@/lib/useData'
 import { Pindah } from '../Pindah'
 import { Pulihkan } from './Pulihkan'
 

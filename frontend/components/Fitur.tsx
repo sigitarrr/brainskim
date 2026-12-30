@@ -51,9 +51,9 @@ function Video() {
 }
 
 const email = [
-  { tgl: '9', hari: 'Jumat', label: 'H-3', judul: '3 hari lagi ada deadline', isi: 'Masih sempat dicicil dari sekarang.', pose: 'diam' as Pose },
-  { tgl: '11', hari: 'Minggu', label: 'H-1', judul: 'Besok ada 1 deadline', isi: 'Materi Statistika juga belum masuk.', pose: 'jam' as Pose },
-  { tgl: '12', hari: 'Senin', label: 'Hari H', judul: 'Hari ini terakhir!', isi: 'Kalau sudah, pencet Kumpulkan biar nggak diingetin lagi.', pose: 'panik' as Pose },
+  { tgl: '4', hari: 'Minggu', label: 'Rekap', dari: 'Email dari BrainSkim, 18.00', judul: 'Minggu ini ada 1 deadline', isi: 'Laporan praktikum, Basis Data, hari Jumat. Materi Statistika juga belum masuk.', pose: 'nandain' as Pose },
+  { tgl: '8', hari: 'Kamis', label: 'H-1', dari: 'Email dari BrainSkim, 18.00', judul: 'Besok!', isi: 'Laporan praktikum, Basis Data, jam 23.59.', pose: 'jam' as Pose },
+  { tgl: '9', hari: 'Jumat', label: 'Beres', dari: 'Nggak ada email', judul: 'Udah dikumpulin.', isi: 'Kalau nggak ada yang penting, Skim nggak ngirim apa-apa.', pose: 'senang' as Pose },
 ]
 function Pengingat() {
   const [i, setI] = useState(1)
@@ -61,7 +61,7 @@ function Pengingat() {
   return (
     <div className="ingetin">
       <div className="hari">{email.map((x, n) => <button key={x.tgl} className="sobek" data-isi aria-pressed={n === i} onClick={() => setI(n)}><Sobek tgl={x.tgl} hari={x.hari} label={x.label} /></button>)}</div>
-      <div className="kirim" data-isi aria-live="polite"><Skim pose={e.pose} /><Amplop><div key={i} className="naik"><small>Email dari BrainSkim, 18.00</small><h3>{e.judul}</h3>Laporan praktikum, Basis Data, jam 23.59. {e.isi}</div></Amplop></div>
+      <div className="kirim" data-isi aria-live="polite"><Skim pose={e.pose} /><Amplop><div key={i} className="naik"><small>{e.dari}</small><h3>{e.judul}</h3>{e.isi}</div></Amplop></div>
     </div>
   )
 }
@@ -146,7 +146,7 @@ function Tanya() {
 const fitur: { nama: string; warna: string; segera?: boolean; judul: string; teks: string; isi: ReactNode }[] = [
   { nama: 'Folder', warna: 'hijau', judul: 'Tiap pertemuan punya tempatnya.', teks: 'Isi jadwal sekali, 16 pertemuan langsung jadi. Yang merah bolong, coba pencet.', isi: <div className="map" data-isi><span className="kuping">Basis Data</span><Petak /></div> },
   { nama: 'Rangkuman', warna: 'kuning', judul: 'Rangkuman yang bisa dicek.', teks: 'Pencet satu poin, Skim tunjukin kalimat aslinya di file dosen.', isi: <Rangkuman /> },
-  { nama: 'Pengingat', warna: 'merah', segera: true, judul: 'Diingetin sebelum telat.', teks: 'Lewat email, tiga kali. Pencet tanggalnya buat lihat isinya.', isi: <Pengingat /> },
+  { nama: 'Pengingat', warna: 'merah', segera: true, judul: 'Diingetin sebelum telat.', teks: 'Lewat email, cuma kalau perlu. Pencet tanggalnya buat lihat isinya.', isi: <Pengingat /> },
   { nama: 'Scan jadwal', warna: 'hijau', judul: 'Foto jadwalnya, nggak usah ngetik.', teks: 'Yang Skim ragu ditandain kuning, kamu cek dulu baru disimpan.', isi: <Scan /> },
   { nama: 'YouTube', warna: 'merah', judul: 'Video panjang jadi poin pendek.', teks: 'Tempel link video publik. Pencet menitnya, videonya lompat ke situ.', isi: <Video /> },
   { nama: 'Flashcard', warna: 'hijau', judul: 'Hafalan yang tinggal dibalik.', teks: 'Kartunya dibikin dari materimu sendiri. Yang belum hafal muncul lagi.', isi: <Flashcard /> },

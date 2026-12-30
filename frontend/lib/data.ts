@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from 'react'
 import type { Materi } from './materi.ts'
 import { beda, hariKe, iso, jadwalKe, libur, minggu, UAS, UTS, waktu, type Libur } from './tanggal.ts'
 
@@ -38,14 +37,12 @@ export function baca() {
 }
 const kabari = () => pendengar.forEach(f => f())
 const tabLain = (e: StorageEvent) => { if (e.key === KUNCI || e.key === null) { isi = undefined; kabari() } }
-function dengar(f: () => void) {
+export function dengar(f: () => void) {
   if (!pendengar.size) addEventListener('storage', tabLain)
   pendengar.add(f)
   return () => { pendengar.delete(f); if (!pendengar.size) removeEventListener('storage', tabLain) }
 }
 
-// undefined = belum dibaca, null = belum pernah mulai
-export const useData = () => useSyncExternalStore(dengar, baca, () => undefined)
 export function simpan(d: Data | null) {
   if (d) localStorage.setItem(KUNCI, JSON.stringify(d))
   else localStorage.removeItem(KUNCI)

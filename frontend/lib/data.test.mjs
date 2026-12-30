@@ -1,7 +1,7 @@
 // Jalankan: npm test
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { belumMasuk, hapusBerkas, kelasHari, materiKe, status, tebak, tandai, tanyaMasuk, gantiSemester, acaraKe, aturAcara, selesai, usai } from './data.ts'
+import { belumMasuk, gantiBerkas, hapusBerkas, mirip, kelasHari, materiKe, status, tebak, tandai, tanyaMasuk, gantiSemester, acaraKe, aturAcara, selesai, usai } from './data.ts'
 import { tolak } from './berkas.ts'
 import { beda, iso, jadwalKe, kelar, libur, liburSemester, masukLagi, minggu, senin, tawaran, waktu, bacaJam } from './tanggal.ts'
 
@@ -50,6 +50,13 @@ test('tebakan upload', () => {
   assert.deepEqual(['Algoritma dan Pemrograman 2 p3.pdf', 'Algoritma dan Pemrograman pertemuan 2.pdf', 'AP2 P1.pdf'].map(u), ['m9', 'm8', 'm9'])
   // foldernya udah pasti: nama file cuma dipakai buat pertemuannya
   assert.equal(t('PAI pert 3.pdf', x, libur, 'm0'), 'm0 3 folder')
+})
+test('file yang mirip bisa gantiin yang lama', () => {
+  assert.ok(['slide revisi.pdf', 'Slide (1).pdf', 'slide_v2.pdf', 'slide FINAL.pptx'].every(x => mirip('slide.pdf', x)))
+  assert.ok(![['IMG_3687.jpg', 'IMG_3688.jpg'], ['BD P3.pdf', 'BD P4.pdf'], ['final.pdf', 'revisi.pdf'], ['slide.pdf', 'slide tambahan.pdf']].some(([a, b]) => mirip(a, b)))
+  const b = id => ({ id, nama: id, ukuran: 1, matkul: 'bd', ke: 1, masuk: '' }), x = { ...d, dibuka: 'a', berkas: [b('a'), b('b')], materi: { 'bd:1': { file: ['a', 'b'], pilih: ['a', 'b'] } } }
+  const h = gantiBerkas(x, [b('c')], new Map([['a', 'c']]))
+  assert.deepEqual([h.berkas.map(y => y.id), h.dibuka, h.materi['bd:1']], [['b', 'c'], 'c', { file: ['c', 'b'], pilih: ['a', 'b'] }]) // pilih tetap yang lama, jadi ketahuan belum ikut
 })
 test('file terakhir dihapus, bahan belajarnya ikut', () => {
   const b = (id, ke) => ({ id, nama: id, ukuran: 1, matkul: 'bd', ke, masuk: '' }), m = file => ({ file, pilih: file })

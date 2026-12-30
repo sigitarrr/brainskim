@@ -32,6 +32,14 @@ export function kabarMatkul(d: Data, m: Matkul, kini: Date): [warna: string, tek
   if (n && d.mulai && n === minggu(d, kini)) return ['hijau', { ujian: `${acaraKe(m, n)} minggu ini`, tanpa: libur(jadwalKe(d, m.hari, m.jam, n), d) ? 'Libur' : 'Nggak ada materi' }[status(d, m, n, kini) as string] ?? 'Sudah masuk']
   return ['', `${HARI[m.hari - 1]} ${jam}`]
 }
+// Kebanyakan folder: yang tampil cuma enam, didahulukan yang materinya belum masuk, terus yang kelasnya paling dekat. Urutannya tetap.
+const TAMPIL = 7
+function folderTampil(d: Data, kini: Date) {
+  if (d.matkul.length <= TAMPIL) return d.matkul
+  const nilai = (m: Matkul) => { const [w] = kabarMatkul(d, m, kini); return (w === 'merah' ? 0 : w === 'kuning' ? 10 : 20) + (m.hari === null ? 9 : (m.hari - hariKe(kini) + 7) % 7) }
+  const pilih = new Set(d.matkul.toSorted((a, b) => nilai(a) - nilai(b)).slice(0, TAMPIL - 1))
+  return d.matkul.filter(m => pilih.has(m))
+}
 const sisa = (t: Tugas, kini: Date) => {
   const j = Math.floor((+batas(t) - +kini) / 36e5)
   return j < 0 ? 'Lewat batas' : j < 1 ? 'Kurang dari sejam' : j < 72 ? `Sisa ${j} jam` : `Sisa ${Math.floor(j / 24)} hari`
@@ -47,6 +55,7 @@ export function Dashboard() {
     // arsip yang lebih baru = lagi buka semester lama, jadi nggak usah diajak pindah
     tamat = !beres && kelar(data, kini) && !bukaLama(data) && (data.tutupKelar !== data.mulai || !!data.berikut && iso(kini) >= data.berikut),
     berikut = antre.filter(t => tamat || t.id !== dekat?.id).slice(0, 3)
+  const tampil = folderTampil(data, kini), lain = data.matkul.length - tampil.length
   const nama = (t: Tugas) => data.matkul.find(m => m.id === t.matkul)?.nama ?? 'Di luar matkul'
   const n = dekat ? beda(batas(dekat), kini) : 0
   const lewat = dekat && batas(dekat) < kini
@@ -93,10 +102,10 @@ export function Dashboard() {
         <button onClick={() => tanyain('Kasih aku satu soal latihan, terus cek jawabanku.', akhir ? akhir.matkul : null)}><b><Ikon n="petir" /></b>Latihan</button>
       </div>
       <section className="mingguan">
-        <ul className={`minggu${data.matkul.length > 8 ? ' banyak' : data.matkul.length < 5 ? ' b-dikit' : ''}`} style={{ '--n': data.matkul.length } as CSSProperties}>{data.matkul.map(m => {
+        <ul className={`minggu${data.matkul.length < 5 ? ' b-dikit' : ''}`} style={{ '--n': data.matkul.length } as CSSProperties}>{tampil.map(m => {
           const [warna, teks] = kabarMatkul(data, m, kini), bolong = warna === 'merah'
           return <li key={m.id} data-k><Pindah href={`/folder/${m.id}`} className={`pencet ${warnaFolder(data, m, kini)}`} aria-label={`${m.nama}, ${teks}`}><span><Gambar logo={logo.get(m.id)!} /></span><strong>{m.nama}</strong><small>{bolong ? <mark className="kurang">Belum masuk</mark> : teks}</small></Pindah></li>
-        })}{data.matkul.length < 5 && <li data-k><button className="b-tambah" onClick={() => buka({ jenis: 'folder' })}><Ikon n="tambah" />Tambah folder</button></li>}</ul>
+        })}{lain > 0 && <li data-k><Pindah href="/folder" className="b-lain"><Ikon n="folder" /><strong>Lihat yang lain</strong><small>{lain} folder lagi</small></Pindah></li>}{data.matkul.length < 5 && <li data-k><button className="b-tambah" onClick={() => buka({ jenis: 'folder' })}><Ikon n="tambah" />Tambah folder</button></li>}</ul>
       </section>
       <div className="duanya">
         <button className="kartu lanjut" data-k onClick={() => akhir ? lihat(akhir) : buka({ jenis: 'upload' })}>

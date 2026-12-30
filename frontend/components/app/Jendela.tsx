@@ -2,9 +2,9 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ambil, buang, bukaFile, JATAH, macam, siapkan, taruh, tolak, ukuran } from '@/lib/berkas'
-import { belumMasuk, CONTOH, hapusBerkas, idBaru, materiKe, namaSemester, rapikan, singkat, status, tandai, tanyaMasuk, tebak, ubah, acaraKe, aturAcara, selesai, terpakai, type Acara, type Berkas, type Data, type Matkul, type Tempat, type Tugas } from '@/lib/data'
+import { belumMasuk, CONTOH, gantiBerkas, hapusBerkas, idBaru, materiKe, mirip, namaSemester, rapikan, singkat, status, tandai, tanyaMasuk, tebak, terakhir, ubah, acaraKe, aturAcara, selesai, terpakai, type Acara, type Berkas, type Data, type Matkul, type Tempat, type Tugas } from '@/lib/data'
 import { beda, HARI, iso, jadwalKe, kelar, libur, pendek, tawaran, sebut, tambah, titik, UAS, waktu } from '@/lib/tanggal'
-import { ringkas } from '@/lib/obrol'
+import { muat, ringkas } from '@/lib/obrol'
 import { bagiLogo } from '@/lib/logo'
 import { maskot, type Pose } from '@/lib/maskot'
 import { idYoutube, linkVideo } from '@/lib/youtube'
@@ -17,15 +17,16 @@ import { useRuang, type Jendela } from './ruang'
 import { useSemester } from './semester'
 
 // lepas: file yang ditarik ke jendela ini masuk ke pertemuan itu
-function Bingkai({ judul, pose, kirim, lepas, children }: { judul: string; pose?: Pose; kirim?: () => void; lepas?: { matkul: string; ke: number }; children: ReactNode }) {
+function Bingkai({ judul, pose, kirim, lepas, terisi, children }: { judul: string; pose?: Pose; kirim?: () => void; terisi?: boolean; lepas?: { matkul: string; ke: number }; children: ReactNode }) {
   const { buka } = useRuang()
   const el = useRef<HTMLDialogElement>(null)
   // kalau udah ada yang diisi, Esc atau pencet di luar nggak langsung ngebuang
-  const [diisi, setDiisi] = useState(false), [yakin, setYakin] = useState(false)
+  const [diketik1, setDiisi] = useState(false), diisi = diketik1 || !!terisi, [yakin, setYakin] = useState(false)
   const tutup = () => diisi ? setYakin(true) : buka(null)
   useEffect(() => {
     const d = el.current!
     d.showModal()
+    d.querySelector<HTMLElement>('[data-fokus]')?.focus()
     // pesan isian kosong bawaan browser bahasa Inggris, dan event invalid nggak naik ke atas jadi ditangkap di sini
     const kosong = (e: Event) => { const i = e.target as HTMLInputElement; if (i.validity.valueMissing || i.validity.patternMismatch) i.setCustomValidity('Isi dulu yang ini ya.') }
     const diketik = (e: Event) => (e.target as HTMLInputElement).setCustomValidity('')
@@ -254,11 +255,36 @@ function FormFolder({ lama }: { lama?: Matkul }) {
   )
 }
 
-function PilihTempat({ di, setDi, nama = '' }: { di: Tempat; setDi: (x: Tempat) => void; nama?: string }) {
-  const { data, kini } = useRuang(), m = data.matkul.find(x => x.id === di.matkul)
+const namaKe = (m: Matkul, ke: number) => `${m.nama}${ke && m.hari !== null ? `, ${acaraKe(m, ke) ?? `pertemuan ${ke}`}` : ''}`
+// 16 kotak pertemuan, dipakai di dalam folder dan waktu milih tempat file. lepas: file bisa ditarik ke kotaknya.
+export function Kisi({ m, klik, pilih, lepas }: { m: Matkul; klik: (n: number) => void; pilih?: number; lepas?: boolean }) {
+  const { data, kini } = useRuang()
+  return <div className="kisi">{Array.from({ length: UAS }, (_, i) => {
+    const n = i + 1, s = status(data, m, n, kini), ada = data.berkas.filter(b => b.matkul === m.id && b.ke === n), d = data.mulai && m.hari ? jadwalKe(data, m.hari, m.jam, n) : null
+    return <button type="button" key={n} {...(lepas && { 'data-matkul': m.id, 'data-ke': n })} aria-pressed={pilih === undefined ? undefined : pilih === n} className={s === 'ujian' && ada.length ? 'ujian ada' : s} onClick={() => klik(n)} aria-label={`${acaraKe(m, n) ?? `Pertemuan ${n}`}, ${ada.length ? `${ada.length} file` : s === 'bolong' ? 'belum masuk' : s === 'tanpa' ? d && libur(d, data) ? 'libur' : 'nggak ada materi' : 'kosong'}`}>
+      <b>{acaraKe(m, n) ?? n}</b><small>{ada.length ? pilih !== undefined || ada.length > 1 ? `${ada.length} file` : ada[0].nama.replace(/\.\w+$/, '') : s === 'bolong' ? 'Bolong' : s === 'tanpa' ? d && libur(d, data) ? 'Libur' : 'Nggak ada' : d?.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</small></button>
+  })}</div>
+}
+// Satu kartu yang bilang filenya bakal masuk ke mana. Dipencet = milih di CariTempat.
+function KartuTempat({ di, ket, ganti, fokus }: { di: Tempat; ket: string; ganti: () => void; fokus?: boolean }) {
+  const { data } = useRuang(), m = data.matkul.find(x => x.id === di.matkul)
+  return <button type="button" className="b-tempat" autoFocus={fokus} onClick={ganti}>{m && <Gambar logo={bagiLogo(data.matkul).get(m.id)!} />}<span><strong>{m ? namaKe(m, di.ke) : 'Belum ada tempatnya'}</strong>{ket}</span><u>{m ? 'Ganti' : 'Pilih sendiri'}</u></button>
+}
+// n: file ke berapa yang lagi dicariin, k: matkul yang udah dipencet
+type Nyari = { n: number; k: string }
+const judulNyari = (x: Nyari) => x.k ? 'Pertemuan berapa?' : 'Masuk ke matkul mana?'
+const mulaiNyari = (d: Data, di: Tempat, n = 0): Nyari => ({ n, k: d.matkul.some(m => m.id === di.matkul && m.hari !== null) ? di.matkul : '' })
+function CariTempat({ nyari, setNyari, di, nama = '', pilih }: { nyari: Nyari; setNyari: (x: Nyari | null) => void; di: Tempat; nama?: string; pilih: (x: Tempat) => void }) {
+  const { data, kini } = useRuang(), m = data.matkul.find(x => x.id === nyari.k), logo = bagiLogo(data.matkul)
+  // ditandain cuma kalau ada dasarnya: udah dipilih, ketulis di nama file, atau kelas terakhir
+  const t = tebak(data, nama, kini, nyari.k), usul = m && di.matkul === m.id ? di.ke : t.nomor || m && terakhir(data, m, kini) ? t.ke : 0
   return <>
-    <label>Matkul<select className={m ? undefined : 'kuning'} value={di.matkul} onChange={e => setDi(tebak(data, nama, kini, e.target.value))}>{!m && <option value="" disabled>Pilih matkulnya</option>}{data.matkul.map(x => <option key={x.id} value={x.id}>{x.nama}</option>)}</select></label>
-    {m?.hari !== null && <label>Pertemuan<select value={di.ke} disabled={!m} onChange={e => setDi({ ...di, ke: Number(e.target.value) })}>{Array.from({ length: UAS }, (_, i) => i + 1).map(n => <option key={n} value={n}>{m && acaraKe(m, n) || `Pertemuan ${n}`}{m && data.mulai && `, ${pendek(jadwalKe(data, m.hari!, m.jam, n))}`}</option>)}</select></label>}
+    <div className="b-cari">
+      {(nama || m) && <p>{nama && <strong>{nama}</strong>}{m && <button type="button" className="b-tautan" onClick={() => setNyari({ ...nyari, k: '' })}>{m.nama}, ganti matkul</button>}</p>}
+      {m ? <Kisi m={m} pilih={usul} klik={ke => pilih({ matkul: m.id, ke })} />
+      : <div className="b-matkul">{data.matkul.map(x => <button type="button" key={x.id} aria-pressed={x.id === di.matkul} onClick={() => x.hari === null ? pilih({ matkul: x.id, ke: 0 }) : setNyari({ ...nyari, k: x.id })}><Gambar logo={logo.get(x.id)!} /><strong>{x.nama}</strong></button>)}</div>}
+    </div>
+    <div className="pilihan"><button type="button" className="tombol putih" autoFocus data-fokus onClick={() => setNyari(null)}>Balik</button></div>
   </>
 }
 
@@ -270,6 +296,7 @@ function Tanpa({ matkul, ke }: { matkul?: string; ke?: number }) {
     if (matkul && ke !== undefined) return { matkul, ke }
     return kurang ? { matkul: kurang.m.id, ke: kurang.n } : tebak(data, '', kini, matkul)
   })
+  const [nyari, setNyari] = useState<Nyari | null>(null), [balik, setBalik] = useState(false)
   const m = data.matkul.find(x => x.id === di.matkul), bisa = !!m && m.hari !== null && !acaraKe(m, di.ke) && !data.berkas.some(b => b.matkul === m.id && b.ke === di.ke)
   function kosong() {
     if (!m) return
@@ -277,9 +304,10 @@ function Tanpa({ matkul, ke }: { matkul?: string; ke?: number }) {
     buka(null)
     kabar(`${m.nama} pertemuan ${di.ke} ditandain nggak ada materi.`, () => ubah(d => tandai(d, m.id, di.ke, false)))
   }
+  if (nyari) return <Bingkai judul={judulNyari(nyari)} pose="nandain"><CariTempat nyari={nyari} setNyari={setNyari} di={di} pilih={t => { setDi(t); setNyari(null); setBalik(true) }} /></Bingkai>
   return (
     <Bingkai judul="Dosen nggak ngasih PPT?" pose="nandain">
-      <div className="isian sebaris"><PilihTempat di={di} setDi={setDi} /></div>
+      <KartuTempat di={di} fokus={balik} ket={m ? 'Pertemuan yang nggak ada filenya' : 'Pilih matkul sama pertemuannya'} ganti={() => setNyari(mulaiNyari(data, di))} />
       <ul className="b-cara">
         <li><button type="button" className="kuning" disabled={!m} onClick={() => buka({ jenis: 'catatan', ...di })}><Ikon n="pensil" /><strong>Tulis catatan</strong>Ketik yang kamu ingat</button></li>
         <li><button type="button" className="hijau" disabled={!m} onClick={() => buka({ jenis: 'upload', matkul: di.matkul, ke: di.ke, foto: true })}><Ikon n="foto" /><strong>Foto catatan</strong>Papan tulis atau buku</button></li>
@@ -334,6 +362,7 @@ function FormUpload({ file = [], matkul, ke, foto }: { file?: File[]; matkul?: s
   const ditolak = (f: File[]) => { const x = f.map(tolak).filter(Boolean); return x.length ? `${x[0]}${x.length > 1 ? ` ${x.length - 1} file lain juga nggak bisa.` : ''}` : '' }
   const [isi, setIsi] = useState<Isian>(() => nambah({ pilih: [], di: tempat(), pisah: false, diatur: false }, file))
   const { pilih, di } = isi, pisah = isi.pisah && pilih.length > 1
+  const [nyari, setNyari] = useState<Nyari | null>(() => file.length && isi.pilih.length && !isi.pisah && !isi.di.matkul ? { n: 0, k: '' } : null), [balik, setBalik] = useState(false), [gantiin, setGantiin] = useState(false)
   const [sibuk, setSibuk] = useState(false)
   const [gagal, setGagal] = useState(() => ditolak(file))
   const [link, setLink] = useState(''), [galatLink, setGalatLink] = useState(''), [video, setVideo] = useState<{ id: string; judul?: string; kanal?: string } | null>(null)
@@ -343,7 +372,10 @@ function FormUpload({ file = [], matkul, ke, foto }: { file?: File[]; matkul?: s
     if (!f.length) return
     const x = await siapkan(f)
     cari.current?.abort(); setVideo(null); setLink(''); setGalatLink('')
+    const h = nambah(isi, x)
     setGagal(ditolak(x)); setIsi(s => nambah(s, x))
+    // nggak ketebak: langsung disuguhin pilihannya
+    if (h.pilih.length && !h.pisah && !h.di.matkul) setNyari({ n: 0, k: '' })
   }
   // file yang dilepas di mana aja selama jendela ini kebuka ikut masuk. Yang pas di kotaknya diurus kotaknya sendiri.
   useEffect(() => {
@@ -366,7 +398,11 @@ function FormUpload({ file = [], matkul, ke, foto }: { file?: File[]; matkul?: s
     setIsi(s => s.diatur ? s : { ...s, di: tempat(x.judul) })
   }
   const m = data.matkul.find(x => x.id === di.matkul), tuju = pilih.map(x => pisah ? x.di : di)
-  const penuh = terpakai(data) + pilih.reduce((a, x) => a + x.f.size, 0) > JATAH
+  const diSana = (t: Tempat) => data.berkas.filter(b => b.id !== CONTOH && b.matkul === t.matkul && b.ke === t.ke)
+  const samaPersis = (x: { nama: string; ukuran: number }, f: File) => x.nama === f.name && x.ukuran === f.size
+  // file lama yang namanya mirip, dan file baru yang bakal gantiin
+  const lama = new Map(pilih.flatMap((x, i) => diSana(tuju[i]).filter(b => !b.yt && macam(b) !== 'txt' && !samaPersis(b, x.f) && mirip(b.nama, x.f.name)).map(b => [b.id, { b, i }] as const)))
+  const penuh = terpakai(data) + pilih.reduce((a, x) => a + x.f.size, 0) - (gantiin ? [...lama.values()].reduce((a, x) => a + x.b.ukuran, 0) : 0) > JATAH
   const salah = penuh ? 'Tempat 200 MB-mu nggak cukup. Hapus file lama dulu ya.' : gagal
   const kurang = pisah ? tuju.some(t => !t.matkul) : !m
   // milih matkul di satu file: file lain yang masih kosong ikut, pertemuannya tetap masing-masing
@@ -388,13 +424,15 @@ function FormUpload({ file = [], matkul, ke, foto }: { file?: File[]; matkul?: s
     if (!pilih.length || penuh || kurang || sibuk) return
     const masuk = new Date().toISOString()
     const semua = pilih.map((x, i) => ({ f: x.f, b: { id: idBaru(), nama: x.f.name, ukuran: x.f.size, matkul: tuju[i].matkul, ke: data.matkul.find(y => y.id === tuju[i].matkul)!.hari === null ? 0 : tuju[i].ke, masuk } as Berkas }))
-    const baru = semua.filter(({ b }) => !data.berkas.some(y => y.nama === b.nama && y.ukuran === b.ukuran && y.matkul === b.matkul && y.ke === b.ke)), kembar = semua.length - baru.length
+    const baru = semua.filter(x => !diSana(x.b).some(y => samaPersis(y, x.f))), kembar = semua.length - baru.length
     if (!baru.length) return setGagal(kembar > 1 ? 'Semua file ini udah ada di situ.' : 'File ini udah ada di situ.')
     setSibuk(true)
     try {
       navigator.storage?.persist?.() // minta browser jangan buang filenya sendiri
       await taruh(baru.map(x => [x.b.id, x.f]))
-      ubah(d => ({ berkas: [...d.berkas, ...baru.map(x => x.b)] }))
+      const tukar = new Map(gantiin ? [...lama].filter(([, x]) => baru.includes(semua[x.i])).map(([id, x]) => [id, semua[x.i].b.id]) : [])
+      ubah(d => gantiBerkas(d, baru.map(x => x.b), tukar))
+      buang([...tukar.keys()]).catch(() => {})
     } catch {
       buang(baru.map(x => x.b.id)).catch(() => {})
       setSibuk(false)
@@ -402,30 +440,36 @@ function FormUpload({ file = [], matkul, ke, foto }: { file?: File[]; matkul?: s
     }
     buka(null)
     const b = baru[0].b, k = data.matkul.find(x => x.id === b.matkul)!, sama = baru.every(x => x.b.matkul === b.matkul && x.b.ke === b.ke)
-    kabar(`${baru.length > 1 ? `${baru.length} file` : b.nama} masuk ke ${sama ? `${k.nama}${b.ke ? `, ${acaraKe(k, b.ke) ?? `pertemuan ${b.ke}`}` : ''}` : 'tempatnya masing-masing'}.${kembar ? ` ${kembar} file dilewati karena udah ada.` : ''}`)
+    kabar(`${baru.length > 1 ? `${baru.length} file` : b.nama} masuk ke ${sama ? namaKe(k, b.ke) : 'tempatnya masing-masing'}.${kembar ? ` ${kembar} file dilewati karena udah ada.` : ''}`)
   }
+  const isinya = m ? diSana(di).length : 0, apa = video ? 'Videonya' : pilih.length > 1 ? 'Yang baru' : 'Yang ini'
   const info = galatLink ? <strong>{galatLink}</strong> : !video && !pilih.length && link.trim() ? /list=/.test(link) ? 'Itu link playlist. Buka satu videonya dulu, terus salin link-nya.' : 'Belum kebaca. Salin link lengkapnya dari YouTube.'
-    : kurang ? video?.judul || pilih.length ? pisah ? 'Ada yang matkulnya belum ketebak. Pilih dulu ya.' : 'Matkulnya nggak ketebak dari namanya. Pilih dulu ya.' : 'Matkulnya ditebak dari nama filenya nanti.'
-    : video ? 'Skim nonton dulu, terus dibikinin bahan belajar.'
-    : pisah ? 'Dipisah sesuai nama filenya. Ganti kalau ada yang salah.'
-    : di.dari === 'nama' ? 'Ditebak dari nama filenya. Ganti kalau salah.' : di.dari === 'kelas' ? 'Ditebak dari kelas hari ini. Ganti kalau salah.' : 'Cek pertemuannya dulu sebelum disimpan.'
+    : pisah ? kurang ? 'Ada yang belum ketebak. Pencet yang kuning buat milih.' : 'Dipisah sesuai nama filenya. Pencet kalau ada yang salah.'
+    : isinya && !(lama.size && !video) ? <b>{di.ke ? acaraKe(m!, di.ke) ?? `Pertemuan ${di.ke}` : 'Folder ini'} udah ada {isinya} file. {apa} ditambahin.</b>
+    : video ? 'Skim nonton dulu, terus dibikinin bahan belajar.' : ''
+  const ket = kurang ? video?.judul || pilih.length ? 'Namanya nggak nyebut matkul' : 'Ditebak dari nama filenya nanti' : di.dari === 'nama' ? 'Ditebak dari nama filenya' : di.dari === 'kelas' ? 'Ditebak dari kelas hari ini' : 'Filenya masuk ke sini'
+  if (nyari) {
+    const x = pisah ? pilih[nyari.n] : undefined
+    return <Bingkai judul={judulNyari(nyari)} pose="nandain" terisi={pilih.length > 0}><CariTempat nyari={nyari} setNyari={setNyari} di={x?.di ?? di} nama={x?.f.name ?? video?.judul ?? (pilih.length > 1 ? `${pilih.length} file` : pilih[0]?.f.name)}
+      pilih={t => { if (x) aturSatu(nyari.n, t); else setIsi(s => ({ ...s, di: t, diatur: true })); setNyari(null); setBalik(true) }} /></Bingkai>
+  }
   return (
-    <Bingkai judul="Simpan materi baru" pose={sibuk ? 'baca' : 'senang'} kirim={kirim}>
+    <Bingkai judul="Simpan materi baru" pose={sibuk ? 'baca' : 'senang'} kirim={kirim} terisi={pilih.length > 0}>
       {video ? <div className="pilihfile hijau b-video"><KartuVideo id={video.id} judul={video.judul ?? 'Nyari videonya...'} ket={video.kanal || 'YouTube'} /><button type="button" className="kotak kecilan" aria-label="Hapus link" title="Hapus link" onClick={() => { cari.current?.abort(); setVideo(null); setLink('') }}><Ikon n="hapus" /></button></div>
       : <div className="b-kotakfile"><label className={`pilihfile${pilih.length ? ' hijau' : ''}`}>
         <span>{pilih.length ? <><strong>{pilih.length > 1 ? `${pilih.length} file` : pilih[0].f.name}</strong>{ukuran(pilih.reduce((a, x) => a + x.f.size, 0))}{pilih.length > 1 && !pisah ? `, ${pilih.map(x => x.f.name).join(', ')}` : ', siap disimpan'}</> : <><strong>{foto ? 'Pilih foto catatanmu' : 'Pilih file dosenmu'}</strong>{foto ? 'Papan tulis atau buku, boleh beberapa sekaligus.' : 'PDF, DOCX, PPTX, atau foto. Maksimal 20 MB.'}</>}</span>
         <u>{pilih.length ? 'Tambah file' : 'Cari file'}</u>
         <input type="file" multiple accept={foto ? 'image/*' : '.pdf,.docx,.pptx,image/*'} onChange={e => { const f = [...e.target.files!]; e.target.value = ''; terima(f) }} />
       </label>{pilih.length > 0 && !pisah && <button type="button" className="kotak kecilan" aria-label="Batalin filenya" title="Batalin filenya" onClick={() => { setGagal(''); setIsi(s => ({ ...s, pilih: [], ...(!s.diatur && { di: tempat() }) })) }}><Ikon n="hapus" /></button>}</div>}
-      {/* kotak link dan tombol di bawah cuma disembunyiin, biar jendelanya nggak loncat */}
-      {!foto && !pisah && !(salah && pilih.length) && <input className="b-link" style={{ visibility: pilih.length ? 'hidden' : undefined }} type="text" inputMode="url" value={link} onChange={e => tempel(e.target.value)} aria-label="Link YouTube" placeholder="Atau tempel link YouTube" autoComplete="off" spellCheck={false} maxLength={500} />}
+      {!foto && !pilih.length && <input className="b-link" type="text" inputMode="url" value={link} onChange={e => tempel(e.target.value)} aria-label="Link YouTube" placeholder="Atau tempel link YouTube" autoComplete="off" spellCheck={false} maxLength={500} />}
       {salah && <p className="salah" role="alert">{salah}</p>}
       <div className="isian">
-        {pisah ? <ul className="b-pisah">{pilih.map((x, i) => <li key={`${x.f.name}:${x.f.size}`}><strong title={x.f.name}>{x.f.name}</strong><div className="sebaris"><PilihTempat di={x.di} setDi={t => aturSatu(i, t)} nama={x.f.name} /></div><button type="button" className="kotak kecilan" aria-label={`Batalin ${x.f.name}`} title="Batalin file ini" onClick={() => lepasin(i)}><Ikon n="hapus" /></button></li>)}</ul>
-        : <div className="isian sebaris"><PilihTempat di={di} setDi={t => setIsi(s => ({ ...s, di: t, diatur: true }))} nama={video?.judul ?? pilih[0]?.f.name} /></div>}
-        <p className="b-info" aria-live="polite">{info}</p>
+        {pisah ? <ul className="b-pisah">{pilih.map((x, i) => { const k = data.matkul.find(y => y.id === x.di.matkul), n = k ? diSana(x.di).length : 0; return <li key={`${x.f.name}:${x.f.size}`}><strong title={x.f.name}>{x.f.name}</strong><button type="button" className={`b-tuju${k ? '' : ' kuning'}`} autoFocus={balik && i === 0} onClick={() => setNyari(mulaiNyari(data, x.di, i))}><span>{k ? namaKe(k, x.di.ke) : 'Pilih tempatnya'}</span>{n > 0 && <b>udah ada {n}</b>}</button><button type="button" className="kotak kecilan" aria-label={`Batalin ${x.f.name}`} title="Batalin file ini" onClick={() => lepasin(i)}><Ikon n="hapus" /></button></li> })}</ul>
+        : <KartuTempat di={di} ket={ket} fokus={balik} ganti={() => setNyari(mulaiNyari(data, di))} />}
+        {lama.size > 0 && !video ? <div className="b-mirip"><p>{lama.size > 1 ? `${lama.size} file lama namanya mirip.` : <>Mirip sama <strong>{[...lama.values()][0].b.nama}</strong> di situ.</>}</p><div className="b-jenis" role="group" aria-label="File yang mirip diapain"><Penanda di={gantiin ? 1 : 0} />{['Tambahin', 'Gantiin'].map((a, i) => <button key={a} type="button" aria-pressed={gantiin === !!i} onClick={() => setGantiin(!!i)}>{a}</button>)}</div></div>
+        : <p className="b-info" aria-live="polite">{info}</p>}
         {pilih.length > 1 && !pasti ? <button type="button" className="b-tautan" onClick={() => setIsi(s => s.pisah ? { ...s, pisah: false, diatur: true, di: s.pilih.find(x => x.di.matkul)?.di ?? s.di } : { ...s, pisah: true, diatur: true, pilih: s.pilih.map(x => x.di.dari === 'nama' || x.di.nomor && x.di.matkul ? x : { ...x, di: s.di }) })}>{pisah ? 'Satuin ke satu tempat' : 'Pisahin tempatnya'}</button>
-        : !foto && <button type="button" className="b-tautan" style={{ visibility: pilih.length || video ? 'hidden' : undefined }} onClick={() => buka({ jenis: 'tanpa', matkul, ke })}>Dosen nggak ngasih PPT?</button>}
+        : !foto && !pilih.length && !video && <button type="button" className="b-tautan" onClick={() => buka({ jenis: 'tanpa', matkul, ke })}>Dosen nggak ngasih PPT?</button>}
       </div>
       <div className="pilihan"><Batal /><button className="tombol" disabled={kurang || (video ? !video.judul : !pilih.length || penuh || sibuk)}>{video ? 'Ringkas videonya' : sibuk ? 'Lagi disimpan...' : 'Simpan'}</button></div>
     </Bingkai>
@@ -476,8 +520,8 @@ function Pertemuan({ matkul, ke }: { matkul: Matkul; ke: number }) {
   function lanjut() {
     if (!file.length) return buka({ jenis: 'upload', matkul: m.id, ke })
     const asli = file.some(b => b.id !== CONTOH) // contoh udah punya halamannya sendiri
-    // lebih dari satu file: dipilih dulu mana yang mau diringkas, di halamannya
-    const banyak = file.filter(b => b.id !== CONTOH).length > 1 && !materiKe(data, `${m.id}:${ke}`)
+    // kebanyakan buat sekali baca: dipilih dulu mana yang mau diringkas, di halamannya
+    const punya = file.filter(b => b.id !== CONTOH), banyak = punya.length > 1 && muat(punya).length < punya.length && !materiKe(data, `${m.id}:${ke}`)
     if (asli && !banyak && !ringkas(`${m.id}:${ke}`, `${m.nama} ${acaraKe(m, ke) ?? `pertemuan ${ke}`}`)) return kabar('Skim masih jawab obrolan yang lain. Tunggu bentar ya.')
     if (!asli) ubah(() => ({ dibuka: CONTOH }))
     buka(null)

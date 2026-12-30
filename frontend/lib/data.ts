@@ -160,6 +160,15 @@ export function materiKe(d: Data, sumber: string) {
   const x = d.materi?.[sumber]
   return x?.file.some(id => d.berkas.some(b => b.id === id)) ? x : undefined
 }
+// Nama yang cuma beda "revisi", "final", "v2", atau "(1)" dianggap versi lain dari file yang sama
+const versi = (nama: string) => pecah(nama.replace(/\.[a-z]{3,4}$/i, '').replace(/\(\d+\)|(?<![a-z])v(?:er|ersi)?[\s._-]?\d+(?![a-z\d])/gi, ' ')).filter(k => !/^(?:revisi|rev|final|fix|fixed|baru|new|update|copy|salinan|terbaru)$/.test(k)).sort().join(' ')
+export const mirip = (a: string, b: string) => !!versi(a) && versi(a) === versi(b)
+// File lama diganti yang baru. Bahan belajarnya nggak dibuang: tetap kebuka, cuma dibilang ada file yang belum ikut.
+export function gantiBerkas(d: Data, baru: Berkas[], tukar: Map<string, string>): Partial<Data> {
+  const id = (x: string) => tukar.get(x) ?? x
+  const materi = d.materi && Object.fromEntries(Object.entries(d.materi).map(([k, m]) => [k, [...m.file, ...m.lewati ?? []].some(x => tukar.has(x)) ? { ...m, file: m.file.map(id), ...(m.lewati && { lewati: m.lewati.map(id) }) } : m]))
+  return { berkas: [...d.berkas.filter(b => !tukar.has(b.id)), ...baru], ...(materi && { materi }), ...(d.dibuka && { dibuka: id(d.dibuka) }) }
+}
 // File terakhir di pertemuannya dihapus = bahan belajarnya ikut, biar nggak nempel ke file berikutnya
 export function hapusBerkas(d: Data, id: string): Partial<Data> {
   const b = d.berkas.find(x => x.id === id), berkas = d.berkas.filter(x => x.id !== id)

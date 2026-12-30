@@ -93,7 +93,6 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
 .jaga .tombol{position:relative;height:3.1rem;padding:0 1.4rem}
 .mingguan,.duanya,.habisitu{grid-column:1/-1;min-width:0;min-height:0}
 .minggu{height:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(7.4rem,1fr);gap:var(--sela)}
-.minggu.banyak{height:calc(100% + 7px);overflow-x:auto;scrollbar-width:thin;padding:0 6px 7px 0;margin:0 -6px -7px 0}
 .minggu li{min-width:0;min-height:0}
 .minggu a{height:100%;display:flex;flex-direction:column;border:3px solid var(--tinta);border-radius:1.2rem;background:#fff;text-decoration:none;overflow:hidden;padding-bottom:.65rem;box-shadow:var(--sd) var(--sd) 0 var(--tinta)}
 .minggu a:active{translate:var(--sd) var(--sd);box-shadow:none}
@@ -437,7 +436,7 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
   .cepat>:active b{translate:4px 4px;box-shadow:none}
   .app .berikut{gap:14px}.berikut .tugas,.berikut .tugas:not(:has(li:nth-child(3))){gap:14px;padding:0}.app .kotak.plus{width:40px;height:40px}
   .berikut em{display:none!important}.app .berikut .hampa{flex-direction:row}.berikut .hampa .skim{height:84px}.berikut .tugas .lap-saja{display:inline}
-  .minggu,.minggu.banyak{height:auto;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;gap:var(--sela);overflow:visible;padding:0;margin:0}
+  .minggu{height:auto;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;gap:var(--sela);overflow:visible;padding:0;margin:0}
   .minggu a>span{flex:none;height:80px}.minggu strong{white-space:normal;font-size:16px}.minggu small{font-size:15px}
   .duanya{display:flex;flex-direction:column;gap:var(--sela)}
   .app .lanjut{flex-wrap:wrap;gap:14px;padding:18px 19px 0;font-size:16px;width:100%}.lanjut>span:first-child{flex:1 0 100%}.lanjut strong{font-size:23px;-webkit-line-clamp:2}.lanjut>.tombol{margin-bottom:18px;order:2;align-self:flex-start}.cuplik{order:3;flex:1;min-width:0;width:auto;height:96px;margin-bottom:-14px}
@@ -520,7 +519,6 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
 @media (min-width:701px){
   .dash:not(.baru) .baris-label{max-width:calc(100% - 8.5rem);flex-wrap:nowrap;white-space:nowrap}.dash:not(.baru) .baris-label b{flex:none}.dash:not(.baru) .baris-label .lap-saja{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .dash:not(.baru) .berikut .tugas{min-height:0;overflow-y:auto;scrollbar-width:thin}.dash:not(.baru) .berikut .tugas :is(button,a)>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dash:not(.baru) .berikut .tugas strong{display:block;overflow:hidden;text-overflow:ellipsis}
-  .minggu.banyak{grid-auto-columns:minmax(8.6rem,1fr)}
 }
 @media (max-width:400px){.papan:has(~.edit){padding-inline:12px}.papan:has(~.edit) small{font-size:13px}}
 @media (max-width:700px){.papan:has(~.edit) h1{font-size:min(5.6vw,30px);overflow-wrap:break-word}}
@@ -613,11 +611,30 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
 .app .intip.b-kecil{translate:0 4px}
 .intip.b-pergi svg{animation:b-tenggelam .4s ease-in forwards}.intip.b-pergi::before,.intip.b-pergi::after{animation:b-lepas .2s .25s forwards}
 @keyframes b-tenggelam{30%{transform:translateY(-6%)}to{transform:translateY(105%)}}@keyframes b-lepas{to{transform:scale(0)}}
-/* upload: banyak file, dan matkul yang belum ketebak */
-.app select.kuning{background-color:var(--kuning)}.app select:disabled{opacity:.4}
+/* upload: tempat file, banyak file, dan file yang mirip */
+.jendela form:has(.b-kotakfile,.b-video,.b-cari){min-height:min(29rem,calc(100dvh - 11rem))}.jendela form:has(.b-kotakfile,.b-video,.b-cari)>.pilihan{margin-top:auto}
 .b-kotakfile{display:flex;align-items:center;gap:.7rem}.b-kotakfile>label{flex:1}.b-kotakfile .pilihfile>span{min-width:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.b-kotakfile .kotak{flex:none}
-.b-pisah{display:grid;gap:.6rem;max-height:min(15rem,30dvh);overflow:auto;scrollbar-width:thin;padding-right:.3rem}
-.b-pisah li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) auto;align-items:center;gap:.7rem}.b-pisah strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.b-pisah .sebaris{gap:.5rem;grid-template-columns:1.3fr 1fr}.jendela .b-pisah+.b-info{min-height:0}
-.app .b-pisah label{font-size:0;gap:0}.app .b-pisah select{height:2.8rem;font-size:1rem;padding-left:.8rem}
+.b-tempat{display:flex;align-items:center;gap:1rem;width:100%;min-height:4.6rem;text-align:left;border:2.5px solid var(--tinta);border-radius:1.1rem;background:var(--kertas);padding:.6rem 1.2rem;box-shadow:4px 4px 0 var(--tinta);transition:translate .13s,box-shadow .13s}.b-tempat:active{translate:4px 4px;box-shadow:none}
+.b-tempat .gbr{flex:none;width:3.6rem}.b-tempat>span:not(.gbr){flex:1;min-width:0}.b-tempat strong{display:block;font-size:1.2rem;line-height:1.25;overflow-wrap:anywhere}.b-tempat u{flex:none;font-weight:700}
+.b-info b{background:var(--kuning);font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:.3rem;padding:.05rem .35rem}
+.b-mirip{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;min-height:2.7rem}.b-mirip p{min-width:0;overflow-wrap:anywhere}.b-mirip .b-jenis{flex:none;grid-template-columns:repeat(2,auto)}.b-mirip .b-jenis button{padding:.35rem .9rem}
+.b-pisah{display:grid;gap:.6rem;max-height:min(15rem,30dvh);overflow:auto;scrollbar-width:thin;padding:.1rem .3rem .1rem .1rem}.jendela .b-pisah+.b-info{min-height:0}
+.b-pisah li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) auto;align-items:center;gap:.7rem}.b-pisah strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b-tuju{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-width:0;min-height:2.8rem;text-align:left;border:2.5px solid var(--tinta);border-radius:.9rem;background:#fff;padding:.3rem .8rem;font-weight:600;line-height:1.2}.b-tuju.kuning{background:var(--kuning)}.b-tuju span{min-width:0}.b-tuju b{flex:none;background:var(--kuning);border-radius:.4rem;padding:.1rem .4rem;font-size:.9rem}
+.b-cari{display:grid;gap:.8rem;align-content:start}.b-cari>p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.2rem 1rem;min-height:2rem}.b-cari>p strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:20rem}
+.b-matkul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;max-height:min(24rem,calc(100dvh - 21rem));overflow:auto;scrollbar-width:thin;padding:.35rem}
+.b-matkul button{display:flex;align-items:center;gap:.7rem;min-width:0;min-height:3.6rem;text-align:left;border:2.5px solid var(--tinta);border-radius:1rem;background:var(--kertas);padding:.4rem .8rem;transition:background .15s}.b-matkul button:hover{background:var(--kuning)}.b-matkul .gbr{flex:none;width:2.6rem}.b-matkul strong{min-width:0;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.b-cari .kisi{grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:minmax(4.6rem,auto);gap:.7rem .55rem;padding:.35rem}.b-cari .kisi button{padding:.5rem .55rem}.b-cari .kisi b{font-size:1.7rem}.b-cari .kisi .ujian b{font-size:1.35rem}.b-cari .kisi small{font-size:.9rem;white-space:nowrap;display:block}
+.b-cari [aria-pressed=true]{outline:3px solid var(--tinta);outline-offset:3px}
 .app:has(.b-lepas) .jendela[data-matkul]{outline:.5rem dashed var(--hijau);outline-offset:.4rem}
-@media (max-width:700px),(max-width:1100px) and (orientation:portrait){.b-pisah{max-height:36dvh}.b-pisah li{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;border:2.5px solid var(--tinta);border-radius:14px;padding:8px 10px}.b-pisah .sebaris{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))}.app .b-pisah select{font-size:16px;padding:0 28px 0 10px;background-position:right 7px center}}
+@media (max-width:700px),(max-width:1100px) and (orientation:portrait){
+  .jendela form:has(.b-kotakfile,.b-video,.b-cari){min-height:min(530px,calc(100dvh - 11rem))}
+  .b-tempat{padding:10px 14px;gap:12px}.b-tempat .gbr{width:44px}.b-mirip{flex-direction:column;align-items:stretch}.b-mirip .b-jenis{grid-template-columns:repeat(2,1fr)}
+  .b-pisah{max-height:36dvh}.b-pisah li{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;border:2.5px solid var(--tinta);border-radius:14px;padding:8px 10px}.b-pisah .b-tuju{grid-column:1/-1;grid-row:2;min-height:44px}
+  .b-matkul{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:calc(100dvh - 340px)}.b-matkul button{flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px}.b-matkul .gbr{width:38px}.b-matkul strong{font-size:15px}
+  .b-cari .kisi{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(60px,auto);gap:8px}.b-cari .kisi button{padding:6px 8px;align-items:stretch;justify-content:space-between;border-radius:12px}.b-cari .kisi b{font-size:22px}.b-cari .kisi .ujian b{font-size:18px}.b-cari .kisi small{font-size:13px}
+}
+/* dashboard: folder kebanyakan diganti satu tombol, dan nggak ada yang perlu digeser di laptop pendek */
+.app .minggu .b-lain{justify-content:center;gap:.1rem;padding:.6rem 0;background:var(--kuning)}.b-lain .ikon{flex:none;width:2rem;height:2rem;margin:0 .7rem .3rem}.app .minggu .b-lain :is(strong,small){white-space:normal}
+@media (min-width:1101px) and (max-height:620px),(min-width:701px) and (orientation:landscape) and (max-height:620px){.dash:not(.baru) .berikut .tugas li:nth-child(3){display:none}.app .kelas:has(>a+a)>h2~h2,.app .kelas:has(>a+a)>h2~h2~*{display:none}.app .bingung{gap:.25rem;padding-block:.4rem}.app .bingung h2{font-size:1.2rem;line-height:1.15}.app .bingung input{height:2.2rem}.bingung form button{top:.15rem}}
+@media (max-width:700px),(max-width:1100px) and (orientation:portrait){.minggu li:has(.b-lain):nth-child(odd){grid-column:1/-1}.app .minggu .b-lain{display:grid;grid-template-columns:auto 1fr;align-items:center;padding:12px 14px;gap:0 12px}.b-lain .ikon{grid-row:span 2;margin:0;width:32px;height:32px}.app .minggu .b-lain :is(strong,small){padding:0}}

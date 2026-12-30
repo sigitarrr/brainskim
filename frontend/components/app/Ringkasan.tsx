@@ -27,8 +27,8 @@ export function Ringkasan({ id, ke }: { id: string; ke: number }) {
   const lagi = jalan?.id === sumber, lama = x ? alasanUsang(data, sumber, x) : '', salah = !lagi && galat?.id === sumber ? galat.teks : ''
   const video = file.filter(b => b.yt), catatan = file.filter(b => macam(b) === 'txt')
   const mulai = (ulang = false, lewati?: string[]) => { if (!ringkas(sumber, `${m.nama} ${acaraKe(m, ke) ?? `pertemuan ${ke}`}`, ulang, lewati)) return kabar('Skim masih jawab yang lain. Tunggu bentar ya.'); setMilih(false) }
-  // lebih dari satu file: dicentang mana yang mau diringkas. Awalnya semua, sebanyak yang muat sekali baca.
-  const banyak = file.length > 1, dipilih = file.filter(b => (centang ?? bakalDibaca(data, sumber, x?.lewati).map(y => y.id)).includes(b.id)), lebih = muat(dipilih).length < dipilih.length
+  // Semua file diringkas jadi satu. Dicentang satu-satu kalau orangnya mau, atau kalau kebanyakan buat sekali baca.
+  const banyak = file.length > 1, pilihDulu = banyak && (milih || !x && muat(file).length < file.length), dipilih = file.filter(b => (centang ?? bakalDibaca(data, sumber, x?.lewati).map(y => y.id)).includes(b.id)), lebih = muat(dipilih).length < dipilih.length
   if (x && !lagi && !milih) {
     const punya = x.file.map(f => data.berkas.find(b => b.id === f)), semua = halaman(x)
     const video1 = (a: Asal) => { const b = punya[a.file]; return b?.yt && a.hal ? <a className="b-menit" href={linkVideo(b.yt, detik(a.hal))} target="_blank" rel="noopener noreferrer" title="Tonton bagian ini">{a.hal}</a> : null }
@@ -41,25 +41,25 @@ export function Ringkasan({ id, ke }: { id: string; ke: number }) {
           {a && <div className="b-kutip" key={`${a.file}:${a.hal}`}><h3>{punya[a.file]?.nama ?? 'Filenya udah dihapus'}<span>Halaman {a.hal}</span></h3>
             {kutip(a) ? <><p><mark>{kutip(a)}</mark></p><small>Disalin sama Skim, jadi cocokin lagi sama filenya ya.</small></> : <p>Skim nggak nyalin kalimatnya. Buka filenya buat lihat lengkapnya.</p>}
             {punya[a.file] && <button className="tombol" onClick={() => lihat(punya[a.file]!, a.hal)}>Buka filenya</button>}</div>}
-          <h3>Semua bahannya</h3><DaftarFile file={file} ket={banyak ? b => x.file.includes(b.id) ? ', ikut diringkas' : ', nggak ikut diringkas' : undefined} />{banyak && <button className="tombol putih" onClick={() => { setCentang(null); setMilih(true) }}>Ganti yang diringkas</button>}
+          <h3>Semua bahannya</h3><DaftarFile file={file} ket={banyak ? b => x.file.includes(b.id) && x.pilih.includes(b.id) ? ', ikut diringkas' : ', nggak ikut diringkas' : undefined} />{banyak && <button className="tombol putih" onClick={() => { setCentang(null); setMilih(true) }}>Ganti yang diringkas</button>}
           {catatan.map(b => <Isi key={b.id + b.masuk} b={b} ubah={() => lihat(b)} />)}</div>,
         samping: (a, pilih) => semua.length ? <><h3>Halaman</h3><div className="b-nomor">{semua.slice(0, 16).map(y => <button key={`${y.file}:${y.hal}`} title={punya[y.file]?.nama} aria-label={`Halaman ${y.hal}, ${punya[y.file]?.nama ?? 'file dihapus'}`} aria-current={a?.file === y.file && a.hal === y.hal || undefined} onClick={() => pilih(y)}>{y.hal}</button>)}</div></> : <p>{video.length ? 'Pencet menit di rangkuman buat nonton bagiannya.' : 'Pencet nama filenya buat buka.'}</p>,
       }} />
   }
 
   const di = lagi ? tahap(jalan.teks) : -1
-  const [pose, kata]: [Pose, string] = lagi ? ['baca', video.length ? 'Bentar, aku nonton dulu ya.' : 'Bentar, aku baca dulu ya.'] : salah ? ['panik', 'Yah, belum berhasil. Isi aslinya tetap aman.'] : banyak ? ['nandain', 'Centang yang mau aku baca ya.'] : ['diam', 'Mau aku bikinin bahan belajarnya?']
+  const [pose, kata]: [Pose, string] = lagi ? ['baca', video.length ? 'Bentar, aku nonton dulu ya.' : 'Bentar, aku baca dulu ya.'] : salah ? ['panik', 'Yah, belum berhasil. Isi aslinya tetap aman.'] : pilihDulu ? ['nandain', 'Centang yang mau aku baca ya.'] : ['diam', 'Mau aku bikinin bahan belajarnya?']
   return <>
     <Kepala atas={m.nama} judul={judul} kembali={`/folder/${id}`} />
     <div className="b-materi b-hasil">
       <section className="kartu b-isi" data-k>
-        <div className="b-ringkas" aria-busy={lagi}><h2>{lagi ? 'Lagi dibikin' : banyak ? 'Mana yang diringkas?' : 'Bahan belajar'}</h2>
+        <div className="b-ringkas" aria-busy={lagi}><h2>{lagi ? 'Lagi dibikin' : pilihDulu ? 'Mana yang diringkas?' : 'Bahan belajar'}</h2>
           {salah && <p className="salah" role="alert">{salah}</p>}
-          <p>{lagi ? 'Kamu boleh pindah menu dulu, ini tetap jalan.' : banyak ? 'Yang dicentang dijadiin satu rangkuman, flashcard, mindmap, sama latihan ujian.' : 'Sekali pencet, Skim bikin empat ini dari materimu.'}</p>
-          {banyak && !lagi ? <ul className="b-centang">{file.map(b => <li key={b.id}><label><input type="checkbox" checked={dipilih.includes(b)} onChange={e => setCentang(e.target.checked ? [...dipilih.map(y => y.id), b.id] : dipilih.filter(y => y !== b).map(y => y.id))} /><strong>{b.nama}</strong><span>{b.yt ? 'YouTube' : ukuran(b.ukuran)}</span></label></li>)}</ul>
+          <p>{lagi ? 'Kamu boleh pindah menu dulu, ini tetap jalan.' : pilihDulu ? 'Yang dicentang dijadiin satu rangkuman, flashcard, mindmap, sama latihan ujian.' : `Sekali pencet, Skim bikin empat ini dari ${banyak ? `${file.length} file di pertemuan ini` : 'materimu'}.`}</p>
+          {pilihDulu && !lagi ? <ul className="b-centang">{file.map(b => <li key={b.id}><label><input type="checkbox" checked={dipilih.includes(b)} onChange={e => setCentang(e.target.checked ? [...dipilih.map(y => y.id), b.id] : dipilih.filter(y => y !== b).map(y => y.id))} /><strong>{b.nama}</strong><span>{b.yt ? 'YouTube' : ukuran(b.ukuran)}</span></label></li>)}</ul>
           : <ol className="b-proses" aria-live="polite">{['Rangkuman', 'Flashcard', 'Mindmap', 'Latihan ujian'].map((t, i) => <li key={t} className={di > i ? 'hijau' : lagi && Math.max(di, 0) === i ? 'kuning' : ''}><b>{di > i ? '✓' : i + 1}</b>{t}{lagi && Math.max(di, 0) === i && <span className="b-tunggu"><i /><i /><i /></span>}</li>)}</ol>}
-          {banyak && !lagi && lebih && <p className="salah" role="alert">Kebanyakan buat sekali baca. Paling banyak {BATAS.file} file, {BATAS.video} video, dan totalnya 18 MB.</p>}
-          {lagi ? <button className="tombol putih" onClick={stop}>Berhenti</button> : banyak ? <div className="b-dua">{milih && <button className="tombol putih" onClick={() => setMilih(false)}>Batal</button>}<button className="tombol" disabled={!dipilih.length || lebih} onClick={() => mulai(true, file.filter(b => !dipilih.includes(b)).map(b => b.id))}>{dipilih.length ? `Ringkas ${dipilih.length === file.length ? 'semuanya' : `${dipilih.length} file`}` : 'Centang dulu'}</button></div> : <button className="tombol" onClick={() => mulai()}>{salah ? 'Coba lagi' : 'Bikin sekarang'}</button>}
+          {pilihDulu && !lagi && lebih && <p className="salah" role="alert">Kebanyakan buat sekali baca. Paling banyak {BATAS.file} file, {BATAS.video} video, dan totalnya 18 MB.</p>}
+          {lagi ? <button className="tombol putih" onClick={stop}>Berhenti</button> : pilihDulu ? <div className="b-dua">{milih && <button className="tombol putih" onClick={() => setMilih(false)}>Batal</button>}<button className="tombol" disabled={!dipilih.length || lebih} onClick={() => mulai(true, file.filter(b => !dipilih.includes(b)).map(b => b.id))}>{dipilih.length ? `Ringkas ${dipilih.length === file.length ? 'semuanya' : `${dipilih.length} file`}` : 'Centang dulu'}</button></div> : <div className="b-dua"><button className="tombol" onClick={() => mulai()}>{salah ? 'Coba lagi' : 'Bikin sekarang'}</button>{banyak && <button className="tombol putih" onClick={() => setMilih(true)}>Pilih filenya</button>}</div>}
         </div>
         {catatan.map(b => <Isi key={b.id + b.masuk} b={b} ubah={() => lihat(b)} />)}
       </section>

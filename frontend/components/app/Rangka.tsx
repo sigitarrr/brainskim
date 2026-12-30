@@ -118,7 +118,7 @@ export function Rangka({ children }: { children: ReactNode }) {
               : besok.length > 0 && <><h2>Besok{lebih(besok.length - 1, '/kalender')}</h2><Pindah href={`/folder/${besok[0].id}`}><strong>{besok[0].nama}</strong>{titik(besok[0].jam)}</Pindah></>}
           </div>
           <button className="kecilin" aria-pressed={!!data.kecil} aria-label="Kecilin menu" onClick={() => ubah(d => ({ kecil: !d.kecil }))}><Ikon n="kecil" /><span>Kecilin menu</span></button>
-          <Pindah href="/profil" aria-label={`Profil ${data.nama}`} className={`profil${jalur === '/profil' ? ' kuning' : ''}`}><Ikon n="orang" /><span>{data.nama}</span></Pindah>
+          <Pindah href="/profil" aria-label={`Profil ${data.nama}`} className={`profil${jalur === '/profil' ? ' kuning' : ''}`}><b>{data.nama[0].toUpperCase()}</b><span><strong>{data.nama}</strong>Lihat profil</span></Pindah>
         </aside>}
         <main>{children}</main>
         {jendela && <JendelaBuka key={jendela.no} isi={jendela.isi} />}

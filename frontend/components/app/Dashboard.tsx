@@ -33,11 +33,11 @@ export function kabarMatkul(d: Data, m: Matkul, kini: Date): [warna: string, tek
   return ['', `${HARI[m.hari - 1]} ${jam}`]
 }
 // Kebanyakan folder: yang tampil cuma enam, didahulukan yang materinya belum masuk, terus yang kelasnya paling dekat. Urutannya tetap.
-const TAMPIL = 7
+const TAMPIL = 6
 function folderTampil(d: Data, kini: Date) {
   if (d.matkul.length <= TAMPIL) return d.matkul
   const nilai = (m: Matkul) => { const [w] = kabarMatkul(d, m, kini); return (w === 'merah' ? 0 : w === 'kuning' ? 10 : 20) + (m.hari === null ? 9 : (m.hari - hariKe(kini) + 7) % 7) }
-  const pilih = new Set(d.matkul.toSorted((a, b) => nilai(a) - nilai(b)).slice(0, TAMPIL - 1))
+  const pilih = new Set(d.matkul.toSorted((a, b) => nilai(a) - nilai(b)).slice(0, TAMPIL))
   return d.matkul.filter(m => pilih.has(m))
 }
 const sisa = (t: Tugas, kini: Date) => {
@@ -77,8 +77,8 @@ export function Dashboard() {
   }
   return <>
     <Kepala atas={mingguKe(data, kini)} judul={lengkap(kini)}>
-      <button className="tombol putih" onClick={() => buka({ jenis: 'folder' })}>Tambah folder</button>
-      <button className="tombol putih" onClick={() => buka({ jenis: 'upload' })}>Upload materi</button>
+      <button className="tombol putih" onClick={() => buka({ jenis: 'tugas' })}>Tambah tugas</button>
+      <button className="tombol hijau" onClick={() => buka({ jenis: 'upload' })}>Upload materi</button>
     </Kepala>
     <div className="dash">
       <IntipPindah />
@@ -87,14 +87,14 @@ export function Dashboard() {
         <h2>Kelar!</h2>
         <p className="nama-tugas"><span>Masuk lagi <button className="b-tautan" onClick={() => buka({ jenis: 'lagi' })}>{lagi ? pendek(waktu(lagi)) : 'kapan?'}</button></span> <button className="b-tautan" onClick={() => ubah(() => ({ tutupKelar: data.mulai! }))}>Nanti aja</button></p>
         <div className="jaga"><SkimPencet pose="senang" girang /><button className="tombol" onClick={mulaiBaru}>Semester baru</button></div>
-      </section> : <section className={`kartu utama ${beres || !dekat ? 'hijau' : lewat ? 'merah' : 'kuning'}`} data-k>
+      </section> : <section className={`kartu utama ${beres || !dekat ? 'hijau' : lewat ? 'merah' : 'kuning'}${(dekat?.nama.length ?? 0) < 28 ? ' b-ringkas' : ''}`} data-k>
         <p className="baris-label">{dekat ? <>Deadline terdekat <b className="lap-saja putih">{nama(dekat)}</b><b>{beres ? 'Udah dikumpulin' : sisa(dekat, kini)}</b></> : 'Deadline terdekat'}</p>
         <h2 className={besar.length > 7 ? 'panjang' : ''}>{besar}</h2>
         <p className="nama-tugas">{dekat ? <span>{dekat.nama}, <span className="utuh">jam {titik(dekat.jam)}</span></span> : 'Nggak ada tugas yang nunggu.'}</p>
         <div className="jaga"><SkimPencet pose={beres ? 'senang' : dekat ? lewat ? 'panik' : 'jam' : 'senang'} />
           {dekat ? <button className="tombol" disabled={!!beres} onClick={() => kumpulkan(dekat)}>Kumpulkan</button> : <button className="tombol" onClick={() => buka({ jenis: 'tugas' })}>Tambah tugas</button>}</div>
       </section>}
-      <section className="kartu berikut" data-k><div className="judul"><h2>Deadline berikutnya</h2><button className="kotak pencet plus" aria-label="Tambah tugas" title="Tambah tugas" onClick={() => buka({ jenis: 'tugas' })}><Ikon n="tambah" /></button></div><DaftarTugas tugas={berikut} kosong="Belum ada lagi. Santai dulu." hitung /></section>
+      <section className="kartu berikut" data-k><div className="judul"><h2>Deadline berikutnya</h2><button className="kotak pencet plus hp-saja" aria-label="Tambah tugas" title="Tambah tugas" onClick={() => buka({ jenis: 'tugas' })}><Ikon n="tambah" /></button></div><DaftarTugas tugas={berikut} kosong="Belum ada lagi. Santai dulu." hitung /></section>
       <div className="cepat hp-saja" data-k>
         <button onClick={() => buka({ jenis: 'upload' })}><b className="hijau"><Ikon n="naik" /></b>Upload</button>
         <button onClick={() => buka({ jenis: 'tugas' })}><b className="merah"><Ikon n="catat" /></b>Tugas</button>
@@ -102,16 +102,18 @@ export function Dashboard() {
         <button onClick={() => tanyain('Kasih aku satu soal latihan, terus cek jawabanku.', akhir ? akhir.matkul : null)}><b><Ikon n="petir" /></b>Latihan</button>
       </div>
       <section className="mingguan">
+        <div className="b-judul"><h2 className="cap">Materi minggu ini</h2>{lain > 0 && <Pindah href="/folder" className="tombol putih">Lihat yang lain</Pindah>}<button className="tombol putih" onClick={() => buka({ jenis: 'folder' })}>+ Tambah folder</button></div>
         <ul className={`minggu${data.matkul.length < 5 ? ' b-dikit' : ''}`} style={{ '--n': data.matkul.length } as CSSProperties}>{tampil.map(m => {
           const [warna, teks] = kabarMatkul(data, m, kini), bolong = warna === 'merah'
           return <li key={m.id} data-k><Pindah href={`/folder/${m.id}`} className={`pencet ${warnaFolder(data, m, kini)}`} aria-label={`${m.nama}, ${teks}`}><span><Gambar logo={logo.get(m.id)!} /></span><strong>{m.nama}</strong><small>{bolong ? <mark className="kurang">Belum masuk</mark> : teks}</small></Pindah></li>
-        })}{lain > 0 && <li data-k><Pindah href="/folder" className="b-lain"><Ikon n="folder" /><strong>Lihat yang lain</strong><small>{lain} folder lagi</small></Pindah></li>}{data.matkul.length < 5 && <li data-k><button className="b-tambah" onClick={() => buka({ jenis: 'folder' })}><Ikon n="tambah" />Tambah folder</button></li>}</ul>
+        })}{lain > 0 && <li className="hp-saja" data-k><Pindah href="/folder" className="b-lain"><Ikon n="folder" /><strong>Lihat yang lain</strong><small>{lain} folder lagi</small></Pindah></li>}{data.matkul.length < 5 && <li data-k><button className="b-tambah" onClick={() => buka({ jenis: 'folder' })}><Ikon n="tambah" />Tambah folder</button></li>}</ul>
       </section>
       <div className="duanya">
         <button className="kartu lanjut" data-k onClick={() => akhir ? lihat(akhir) : buka({ jenis: 'upload' })}>
           <span>{akhir ? akhir.id === data.dibuka ? 'Lanjut baca' : 'Terakhir masuk' : 'Belum ada file'}<strong>{akhir ? akhir.nama.replace(/\.\w+$/, '') : 'Upload yang pertama'}</strong><span className="maju">{!akhir ? 'PDF, DOCX, atau PPTX' : akhir.ke ? <><i className="jalan"><i style={{ width: `${akhir.ke / UAS * 100}%` }} /></i>{(punya && acaraKe(punya, akhir.ke)) ?? `Pertemuan ${akhir.ke}`} dari {UAS}</> : 'Tanpa pertemuan'}</span></span>
           {akhir && <span className="cuplik" aria-hidden="true"><b>{data.matkul.find(m => m.id === akhir.matkul)?.nama ?? 'Materi'}</b><mark>{macam(akhir).toUpperCase()}, masuk {pendek(new Date(akhir.masuk))}{akhir.id === CONTOH ? ', contoh' : akhir.yt ? ', YouTube' : `, ${ukuran(akhir.ukuran)}`}</mark><i /><i /></span>}
-          <span className="tombol">{akhir ? 'Buka file' : 'Pilih file'}</span>
+          {akhir && <b className={`b-tipe ${macam(akhir)}`} aria-hidden="true">{macam(akhir).toUpperCase()}</b>}
+          <span className={`tombol${akhir ? ' hp-saja' : ''}`}>{akhir ? 'Buka file' : 'Pilih file'}</span>
         </button>
         <section className="kartu hijau bingung" data-k><h2>Ada yang bikin bingung?</h2>
           <form onSubmit={e => { e.preventDefault(); if (soal.trim()) tanyain(soal, null); else e.currentTarget.querySelector('input')?.focus() }}><input value={soal} onChange={e => setSoal(e.target.value)} maxLength={4000} aria-label="Tanya Skim" placeholder="Tanya Skim apa aja" /><button aria-label="Kirim"><Ikon n="kirim" /></button></form>

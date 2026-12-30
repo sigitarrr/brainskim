@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Materi } from './materi.ts'
-import { beda, hariKe, iso, jadwalKe, minggu, UAS, UTS, waktu } from './tanggal.ts'
+import { beda, hariKe, iso, jadwalKe, libur, minggu, UAS, UTS, waktu, type Libur } from './tanggal.ts'
 
 // hari null = folder tanpa jadwal (organisasi, lomba), filenya masuk pertemuan 0
 // sampai kosong = dikira 100 menit (2 SKS). acara: pertemuan yang isinya diganti, '' = UTS atau UAS bawaannya dijadiin materi biasa
@@ -13,9 +13,9 @@ export type Obrolan = { id: string; judul: string; matkul: string | null; kapan:
 // tanpa: pertemuan yang dosennya nggak ngasih materi, ditulis "idMatkul:pertemuan"
 // materi: bahan belajar yang udah dibikin Skim, kuncinya sama kayak tanpa
 // Semester yang lagi nggak dibuka disimpan utuh, jadi bisa dibuka lagi kapan aja
-export type Arsip = { id: string } & Pick<Data, 'semester' | 'mulai' | 'matkul' | 'tugas' | 'berkas' | 'tanpa' | 'materi' | 'obrolan' | 'dibuka'>
+export type Arsip = { id: string } & Pick<Data, 'semester' | 'mulai' | 'libur' | 'matkul' | 'tugas' | 'berkas' | 'tanpa' | 'materi' | 'obrolan' | 'dibuka'>
 export type Data = {
-  nama: string; kampus?: string; semester?: number; mulai: string | null; matkul: Matkul[]; tugas: Tugas[]; berkas: Berkas[]
+  nama: string; kampus?: string; semester?: number; mulai: string | null; libur?: Libur[]; matkul: Matkul[]; tugas: Tugas[]; berkas: Berkas[]
   tanpa?: string[]; materi?: Record<string, Materi>; arsip?: Arsip[]; obrolan?: Obrolan[]; dibuka?: string; kecil?: boolean
 }
 
@@ -67,8 +67,8 @@ export function warnaAntre(d: Data, kini: Date) {
 }
 export const belum = (d: Data) => d.tugas.filter(t => !t.selesai).sort((a, b) => +batas(a) - +batas(b))
 export const kelasHari = (d: Data, tgl: Date) => {
-  if (!d.mulai) return []
-  const m = minggu(d.mulai, tgl)
+  if (!d.mulai || libur(tgl, d)) return []
+  const m = minggu(d, tgl)
   return m < 1 || m > UAS ? [] : d.matkul.filter(x => x.hari === hariKe(tgl)).sort((a, b) => a.jam.localeCompare(b.jam))
 }
 export const acaraKe = (m: Matkul, n: number): Acara | null => (m.acara?.[n] ?? (n === UTS ? 'UTS' : n === UAS ? 'UAS' : '')) || null
@@ -87,14 +87,8 @@ export const usai = (m: Matkul, tgl: Date, kini: Date) => waktu(iso(tgl), selesa
 
 export const tandai = (d: Data, id: string, n: number, kosong: boolean) => { const k = `${id}:${n}`, sisa = (d.tanpa ?? []).filter(x => x !== k); return { tanpa: kosong ? [...sisa, k] : sisa } }
 
-// Materi contoh yang bisa ditaruh di folder. Isinya di lib/contoh.ts, jadi nggak punya file di browser.
+// Materi contoh, isinya di lib/contoh.ts. Tombol buat naruhnya udah dihapus, tapi yang terlanjur naruh masih bisa buka dan hapus.
 export const CONTOH = 'contoh'
-export function pasangContoh(d: Data, kini: Date): Partial<Data> & { di: Matkul } {
-  const di = d.matkul.find(m => /manaj|proyek|bisnis|usaha/i.test(m.nama)) ?? belumMasuk(d, kini)[0]?.m ?? d.matkul[0] ?? { id: idBaru(), nama: 'Manajemen Proyek', hari: null, jam: '07:30' }
-  const n = terakhir(d, di, kini) || 1, ke = di.hari === null ? 0 : Array.from({ length: n }, (_, i) => n - i).find(x => !acaraKe(di, x)) ?? n
-  return { di, matkul: d.matkul.includes(di) ? d.matkul : [...d.matkul, di], dibuka: CONTOH,
-    berkas: [...d.berkas.filter(b => b.id !== CONTOH), { id: CONTOH, nama: 'Analisis SWOT.pptx', ukuran: 0, matkul: di.id, ke, masuk: kini.toISOString() }] }
-}
 
 export type Status = 'ujian' | 'ada' | 'tanpa' | 'bolong' | 'kini' | 'nanti'
 export function status(d: Data, m: Matkul, n: number, kini: Date): Status {
@@ -102,13 +96,15 @@ export function status(d: Data, m: Matkul, n: number, kini: Date): Status {
   if (d.berkas.some(b => b.matkul === m.id && b.ke === n)) return 'ada'
   if (d.tanpa?.includes(`${m.id}:${n}`)) return 'tanpa'
   if (!d.mulai || m.hari === null) return 'nanti'
-  if (jadwalKe(d.mulai, m.hari, m.jam, n) <= kini) return 'bolong'
-  return minggu(d.mulai, kini) === n ? 'kini' : 'nanti'
+  const w = jadwalKe(d, m.hari, m.jam, n)
+  if (libur(w, d)) return 'tanpa'
+  if (w <= kini) return 'bolong'
+  return minggu(d, kini) === n ? 'kini' : 'nanti'
 }
 // pertemuan terakhir yang kelasnya sudah mulai, 0 kalau belum ada
 export function terakhir(d: Data, m: Matkul, kini: Date) {
   if (!d.mulai || m.hari === null) return 0
-  for (let n = UAS; n > 0; n--) if (jadwalKe(d.mulai, m.hari, m.jam, n) <= kini) return n
+  for (let n = UAS; n > 0; n--) if (jadwalKe(d, m.hari, m.jam, n) <= kini) return n
   return 0
 }
 // Folder yang tadinya tanpa jadwal nyimpan filenya di pertemuan 0. Begitu dikasih hari, filenya dipindah biar tetap kelihatan.
@@ -139,10 +135,10 @@ export const namaSemester = (s: Pick<Data, 'semester' | 'mulai'>) => s.semester 
 // Obrolan yang nyambung ke matkul ikut semesternya, yang umum tetap kebuka.
 export function gantiSemester(d: Data, id: string | null): Data {
   const tuju = d.arsip?.find(a => a.id === id), umum = (o: Obrolan) => o.matkul === null || o.matkul === 'semua'
-  const { semester, mulai, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan = [], arsip = [], ...tetap } = d
-  const lama: Arsip = { id: idBaru(), semester, mulai, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan: obrolan.filter(o => !umum(o)) }
+  const { semester, mulai, libur, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan = [], arsip = [], ...tetap } = d
+  const lama: Arsip = { id: idBaru(), semester, mulai, libur, matkul, tugas, berkas, tanpa, materi, dibuka, obrolan: obrolan.filter(o => !umum(o)) }
   const nomor = [semester, ...arsip.map(a => a.semester)].filter(n => n !== undefined)
-  const baru = tuju ?? { semester: nomor.length ? Math.min(Math.max(...nomor) + 1, 14) : undefined, mulai: null, matkul: [], tugas: [], berkas: [], tanpa: [], materi: {}, dibuka: undefined, obrolan: [] }
-  return { ...tetap, semester: baru.semester, mulai: baru.mulai, matkul: baru.matkul, tugas: baru.tugas, berkas: baru.berkas, tanpa: baru.tanpa, materi: baru.materi, dibuka: baru.dibuka,
+  const baru = tuju ?? { semester: nomor.length ? Math.min(Math.max(...nomor) + 1, 14) : undefined, mulai: null, libur: undefined, matkul: [], tugas: [], berkas: [], tanpa: [], materi: {}, dibuka: undefined, obrolan: [] }
+  return { ...tetap, semester: baru.semester, mulai: baru.mulai, libur: baru.libur, matkul: baru.matkul, tugas: baru.tugas, berkas: baru.berkas, tanpa: baru.tanpa, materi: baru.materi, dibuka: baru.dibuka,
     obrolan: [...obrolan.filter(umum), ...baru.obrolan ?? []], arsip: [...arsip.filter(a => a !== tuju), ...(matkul.length || tugas.length || berkas.length ? [lama] : [])] }
 }

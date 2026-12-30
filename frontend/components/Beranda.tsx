@@ -1,6 +1,6 @@
 'use client'
 import Image from 'next/image'
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import dashboardHp from '@/gambar/dashboard-hp.png'
 import dashboardLaptop from '@/gambar/dashboard-laptop.png'
@@ -146,7 +146,7 @@ export function Beranda() {
       </div></section>
 
       <div className="panggung" id="atas">
-        <div id="titik" style={{ '--i': kini } as CSSProperties}>
+        <div id="titik">
           {layar.map((nama, i) => <button key={nama} aria-label={`Layar ${i + 1}: ${nama}`} aria-current={i === kini ? 'true' : undefined} onClick={() => ke(i)}><i /></button>)}
         </div>
       </div>

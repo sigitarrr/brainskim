@@ -1,9 +1,9 @@
 // Jalankan: npm test
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { belumMasuk, kelasHari, status, tebak, pasangContoh, tandai, acaraKe, aturAcara, selesai, usai } from './data.ts'
+import { belumMasuk, kelasHari, status, tebak, tandai, gantiSemester, acaraKe, aturAcara, selesai, usai } from './data.ts'
 import { tolak } from './berkas.ts'
-import { beda, iso, jadwalKe, minggu, senin, waktu, bacaJam } from './tanggal.ts'
+import { beda, iso, jadwalKe, libur, minggu, senin, waktu, bacaJam } from './tanggal.ts'
 
 const bd = { id: 'bd', nama: 'Basis Data', hari: 2, jam: '07:30' }
 const pw = { id: 'pw', nama: 'Pemrograman Web', hari: 2, jam: '13:00' }
@@ -12,10 +12,10 @@ const d = { nama: 'A', mulai: '2026-08-24', matkul: [bd, pw, org], tugas: [], be
 const kini = waktu('2026-10-06', '11:00')
 
 test('minggu dan tanggal pertemuan', () => {
-  assert.equal(minggu('2026-08-24', kini), 7)
-  assert.equal(minggu('2026-08-26', kini), 7) // mulai hari Rabu tetap dihitung dari Seninnya
-  assert.equal(minggu('2026-08-24', waktu('2026-08-23')), 0)
-  assert.equal(iso(jadwalKe('2026-08-24', 2, '07:30', 8)), '2026-10-13')
+  assert.equal(minggu({ mulai: '2026-08-24' }, kini), 7)
+  assert.equal(minggu({ mulai: '2026-08-26' }, kini), 7) // mulai hari Rabu tetap dihitung dari Seninnya
+  assert.equal(minggu({ mulai: '2026-08-24' }, waktu('2026-08-23')), 0)
+  assert.equal(iso(jadwalKe(d, 2, '07:30', 8)), '2026-10-13')
   assert.equal(iso(senin(waktu('2026-10-11'))), '2026-10-05')
   assert.equal(beda(waktu('2026-10-07', '00:01'), waktu('2026-10-06', '23:59')), 1)
 })
@@ -33,12 +33,6 @@ test('dosen nggak ngasih materi', () => {
   assert.equal(status(x, pw, 6, kini), 'tanpa')
   assert.equal(belumMasuk(x, kini).length, 0)
   assert.equal(status({ ...x, ...tandai(x, 'pw', 6, false) }, pw, 6, kini), 'bolong')
-})
-test('contoh masuk folder', () => {
-  const x = pasangContoh(d, kini)
-  assert.deepEqual([x.di.id, x.berkas.at(-1).ke, x.berkas.length], ['pw', 6, 2])
-  assert.equal(pasangContoh({ ...d, ...x }, kini).berkas.length, 2) // dipasang dua kali tetap satu
-  assert.equal(pasangContoh({ ...d, matkul: [] }, kini).matkul.length, 1)
 })
 test('tebakan upload', () => {
   assert.deepEqual(tebak(d, 'Pemrograman_Web pertemuan 5.pdf', kini), { matkul: 'pw', ke: 5 })
@@ -70,4 +64,23 @@ test('jam selesai', () => {
   assert.equal(selesai({ ...bd, jam: '23:00' }), '23:59')
   assert.equal(usai({ ...pw, sampai: '14:00' }, kini, waktu('2026-10-06', '14:00')), true)
   assert.equal(usai(pw, kini, waktu('2026-10-06', '14:00')), false)
+})
+
+test('libur', () => {
+  const g = { ...d, mulai: '2027-02-22', berkas: [] } // genap UNEJ, minggu Lebaran 8 sampai 12 Maret libur penuh
+  assert.deepEqual([1, 2, 3, 16].map(n => iso(jadwalKe(g, 2, '07:30', n))), ['2027-02-23', '2027-03-02', '2027-03-16', '2027-06-15'])
+  assert.deepEqual(['2027-02-21', '2027-03-03', '2027-03-09', '2027-03-16', '2027-06-21'].map(t => minggu(g, waktu(t))), [0, 2, 2, 3, 17])
+  assert.equal(kelasHari(g, waktu('2027-03-09')).length, 0)
+  assert.equal(kelasHari(g, waktu('2027-03-16')).length, 2)
+  assert.equal(kelasHari(d, waktu('2026-12-29')).length, 0) // semesternya udah lewat
+  assert.equal(libur(waktu('2027-03-13'), g), 'Libur seminggu') // Sabtunya ikut
+  assert.equal(libur(waktu('2027-03-16'), g), '')
+  const sen = { ...bd, hari: 1 } // Senin 15 Maret cuti bersama: nomornya tetap, tapi nggak ditagih
+  assert.equal(status(g, sen, 3, waktu('2027-04-01')), 'tanpa')
+  assert.equal(status({ ...g, berkas: [{ matkul: 'bd', ke: 3 }] }, sen, 3, waktu('2027-04-01')), 'ada') // ada kelas pengganti
+  const k = { ...g, libur: [{ dari: '2027-04-05', sampai: '2027-04-09' }] }
+  assert.equal(iso(jadwalKe(k, 2, '07:30', 7)), '2027-04-20')
+  assert.equal(iso(jadwalKe({ ...g, libur: [{ dari: '2027-02-22', sampai: '2037-02-22' }] }, 2, '07:30', 16)).length, 10) // salah ketik tahun nggak bikin macet
+  const baru = gantiSemester(k, null)
+  assert.deepEqual([baru.libur, baru.arsip[0].libur], [undefined, k.libur])
 })

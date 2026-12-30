@@ -13,7 +13,7 @@ export function jaga(minta: Request, batas: number) {
 }
 
 // Gemini kadang bilang oke dulu terus error, jadi ditungguin sampai ada tulisannya. Yang udah kebaca diterusin utuh.
-async function tungguHuruf(badan: ReadableStream<Uint8Array>) {
+async function tungguHuruf(badan: ReadableStream<Uint8Array>, putus: () => void) {
   const baca = badan.getReader(), huruf = new TextDecoder(), simpan: Uint8Array[] = []
   let t = ''
   while (!/"type":\s*"text"/.test(t)) {
@@ -28,33 +28,36 @@ async function tungguHuruf(badan: ReadableStream<Uint8Array>) {
       const potong = simpan.shift()
       if (potong) return c.enqueue(potong)
       const { done, value } = await baca.read()
-      if (done) c.close()
-      else c.enqueue(value)
+      if (done) return c.close()
+      if (/"event_type":\s*"error"/.test(new TextDecoder().decode(value))) putus()
+      c.enqueue(value)
     },
     cancel: sebab => baca.cancel(sebab),
   })
 }
 
-let istirahat = 0 // model utama barusan penuh: sampai jam segini langsung pakai cadangan
+const istirahat: Record<string, number> = {} // model yang barusan penuh dilewatin dulu 5 menit
 
 export async function kirimGemini(isi: object, signal: AbortSignal, ditolak: string, video = false) {
   let r: Response | undefined
-  for (const model of Date.now() < istirahat ? [CADANGAN] : [MODEL, CADANGAN]) {
+  const semua = [MODEL, ...CADANGAN], siap = semua.filter(m => !(Date.now() < istirahat[m])), dicoba = siap.length ? siap : semua
+  for (const model of dicoba) {
+    const penuh = () => { istirahat[model] = Date.now() + 5 * 60_000 }
     // batas ini cuma sampai huruf pertama keluar, habis itu jawabannya boleh lama
-    const henti = new AbortController(), jam = model === MODEL ? setTimeout(() => henti.abort(), video ? 90_000 : 15_000) : undefined
+    const henti = new AbortController(), jam = model !== dicoba.at(-1) ? setTimeout(() => henti.abort(), video ? 90_000 : 15_000) : undefined
     try {
       r = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions?alt=sse', {
         method: 'POST', cache: 'no-store', signal: AbortSignal.any([signal, henti.signal]),
         headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY!, 'content-type': 'application/json', 'api-revision': '2026-05-20' },
         body: JSON.stringify({ ...isi, model }),
       })
-      if (r.ok && r.body) return new Response(await tungguHuruf(r.body))
+      if (r.ok && r.body) return new Response(await tungguHuruf(r.body, penuh))
     } catch (e) {
       if (signal.aborted) break
       console.error('Gemini putus', model, e instanceof Error ? e.message : e)
     } finally { clearTimeout(jam) }
     if (r && !r.ok && r.status !== 429 && r.status < 500) break
-    if (model === MODEL) istirahat = Date.now() + 5 * 60_000 // penuh atau jatahnya habis
+    penuh() // atau jatahnya habis
   }
   if (!r) return gagal(502, 'Nggak bisa nyambung ke Gemini. Cek internetmu, terus coba lagi.')
   if (r.ok) return gagal(502, 'Gemini lagi sibuk. Coba lagi sebentar lagi.')

@@ -92,7 +92,7 @@ export function MateriTab({ atas, judul, kembali, isi, info, rujuk, tanya, berka
 
   const pilih = jawab[ke]
   const [pose, kata]: [Pose, string] = [
-    ['baca', r.kata ?? KATA[bagian]] as [Pose, string],
+    ['baca', r.kata ?? KATA[bagian % KATA.length]] as [Pose, string],
     [antre.length ? 'nandain' : 'senang', antre.length ? balik ? 'Jujur ya, hafal atau belum?' : 'Tebak dulu di kepala, baru dibalik.' : 'Hafal semua! Besok ulang sekali lagi ya.'] as [Pose, string],
     ['nandain', tutup.length ? 'Sebutin dulu isinya, baru dibuka.' : 'Tutup satu cabang, terus coba ingat isinya.'] as [Pose, string],
     selesai ? [benar === soal.length ? 'senang' : 'baca', benar === soal.length ? 'Sempurna!' : 'Buka halaman yang salah, terus coba lagi.'] as [Pose, string]
@@ -144,7 +144,11 @@ export function MateriTab({ atas, judul, kembali, isi, info, rujuk, tanya, berka
         <p className="b-balon" aria-live="polite" data-k>{kata}</p>
         <div className="b-tokoh"><SkimPencet pose={pose} /></div>
         <div className="kartu b-daftar" data-k>
-          {tab === 0 && <><Penanda di={bagian} />{rangkuman.map((x, i) => <button key={x.nama} aria-current={i === bagian || undefined} onClick={() => keBagian(i)}>{x.nama}</button>)}<button className="tombol" onClick={() => keTab(3)}>Mulai latihan ujian</button></>}
+          {/* daftar nama cuma muat empat, lebih dari itu pakai nomor biar Skim nggak kegencet */}
+          {tab === 0 && (rangkuman.length > 4
+            ? <><h3>{r.nama}</h3><div className="b-nomor">{rangkuman.map((x, i) => <button key={i} aria-label={`Bagian ${i + 1}: ${x.nama}`} title={x.nama} aria-current={i === bagian || undefined} onClick={() => keBagian(i)}>{i + 1}</button>)}</div>{bagian < rangkuman.length - 1 && <button className="tombol" onClick={() => keBagian(bagian + 1)}>Bagian berikutnya</button>}</>
+            : <><Penanda di={bagian} />{rangkuman.map((x, i) => <button key={i} aria-current={i === bagian || undefined} onClick={() => keBagian(i)}>{x.nama}</button>)}</>)}
+          {tab === 0 && (rangkuman.length < 5 || bagian === rangkuman.length - 1) && <button className="tombol" onClick={() => keTab(3)}>Mulai latihan ujian</button>}
           {tab === 1 && <><p className="hijau"><b>{hafal}</b>Udah hafal</p><p className="merah"><b>{ulang.length}</b>Perlu diulang</p><p><b>{antre.length - ulang.length}</b>Belum dibuka</p></>}
           {tab === 2 && <button className="tombol" onClick={() => setTutup(tutup.length ? [] : peta.map((_, i) => i))}>{tutup.length ? 'Buka semua' : 'Tutup semua'}</button>}
           {tab === 3 && <><h3>{benar} benar</h3><div className="b-nomor b-lima">{soal.map((s, i) => <button key={i} aria-label={`Soal ${i + 1}`} aria-current={i === ke || undefined} className={jawab[i] === null ? '' : jawab[i] === s.benar ? 'hijau' : 'merah'} onClick={() => setKe(i)}>{i + 1}</button>)}</div></>}

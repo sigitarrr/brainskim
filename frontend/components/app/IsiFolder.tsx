@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation'
 import { ukuran } from '@/lib/berkas'
 import { batas, belum, CONTOH, status, acaraKe, warnaAntre } from '@/lib/data'
 import { tanya } from '@/lib/obrol'
-import { beda, HARI, jadwalKe, pendek, sebut, titik, UAS } from '@/lib/tanggal'
+import { beda, HARI, jadwalKe, libur, pendek, sebut, titik, UAS } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
 import { Skim } from '../Skim'
 import { Ikon } from './Ikon'
@@ -21,7 +21,7 @@ export function IsiFolder({ id }: { id: string }) {
   const file = data.berkas.filter(b => b.matkul === id)
   const tugas = [...belum(data).filter(t => t.matkul === id), ...data.tugas.filter(t => t.matkul === id && t.selesai).sort((a, b) => +batas(b) - +batas(a))]
   const { mulai } = data, { hari } = m
-  const tgl = (n: number) => mulai && hari ? jadwalKe(mulai, hari, m.jam, n) : null
+  const tgl = (n: number) => mulai && hari ? jadwalKe(data, hari, m.jam, n) : null
   const ujian = Array.from({ length: UAS }, (_, i) => ({ n: i + 1, d: tgl(i + 1), a: acaraKe(m, i + 1) })).find(x => x.a && x.d && beda(x.d, kini) >= 0)
   const bolong = hari === null ? [] : Array.from({ length: (ujian?.n ?? UAS + 1) - 1 }, (_, i) => i + 1).filter(n => status(data, m, n, kini) === 'bolong')
   const terbaru = file.toSorted((a, b) => b.ke - a.ke || b.masuk.localeCompare(a.masuk)).slice(0, 3)
@@ -39,8 +39,8 @@ export function IsiFolder({ id }: { id: string }) {
         ? <section className="kartu" data-k><h2>Semua file</h2>{file.length ? <DaftarFile file={file} /> : <p className="hampa">Belum ada file di sini.</p>}<Taruh matkul={id} /></section>
         : <section className="kartu" data-k><div className="b-arti"><h2>16 pertemuan</h2><span className="b-jagain hp-saja"><SkimPencet pose={pose} /></span><ul><li className="ada">Ada file</li><li className="tanpa">Nggak ada materi</li><li className="kini">Minggu ini</li><li className="bolong">Belum masuk</li></ul></div><div className="kisi">{Array.from({ length: UAS }, (_, i) => {
             const n = i + 1, s = status(data, m, n, kini), ada = file.filter(b => b.ke === n), d = tgl(n)
-            return <button key={n} className={s === 'ujian' && ada.length ? 'ujian ada' : s} onClick={() => buka({ jenis: 'pertemuan', matkul: m, ke: n })} aria-label={`${acaraKe(m, n) ?? `Pertemuan ${n}`}, ${ada.length ? `${ada.length} file` : s === 'bolong' ? 'belum masuk' : s === 'tanpa' ? 'nggak ada materi' : 'kosong'}`}>
-              <b>{acaraKe(m, n) ?? n}</b><small>{ada.length ? ada.length > 1 ? `${ada.length} file` : ada[0].nama.replace(/\.\w+$/, '') : s === 'bolong' ? 'Bolong' : s === 'tanpa' ? 'Nggak ada' : d?.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</small></button>
+            return <button key={n} className={s === 'ujian' && ada.length ? 'ujian ada' : s} onClick={() => buka({ jenis: 'pertemuan', matkul: m, ke: n })} aria-label={`${acaraKe(m, n) ?? `Pertemuan ${n}`}, ${ada.length ? `${ada.length} file` : s === 'bolong' ? 'belum masuk' : s === 'tanpa' ? d && libur(d, data) ? 'libur' : 'nggak ada materi' : 'kosong'}`}>
+              <b>{acaraKe(m, n) ?? n}</b><small>{ada.length ? ada.length > 1 ? `${ada.length} file` : ada[0].nama.replace(/\.\w+$/, '') : s === 'bolong' ? 'Bolong' : s === 'tanpa' ? d && libur(d, data) ? 'Libur' : 'Nggak ada' : d?.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</small></button>
           })}</div></section>}
       <div className="sisi">
         {ujian && <section className="kartu kuning hitung" data-k><span>{ujian.a} {m.nama}</span><strong>{sisa ? `${sisa} hari` : 'Hari ini!'}</strong><p>{pendek(ujian.d!)}. {bolong.length ? `Pertemuan ${bolong.join(', ')} belum masuk.` : 'Materi yang udah lewat lengkap semua.'}</p><button className="tombol" onClick={() => latihan(ujian.n)}>Buat latihan {ujian.a}</button></section>}

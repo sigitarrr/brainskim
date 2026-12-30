@@ -575,3 +575,9 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
 .b-arsip{display:grid;gap:.5rem}.b-arsip li{display:flex;align-items:center;gap:.6rem}.b-arsip li>button:first-child{flex:1;min-width:0;text-align:left;border:2.5px solid var(--tinta);border-radius:1rem;background:#fff;padding:.5rem 1.1rem;box-shadow:3px 3px 0 var(--tinta);transition:translate .13s,box-shadow .13s,background .2s}.b-arsip li>button:first-child:hover{background:var(--kertas)}.b-arsip li>button:first-child:active{translate:3px 3px;box-shadow:none}.b-arsip strong{display:block}
 .kanan>.b-nyusul{flex:none!important;padding-block:.8rem!important}.b-nyusul strong{display:block}
 .jadwalku li.b-ragu :is(input,select){background:var(--kuning)}
+
+.app .mulai{align-items:end}.b-masuk{display:grid;gap:.5rem}.app .b-masuk p{max-width:none;display:block}.b-masuk>div{display:flex;flex-wrap:wrap;gap:.5rem}
+.b-masuk button{padding:.35rem .8rem;border:2.5px solid var(--tinta);border-radius:.8rem;background:var(--kertas);font-weight:600;font-size:.95rem;transition:background .15s}.b-masuk button:hover,.b-masuk [aria-pressed=true]{background:var(--kuning)}
+.b-libur{display:grid;gap:.7rem}.b-libur>p{font-size:1rem}.b-libur>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 3.1rem;gap:.75rem;align-items:end}.app .b-libur .kotak{width:3.1rem;height:3.1rem}
+.tanggalan .b-merahan b{color:var(--merah)}
+@media (max-width:700px),(max-width:1100px) and (orientation:portrait){.b-libur>div{grid-template-columns:minmax(0,1fr) 50px}.b-libur>div label{grid-column:1}.app .b-libur .kotak{width:50px;height:50px;grid-area:1/2/3/3;align-self:center}}

@@ -5,7 +5,7 @@ import { idYoutube, linkVideo } from './youtube.ts'
 
 export type Pesan = { dari: 'aku' | 'skim'; teks: string }
 export const MODEL = 'gemini-helium'
-export const CADANGAN = 'gemini-3.5-flash-lite' // dipakai kalau MODEL lagi penuh
+export const CADANGAN = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'] // dipakai berurutan kalau MODEL lagi penuh
 export const BATAS = { teks: 4000, riwayat: 20, file: 10, video: 3, ukuran: 18 * 1024 * 1024 }
 
 const SIFAT = `Kamu Skim, teman belajar mahasiswa Indonesia di aplikasi BrainSkim. Jawab pakai bahasa Indonesia santai (kamu, nggak, udah) dengan kata yang gampang, kecuali diminta bahasa lain.
@@ -37,7 +37,7 @@ export function susun(pesan: Pesan[], file: { nama: string; data: string }[], si
   return {
     model: MODEL, store: false, stream: true,
     system_instruction: materi ? SURUH_MATERI : [SIFAT, file.length && PAKAI_FILE, video.length && PAKAI_VIDEO].filter(Boolean).join('\n'),
-    generation_config: { thinking_level: 'low', max_output_tokens: materi ? 16384 : 8192 },
+    generation_config: { thinking_level: 'low', max_output_tokens: materi ? 24576 : 8192 },
     ...(materi && { response_format: { type: 'text', mime_type: 'application/json', schema: SKEMA } }),
     input: [
       ...file.flatMap((f, i) => [{ type: 'text', text: `${materi ? `Bahan ${i + 1}` : 'File'}: ${f.nama}` }, isi(f)]),

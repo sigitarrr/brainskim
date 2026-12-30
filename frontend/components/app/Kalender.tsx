@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { batas, belum, kelasHari, singkat, acaraKe, usai, warnaAntre, type Matkul } from '@/lib/data'
-import { beda, hariKe, iso, jadwalKe, lengkap, minggu, tambah, titik, waktu } from '@/lib/tanggal'
+import { beda, hariKe, iso, jadwalKe, lengkap, libur, minggu, tambah, titik, waktu } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
 import { DaftarTugas, type Ujian } from './Dashboard'
 import { Ikon } from './Ikon'
@@ -24,7 +24,7 @@ export function Kalender() {
   const warna = warnaAntre(data, kini)
   const bulanIni = antre.filter(t => t.tgl.startsWith(iso(bulan).slice(0, 7))).length
   const hari = waktu(pilih ?? iso(kini)), kelas = kelasHari(data, hari), tugas = data.tugas.filter(t => t.tgl === iso(hari))
-  const acara = (m: Matkul, d: Date) => data.mulai ? acaraKe(m, minggu(data.mulai, d)) : null
+  const acara = (m: Matkul, d: Date) => data.mulai ? acaraKe(m, minggu(data, d)) : null
   // tanggal yang dipilih selalu ikut bulan yang lagi dibuka
   const keBulan = (b: Date) => { gantiBulan(b); setPilih(iso(b).slice(0, 7) === iso(kini).slice(0, 7) ? null : iso(b)); setSemua(false) }
   const geser = (n: number) => keBulan(new Date(bulan.getFullYear(), bulan.getMonth() + n, 1))
@@ -35,16 +35,16 @@ export function Kalender() {
   ].toSorted((a, b) => +a.kelar - +b.kelar || a.jam.localeCompare(b.jam))
   const muat = semua || agenda.length <= 5 ? agenda.length : 4
   const kotak = Array.from({ length: banyak }, (_, i) => {
-    const d = tambah(awal, i), s = iso(d), semuanya = data.tugas.filter(x => x.tgl === s), t = semuanya.filter(x => !x.selesai), kelas = kelasHari(data, d)
+    const d = tambah(awal, i), s = iso(d), semuanya = data.tugas.filter(x => x.tgl === s), t = semuanya.filter(x => !x.selesai), kelas = kelasHari(data, d), off = libur(d, data)
     const ujian = kelas.flatMap(m => { const a = acara(m, d); return a ? [{ a, m }] : [] }), mt = data.matkul.find(m => m.id === t[0]?.matkul)
     const w = semuanya.length ? warna(t.toSorted((a, b) => a.jam.localeCompare(b.jam))[0] ?? semuanya[0]) : ''
     // satu tanggal satu tulisan: ujian dulu, terus tugas
     const teks = ujian.length ? ujian[0].a + (t.length ? ` +${t.length}` : ujian.length > 1 ? '' : ` ${singkat(ujian[0].m.nama)}`)
-      : t.length > 1 ? `${t.length} tugas` : t.length ? `Tugas ${mt ? singkat(mt.nama) : ''}`.trim() : semuanya.length ? 'Beres' : s === iso(kini) ? 'Hari ini' : ''
-    return { d, s, teks, warna: ujian.length ? 'hitam' : w, lain: d.getMonth() !== bulan.getMonth(), nama: kelas.map(m => `${m.nama} ${titik(m.jam)}`).join(', ') }
+      : t.length > 1 ? `${t.length} tugas` : t.length ? `Tugas ${mt ? singkat(mt.nama) : ''}`.trim() : semuanya.length ? 'Beres' : s === iso(kini) ? 'Hari ini' : off ? 'Libur' : ''
+    return { d, s, teks, warna: ujian.length ? 'hitam' : w || (off && 'b-merahan'), lain: d.getMonth() !== bulan.getMonth(), nama: off || kelas.map(m => `${m.nama} ${titik(m.jam)}`).join(', ') }
   })
   // lima yang paling dekat, tugas sama ujian digabung
-  const semuaUjian: Ujian[] = data.mulai ? data.matkul.flatMap(m => m.hari ? Array.from({ length: 16 }, (_, i) => ({ m, a: acaraKe(m, i + 1) ?? '', w: jadwalKe(data.mulai!, m.hari!, m.jam, i + 1) })).filter(x => x.a && x.w > kini) : []) : []
+  const semuaUjian: Ujian[] = data.mulai ? data.matkul.flatMap(m => m.hari ? Array.from({ length: 16 }, (_, i) => ({ m, a: acaraKe(m, i + 1) ?? '', w: jadwalKe(data, m.hari!, m.jam, i + 1) })).filter(x => x.a && x.w > kini) : []) : []
   // UTS atau UAS semua matkul jadi satu baris, biar daftarnya nggak penuh ujian
   const ujian = [...semuaUjian.filter(x => x.a === 'Kuis'), ...['UTS', 'UAS'].flatMap(a => {
     const x = semuaUjian.filter(u => u.a === a).toSorted((p, q) => +p.w - +q.w)
@@ -63,7 +63,7 @@ export function Kalender() {
       <section className="kartu bulan" data-k>
         <div className="b-hari">{['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(h => <span key={h}>{h}</span>)}</div>
         <div className="tanggalan" ref={lembar}>
-          {kotak.map(({ d, s, lain, warna, teks, nama }) => <button key={s} title={nama || undefined} className={`${warna}${lain ? ' lain' : ''}${s === iso(kini) ? ' kini' : ''}`} aria-pressed={s === iso(hari)} aria-label={[lengkap(d), s === iso(kini) && 'hari ini', teks !== 'Hari ini' && teks.replace(/ \+(\d+)$/, ', $1 tugas'), nama && `kelas ${nama}`].filter(Boolean).join(', ')} onClick={() => { setPilih(s); setSemua(false); if (lain) gantiBulan(new Date(d.getFullYear(), d.getMonth(), 1)) }}><b>{d.getDate()}</b><small>{teks}</small></button>)}
+          {kotak.map(({ d, s, lain, warna, teks, nama }) => <button key={s} title={nama || undefined} className={`${warna}${lain ? ' lain' : ''}${s === iso(kini) ? ' kini' : ''}`} aria-pressed={s === iso(hari)} aria-label={[lengkap(d), s === iso(kini) && 'hari ini', teks !== 'Hari ini' && teks.replace(/ \+(\d+)$/, ', $1 tugas'), nama].filter(Boolean).join(', ')} onClick={() => { setPilih(s); setSemua(false); if (lain) gantiBulan(new Date(d.getFullYear(), d.getMonth(), 1)) }}><b>{d.getDate()}</b><small>{teks}</small></button>)}
           {kosong !== undefined && <Intip key={iso(bulan)} di={{ gridArea: `${Math.floor(kosong / 7) + 1} / ${kosong % 7 + 1} / span 1 / span 1` }} />}
         </div>
         {iso(bulan).slice(0, 7) !== iso(kini).slice(0, 7) && <button className="sisanya hp-saja b-balik" onClick={() => keBulan(new Date(kini.getFullYear(), kini.getMonth(), 1))}>Balik ke hari ini</button>}
@@ -75,7 +75,7 @@ export function Kalender() {
             {agenda.slice(0, muat).map(x => <li key={x.id}>{x.tugas ? <button className={x.warna} onClick={() => buka({ jenis: 'tugas', tugas: x.tugas })}><strong>{x.nama}</strong><span>{x.ket}</span></button> : <Pindah href={`/folder/${x.id}`} className={x.warna}><strong>{x.nama}</strong><span>{x.ket}</span></Pindah>}</li>)}
           </ul>
           {agenda.length > 5 && <button className="sisanya" aria-expanded={semua} onClick={() => setSemua(!semua)}>{semua ? 'Tutup lagi' : `Lihat ${agenda.length - muat} lagi`}</button>}
-          {!kelas.length && !tugas.length && <p>Kosong. Nggak ada kelas, nggak ada deadline.</p>}
+          {!kelas.length && !tugas.length && <p>{libur(hari, data) ? `Libur, ${libur(hari, data)}.` : 'Kosong. Nggak ada kelas, nggak ada deadline.'}</p>}
           <button className="tombol hp-saja" onClick={() => buka({ jenis: 'tugas', tgl: iso(hari) })}>Tambah tugas</button>
         </section>
         {!semua && <section className="kartu" data-k><h2>Deadline</h2><DaftarTugas tugas={dekat.flatMap(x => x.t ?? [])} ujian={dekat.flatMap(x => x.u ?? [])} kosong="Belum ada tugas. Catat satu biar nggak kelewat." gambar /></section>}

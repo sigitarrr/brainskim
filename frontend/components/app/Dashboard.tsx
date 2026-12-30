@@ -5,7 +5,7 @@ import { macam, ukuran } from '@/lib/berkas'
 import { batas, belum, CONTOH, acaraKe, status, terakhir, ubah, warnaAntre, type Data, type Matkul, type Tugas } from '@/lib/data'
 import { bagiLogo } from '@/lib/logo'
 import { tanya } from '@/lib/obrol'
-import { beda, HARI, hariKe, lengkap, minggu, pendek, sebut, titik, UAS } from '@/lib/tanggal'
+import { beda, HARI, hariKe, jadwalKe, lengkap, libur, minggu, pendek, sebut, titik, UAS, waktu } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
 import { Skim } from '../Skim'
 import { Gambar } from './Gambar'
@@ -16,9 +16,9 @@ import { useRuang } from './ruang'
 import { SkimPencet } from './SkimHidup'
 
 export const mingguKe = (d: Data, kini: Date) => {
-  if (!d.mulai) return 'Belum ada jadwal'
-  const m = minggu(d.mulai, kini)
-  return m < 1 ? 'Kuliah belum mulai' : m > UAS ? 'Semester udah selesai' : `Minggu ke-${m}`
+  if (!d.mulai) return d.matkul.length ? 'Tanggal masuk belum diisi' : 'Belum ada jadwal'
+  const m = minggu(d, kini)
+  return m < 1 ? `Masuk ${pendek(waktu(d.mulai))}` : m > UAS ? 'Semester udah selesai' : libur(kini, d) ? 'Lagi libur' : `Minggu ke-${m}`
 }
 // Folder yang materinya belum masuk tetap polos, yang merah cuma tulisannya. Kalau nggak, akun baru merah semua.
 export const warnaFolder = (d: Data, m: Matkul, kini: Date) => { const [w] = kabarMatkul(d, m, kini); return w === 'merah' ? '' : w }
@@ -27,8 +27,8 @@ export function kabarMatkul(d: Data, m: Matkul, kini: Date): [warna: string, tek
   if (m.hari === null) return ['', 'Tanpa jadwal']
   const n = terakhir(d, m, kini), jam = titik(m.jam)
   if (n && status(d, m, n, kini) === 'bolong') return ['merah', `Pertemuan ${n} belum masuk!`]
-  if (m.hari === hariKe(kini) && d.mulai && status(d, m, minggu(d.mulai, kini), kini) === 'kini') return ['kuning', `Nanti ${jam}`]
-  if (n && d.mulai && n === minggu(d.mulai, kini)) return ['hijau', { ujian: `${acaraKe(m, n)} minggu ini`, tanpa: 'Nggak ada materi' }[status(d, m, n, kini) as string] ?? 'Sudah masuk']
+  if (m.hari === hariKe(kini) && d.mulai && status(d, m, minggu(d, kini), kini) === 'kini') return ['kuning', `Nanti ${jam}`]
+  if (n && d.mulai && n === minggu(d, kini)) return ['hijau', { ujian: `${acaraKe(m, n)} minggu ini`, tanpa: libur(jadwalKe(d, m.hari, m.jam, n), d) ? 'Libur' : 'Nggak ada materi' }[status(d, m, n, kini) as string] ?? 'Sudah masuk']
   return ['', `${HARI[m.hari - 1]} ${jam}`]
 }
 const sisa = (t: Tugas, kini: Date) => {

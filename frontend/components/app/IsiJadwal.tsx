@@ -4,7 +4,7 @@ import { useState, type ChangeEvent } from 'react'
 import { buang, kecilin } from '@/lib/berkas'
 import { idBaru, rapikan, selesai, ubah, type Matkul } from '@/lib/data'
 import { BATAS_FOTO, FOTO, gabung, type Kebaca } from '@/lib/jadwal'
-import { HARI, iso, senin, titik } from '@/lib/tanggal'
+import { HARI, pendek, titik, UNEJ, waktu } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
 import { Ikon } from './Ikon'
 import { IsiJam } from './IsiJam'
@@ -16,9 +16,9 @@ export function IsiJadwal() {
   const { data, kini, buka, kabar } = useRuang()
   const router = useRouter()
   const kosong = (): Matkul => ({ id: idBaru(), nama: '', hari: 1, jam: '07:30' })
-  const [mulai, setMulai] = useState(data.mulai ?? iso(senin(kini)))
+  const [mulai, setMulai] = useState(data.mulai ?? ''), [libur, setLibur] = useState(data.libur ?? []) // tanggalnya nggak ditebak, tiap kampus beda
   const [baris, setBaris] = useState<Matkul[]>(() => data.matkul.length ? data.matkul : [kosong(), kosong(), kosong()])
-  const [awal] = useState(() => JSON.stringify(baris))
+  const sekarang = JSON.stringify([baris, mulai, libur]), [awal] = useState(sekarang)
   const [terbuka, setTerbuka] = useState('')
   const [salah, setSalah] = useState('')
   const [baca, setBaca] = useState(false), [hasil, setHasil] = useState(''), [ke, setKe] = useState(0), [ragu, setRagu] = useState<string[]>([])
@@ -54,13 +54,14 @@ export function IsiJadwal() {
     const kembar = isi.find((m, i) => nama.indexOf(m.nama.toLowerCase()) !== i)
     if (!isi.length) return setSalah('Isi minimal satu matkul dulu ya.')
     if (kembar) return setSalah(`${kembar.nama} ada dua. Ganti salah satunya, misalnya jadi "${kembar.nama} Praktikum".`)
+    if (libur.some(l => !l.dari || !l.sampai || l.sampai < l.dari)) return setSalah('Tanggal liburnya belum pas. Isi dari dan sampainya, atau hapus barisnya.')
     const hilang = data.matkul.filter(m => !isi.some(x => x.id === m.id))
     const ikut = (x: { matkul: string | null }) => hilang.some(m => m.id === x.matkul)
     const file = data.berkas.filter(ikut), tugas = data.tugas.filter(ikut)
     const lanjut = () => {
-      ubah(d => { const { berkas } = rapikan({ ...d, mulai, matkul: isi, berkas: d.berkas.filter(b => !ikut(b)) }, kini); return { mulai, matkul: isi, berkas, tugas: d.tugas.filter(t => !ikut(t)) } })
+      ubah(d => { const { berkas } = rapikan({ ...d, mulai: mulai || null, libur, matkul: isi, berkas: d.berkas.filter(b => !ikut(b)) }, kini); return { mulai: mulai || null, libur, matkul: isi, berkas, tugas: d.tugas.filter(t => !ikut(t)) } })
       if (file.length) buang(file.map(b => b.id)).catch(() => {})
-      kabar(data.matkul.length ? 'Jadwalnya udah diganti.' : `${isi.length} folder udah jadi!`)
+      kabar((data.matkul.length ? 'Jadwalnya udah diganti.' : `${isi.length} folder udah jadi!`) + (mulai ? '' : ' Kelasnya muncul di Kalender kalau tanggal masuknya udah diisi.'))
       router.push(data.matkul.length ? '/profil' : '/folder')
     }
     if (file.length || tugas.length) buka({ jenis: 'yakin', judul: 'Folder ini ada isinya', teks: `${hilang.map(m => m.nama).join(', ')} dihapus bareng ${file.length} file dan ${tugas.length} tugas di dalamnya. Nggak bisa dibalikin.`, tombol: 'Hapus dan simpan', lanjut })
@@ -74,7 +75,10 @@ export function IsiJadwal() {
       <form className="kartu" data-k onSubmit={e => { e.preventDefault(); kirim() }}>
         <label className="foto"><Ikon n="foto" /><span><strong>{baca ? 'Skim lagi baca jadwalmu...' : 'Upload foto jadwal'}</strong>{baca ? 'Biasanya sebentar.' : 'Skim yang ngisiin. Fotonya dikirim ke Google, jadi tutup dulu nama dan NIM-mu.'}</span><b className="tombol" aria-hidden="true">{baca ? 'Tunggu' : 'Pilih foto'}</b><input type="file" accept={FOTO.join()} disabled={baca} aria-label="Upload foto jadwal" onChange={foto} /></label>
         {hasil && <p className="dari-foto" role="status">{hasil}</p>}
-        <div className="mulai"><label>Minggu pertama kuliah<input type="date" value={mulai} required onChange={e => setMulai(e.target.value)} /></label><p>Dari tanggal ini, Skim tahu sekarang kamu lagi di pertemuan ke berapa.</p></div>
+        <div className="mulai"><label>Minggu pertama kuliah<input type="date" value={mulai} onChange={e => { setSalah(''); setMulai(e.target.value) }} /></label>
+          <div className="b-masuk"><p>Lihat di kalender akademik. Belum tau? Kosongin dulu.</p><div>{UNEJ.map(u => <button key={u.mulai} type="button" aria-pressed={mulai === u.mulai} onClick={() => setMulai(u.mulai)}>UNEJ {u.nama}, {pendek(waktu(u.mulai))}</button>)}</div></div></div>
+        <div className="b-libur"><p>Tanggal merah udah otomatis libur. <button type="button" className="b-tautan" onClick={() => setLibur([...libur, { dari: '', sampai: '' }])}>Tambah libur kampus</button></p>
+          {libur.map((l, i) => { const isiL = (x: Partial<typeof l>) => { setSalah(''); setLibur(libur.with(i, { ...l, ...x })) }; return <div key={i}><label>Libur dari<input type="date" value={l.dari} onChange={e => isiL({ dari: e.target.value, ...(!l.sampai && { sampai: e.target.value }) })} /></label><label>Sampai<input type="date" value={l.sampai} min={l.dari} onChange={e => isiL({ sampai: e.target.value })} /></label><button type="button" className="kotak pencet" aria-label={`Hapus libur ${i + 1}`} onClick={() => setLibur(libur.filter((_, j) => j !== i))}><Ikon n="hapus" /></button></div> })}</div>
         <p className="hp-saja petunjuk">Matkul, pencet buat ganti</p>
         <ul>{baris.map((m, i) => (
           <li key={m.id} className={`${m.id === terbuka || !m.nama.trim() ? 'buka' : ''}${ragu.includes(m.nama.toLowerCase()) ? ' b-ragu' : ''}`}>
@@ -89,7 +93,7 @@ export function IsiJadwal() {
         <button type="button" className="putus" onClick={() => setBaris([...baris, kosong()])}>+ Tambah matkul</button>
         <p className={salah ? 'salah' : ''} role="alert">{salah || 'Jadwal berubah di tengah semester? Bisa diganti kapan aja dari Profil.'}</p>
         <div className="pilihan"><Pindah href={data.matkul.length ? '/profil' : '/dashboard'} className="tombol putih" onClick={e => {
-          if (JSON.stringify(baris) === awal) return
+          if (sekarang === awal) return
           e.preventDefault()
           buka({ jenis: 'yakin', judul: 'Jadwalnya belum disimpan', teks: 'Kalau keluar sekarang, yang barusan kamu isi hilang.', tombol: 'Keluar aja', lanjut: () => router.push(data.matkul.length ? '/profil' : '/dashboard') })
         }}>{data.matkul.length ? 'Batal' : 'Nanti aja'}</Pindah><button className="tombol" disabled={baca}>{data.matkul.length ? 'Simpan jadwal' : jumlah ? <><span className="lap-saja">Simpan dan bikin</span><span className="sejalan">Bikin</span>&nbsp;{jumlah} folder</> : 'Simpan'}</button></div>

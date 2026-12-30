@@ -3,7 +3,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ambil, buang, bukaFile, JATAH, macam, siapkan, taruh, tolak, ukuran } from '@/lib/berkas'
 import { belumMasuk, CONTOH, idBaru, rapikan, singkat, status, tandai, tebak, ubah, acaraKe, aturAcara, selesai, terpakai, type Acara, type Berkas, type Matkul, type Tugas } from '@/lib/data'
-import { beda, HARI, iso, jadwalKe, pendek, sebut, tambah, titik, UAS, waktu } from '@/lib/tanggal'
+import { beda, HARI, iso, jadwalKe, libur, pendek, sebut, tambah, titik, UAS, waktu } from '@/lib/tanggal'
 import { ringkas } from '@/lib/obrol'
 import { bagiLogo } from '@/lib/logo'
 import { maskot, type Pose } from '@/lib/maskot'
@@ -184,7 +184,7 @@ function PilihTempat({ di, setDi, nama = '' }: { di: Tempat; setDi: (x: Tempat) 
   const { data, kini } = useRuang(), m = data.matkul.find(x => x.id === di.matkul)!
   return <>
     <label>Matkul<select value={di.matkul} onChange={e => setDi(tebak({ ...data, matkul: data.matkul.filter(x => x.id === e.target.value) }, nama, kini))}>{data.matkul.map(x => <option key={x.id} value={x.id}>{x.nama}</option>)}</select></label>
-    {m.hari !== null && <label>Pertemuan<select value={di.ke} onChange={e => setDi({ ...di, ke: Number(e.target.value) })}>{Array.from({ length: UAS }, (_, i) => i + 1).map(n => <option key={n} value={n}>{acaraKe(m, n) ?? `Pertemuan ${n}`}{data.mulai && `, ${pendek(jadwalKe(data.mulai, m.hari!, m.jam, n))}`}</option>)}</select></label>}
+    {m.hari !== null && <label>Pertemuan<select value={di.ke} onChange={e => setDi({ ...di, ke: Number(e.target.value) })}>{Array.from({ length: UAS }, (_, i) => i + 1).map(n => <option key={n} value={n}>{acaraKe(m, n) ?? `Pertemuan ${n}`}{data.mulai && `, ${pendek(jadwalKe(data, m.hari!, m.jam, n))}`}</option>)}</select></label>}
   </>
 }
 
@@ -368,12 +368,12 @@ function Pertemuan({ matkul, ke }: { matkul: Matkul; ke: number }) {
     buka(null)
     router.push(asli ? `/folder/${m.id}/${ke}` : '/folder/contoh')
   }
-  const tgl = data.mulai && m.hari !== null ? jadwalKe(data.mulai, m.hari, m.jam, ke) : null
+  const tgl = data.mulai && m.hari !== null ? jadwalKe(data, m.hari, m.jam, ke) : null, off = tgl && libur(tgl, data)
   return (
     <Bingkai judul={`Pertemuan ${ke}`} pose={file.length ? 'baca' : status(data, m, ke, kini) === 'bolong' ? 'panik' : 'diam'} kirim={lanjut}>
       <p>{m.nama}{tgl && `, ${tgl.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}`}</p>
       <div className="b-jenis" role="group" aria-label="Isi pertemuan ini"><Penanda di={ISI.indexOf(acara)} />{ISI.map(a => <button key={a} type="button" aria-pressed={a === acara} onClick={() => ganti(a)}>{a ?? 'Materi'}</button>)}</div>
-      {file.length ? <DaftarFile file={file} /> : <p className="hampa">{acaraKe(m, ke) ? 'Kisi-kisinya bisa ditaruh di sini.' : status(data, m, ke, kini) === 'tanpa' ? 'Udah ditandain, dosennya nggak ngasih materi.' : 'Belum ada materinya.'}</p>}
+      {file.length ? <DaftarFile file={file} /> : <p className="hampa">{acaraKe(m, ke) ? 'Kisi-kisinya bisa ditaruh di sini.' : off ? `Kelasnya libur, ${off}.` : status(data, m, ke, kini) === 'tanpa' ? 'Udah ditandain, dosennya nggak ngasih materi.' : 'Belum ada materinya.'}</p>}
       {/* pas kuis atau ujian tombolnya cuma disembunyiin, biar ukuran jendelanya nggak loncat */}
       {!file.length && (data.tanpa?.includes(`${m.id}:${ke}`) ? <button type="button" className="b-tautan" style={{ visibility: acara ? 'hidden' : undefined }} onClick={() => ubah(d => tandai(d, m.id, ke, false))}>Batalin tandanya</button> : <button type="button" className="b-tautan" style={{ visibility: acara ? 'hidden' : undefined }} onClick={() => buka({ jenis: 'tanpa', matkul: m.id, ke })}>Dosen nggak ngasih PPT?</button>)}
       <div className="pilihan"><Batal teks="Tutup" /><button className="tombol">{file.length ? 'Mulai belajar' : 'Upload ke sini'}</button></div>

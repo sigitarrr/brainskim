@@ -113,10 +113,10 @@ html:has(#layar){overflow:hidden;overscroll-behavior:none}
 #atas{pointer-events:none;z-index:5}
 #atas>*{pointer-events:auto;position:absolute}
 .kecil{border:2.5px solid var(--tinta);border-radius:20px;box-shadow:5px 5px 0 var(--tinta);padding:24px}
-#titik{top:394px;display:flex;flex-direction:column}
-#titik::after{content:"";position:absolute;left:8px;top:-1px;width:16px;height:30px;border:2.5px solid var(--tinta);border-radius:8px;background:var(--kuning);transform:translateY(calc(var(--i)*28px));transition:transform .42s cubic-bezier(.6,-.15,.25,1.15);pointer-events:none}
-#titik button{width:32px;height:28px;background:none;border:0;display:grid;place-items:center}
-#titik i{width:14px;height:14px;border:2.5px solid var(--tinta);border-radius:8px;background:#fff}
+#titik{top:435px;display:flex;flex-direction:column}
+#titik button{width:32px;height:26px;background:none;border:0;padding:0;display:grid;place-items:center;transition:height .36s cubic-bezier(.3,.7,.2,1)}
+#titik i{width:14px;height:14px;border:2.5px solid var(--tinta);border-radius:8px;background:#fff;transition:height .36s cubic-bezier(.3,.7,.2,1),background .2s}
+#titik [aria-current]{height:44px}#titik [aria-current] i{height:32px;background:var(--kuning)}
 
 #maskot{position:absolute;background:none;border:0}
 #maskot span{display:block}
@@ -209,7 +209,7 @@ html:has(#layar){overflow:hidden;overscroll-behavior:none}
 /* laptop: panggung ikut lebar jendela, --r = seberapa melar dari desain 1440 */
 @media (min-width:701px) and (orientation:landscape),(min-width:1101px){
   #folder{left:56px;width:calc(724px*var(--r))}#ingat{left:calc(56px + 748px*var(--r));width:calc(492px*var(--r))}#bikin{left:56px}
-  #titik{left:calc(var(--W) - 82px)}
+  #titik{left:calc(var(--W) - 69px)}
   #h1k,#belajar,#cara,#tutup{left:56px;width:calc(var(--W) - 170px)}
   #bikin{width:calc(716px*var(--r))}#faq{left:calc(56px + 740px*var(--r));width:calc(500px*var(--r))}
   #lap{width:calc(1000px*var(--r))}#hape{left:calc(926px*var(--r));width:calc(230px*var(--r))}
@@ -406,8 +406,7 @@ html:has(.halaman){font-size:max(10px,calc(16px*var(--s)))}
   .merek{font-size:23px}.nav>.tombol{height:42px;font-size:15px;padding:0 20px}
   .petak{gap:7px}.panel .petak small,#folder .petak small{display:none}.petak>*{align-items:center;justify-content:center;padding:0;min-height:0}.petak b{font-size:21px}
   .panel .petak>*{min-height:58px}.petak .skim{right:auto;left:50%;translate:-50%;bottom:100%;width:26px;margin-bottom:-5px}
-  #titik{right:1px;top:386px}#titik button{width:13px;height:16px}#titik i{width:8px;height:8px;border-width:2px}
-  #titik::after{left:2.500px;width:8px;height:18px;border-width:2px;transform:translateY(calc(var(--i)*16px))}
+  #titik{right:1px;top:421px}#titik button{width:13px;height:16px}#titik i{width:8px;height:8px;border-width:2px}#titik [aria-current]{height:26px}#titik [aria-current] i{height:18px}
   .lap-saja{display:none!important}.hp-saja{display:block}
 }
 @media (prefers-reduced-motion:reduce){*,.maskot *{animation:none!important;transition:none!important}}

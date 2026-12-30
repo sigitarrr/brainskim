@@ -37,10 +37,14 @@ export function ringkas(sumber: string, judul: string, ulang = false) {
 }
 async function susunMateri(sumber: string, judul: string) {
   const pilih = muat(berkasSumber(baca()!, sumber)).map(b => b.id)
-  const { teks, file, galat, punya } = await alirkan(sumber, [{ dari: 'aku', teks: `Bikin bahan belajar dari materi ${judul}.` }], sumber, true)
+  const minta = () => alirkan(sumber, [{ dari: 'aku', teks: `Bikin bahan belajar dari materi ${judul}.` }], sumber, true)
+  // teksnya ada tapi nggak utuh = Gemini putus di tengah. Dicoba lagi sendiri, server otomatis pindah model.
+  const baca1 = async () => { const h = await minta(); return { ...h, isi: h.galat || !h.teks ? null : bacaMateri(h.teks, h.file.map(macam)) } }
+  let hasil = await baca1()
+  for (let i = 0; i < 2 && !hasil.isi && hasil.teks; i++) hasil = await baca1()
+  const { teks, file, galat, punya, isi } = hasil
   let salah = galat || (teks ? '' : 'Dihentikan sebelum jadi.')
   if (!salah) {
-    const isi = bacaMateri(teks, file.map(macam))
     if (!isi) salah = 'Jawaban Skim kepotong. Coba sekali lagi.'
     else try {
       ubah(d => ({ materi: { ...Object.fromEntries(Object.entries(d.materi ?? {}).filter(([k]) => d.matkul.some(m => m.id === k.split(':')[0]))), ...(d.matkul.some(m => m.id === sumber.split(':')[0]) && { [sumber]: { ...isi, kapan: new Date().toISOString(), file: file.map(b => b.id), pilih, lewat: punya - file.length } }) } }))

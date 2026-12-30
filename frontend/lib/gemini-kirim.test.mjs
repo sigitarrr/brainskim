@@ -23,18 +23,22 @@ async function kirim(...jawab) {
 
 test('model utama jawab, cadangan nggak dipanggil', async () => assert.deepEqual(await coba([200, ': keep-alive\n\n' + huruf + huruf]), { model: [MODEL], status: 200, teks: 'halohalo' }))
 test('penuh, jatah habis, atau error sebelum ada huruf pindah ke cadangan', async () => {
-  for (const awal of [[503, '{}'], [429, '{}'], [200, error], [200, '']]) assert.deepEqual(await coba(awal, [200, huruf]), { model: [MODEL, CADANGAN], status: 200, teks: 'halo' })
+  for (const awal of [[503, '{}'], [429, '{}'], [200, error], [200, '']]) assert.deepEqual(await coba(awal, [200, huruf]), { model: [MODEL, CADANGAN[0]], status: 200, teks: 'halo' })
 })
 test('kunci salah atau file ditolak nggak dicoba dua kali', async () => {
   assert.equal((await coba([403, '{}'])).model.length, 1)
   assert.deepEqual(await coba([400, '{}']), { model: [MODEL], status: 502, teks: 'ditolak' })
 })
-test('dua-duanya gagal', async () => {
-  assert.match((await coba([503, '{}'], [200, error])).teks, /sibuk/)
-  assert.equal((await coba([503, '{}'], [429, '{}'])).status, 429)
+test('semuanya gagal', async () => {
+  assert.match((await coba([503, '{}'], [503, '{}'], [200, error])).teks, /sibuk/)
+  assert.equal((await coba([503, '{}'], [503, '{}'], [429, '{}'])).status, 429)
 })
 test('habis penuh, 5 menit langsung ke cadangan', async () => {
   await coba([503, '{}'], [200, huruf])
-  assert.deepEqual((await kirim([200, huruf])).model, [CADANGAN])
+  assert.deepEqual((await kirim([200, huruf])).model, [CADANGAN[0]])
   assert.deepEqual((await coba([200, huruf])).model, [MODEL])
+})
+test('putus di tengah jawaban: yang berikutnya pindah model', async () => {
+  await assert.rejects(coba([200, new ReadableStream({ async start(c) { for (const x of [huruf, error]) { c.enqueue(new TextEncoder().encode(x)); await new Promise(r => setTimeout(r, 5)) } c.close() } })]))
+  assert.deepEqual((await kirim([200, huruf])).model, [CADANGAN[0]])
 })

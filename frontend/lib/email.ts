@@ -27,18 +27,19 @@ export const sudahDiingetin = (t: { id: string; tgl: string; diingetin: string |
 const aman = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 const T = '#111111', BESAR = `font-family:'Arial Black',Arial,sans-serif;font-weight:900`, ISI = 'font-family:Arial,Helvetica,sans-serif'
 const TIMBUL = `border:3px solid ${T};border-right-width:7px;border-bottom-width:7px` // Gmail nggak nampilin box-shadow
-const kotak = (isi: string, warna = '#FFFFFF') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin-bottom:16px"><tr><td bgcolor="${warna}" style="background:${warna};${TIMBUL};border-radius:20px;padding:22px">${isi}</td></tr></table>`
-const tombol = (ke: string, teks: string) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin-bottom:16px"><tr><td align="center" bgcolor="${T}" style="background:${T};border-radius:16px"><a href="${ke}" style="display:block;padding:18px;${ISI};font-size:18px;font-weight:bold;color:#FFFFFF;text-decoration:none">${teks}</a></td></tr></table>`
+const kotak = (isi: string, warna = '#FFFFFF', jarak = '22px') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin-bottom:16px"><tr><td bgcolor="${warna}" style="background:${warna};${TIMBUL};border-radius:20px;padding:${jarak}">${isi}</td></tr></table>`
+// Tombol utamanya di kotak paling atas, tebal kayak bisa ditekan, warnanya beda dari kotaknya
+const tombol = (ke: string, teks: string, warna: string) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr><td align="center" bgcolor="${warna}" style="background:${warna};border:3px solid ${T};border-right-width:7px;border-bottom-width:9px;border-radius:18px"><a href="${ke}" style="display:block;padding:19px 10px;${BESAR};font-size:21px;line-height:25px;color:${T};text-decoration:none">${teks}</a></td></tr></table>`
 const baris = (b: { angka: string; warna: string; judul: string; teks: string; ke: string }, i: number) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate${i ? ';margin-top:14px' : ''}"><tr><td width="52" valign="top"><table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr><td width="46" height="46" align="center" bgcolor="${b.warna}" style="background:${b.warna};width:46px;height:46px;border:3px solid ${T};border-radius:12px;${BESAR};font-size:20px;color:${T}">${b.angka}</td></tr></table></td><td style="padding-left:14px;${ISI};font-size:15px;line-height:21px;color:${T}"><a href="${b.ke}" style="color:${T};text-decoration:none"><strong style="font-size:17px">${aman(b.judul)}</strong><br>${aman(b.teks)}</a></td></tr></table>`
 
 // alamat: web BrainSkim tanpa garis miring di belakang. Gambar dan tombolnya butuh alamat lengkap.
 export function susunEmail(e: Email, d: Data, kini: Date, alamat: string) {
   const nama = (t: Tugas) => d.matkul.find(m => m.id === t.matkul)?.nama ?? 'Di luar matkul'
   const kapan = (t: Tugas) => { const n = beda(batas(t), kini); return `${n === 1 ? 'besok' : n === 2 ? 'lusa' : HARI[hariKe(batas(t)) - 1]} ${titik(t.jam)}` }
-  let subjek, besar, teks, warna, skim, ajakan, ke = '/dashboard', isi: { judul: string; b: Parameters<typeof baris>[0][] }[] = []
+  let subjek, besar, teks, warna, warnaTombol, semangat, ajakan, ke = '/dashboard', isi: { judul: string; b: Parameters<typeof baris>[0][] }[] = []
   if (e.jenis === 'masuk') {
     const hari = `${HARI[hariKe(waktu(e.mulai)) - 1]}, ${pendek(waktu(e.mulai))}`
-    subjek = `Kuliah lagi ${hari}`; besar = 'Kuliah lagi!'; warna = '#3EDC97'; skim = 'senang'
+    subjek = `Kuliah lagi ${hari}`; besar = 'Kuliah lagi!'; warna = '#3EDC97'; warnaTombol = '#FFD83D'; semangat = ['Semester baru, mulai dari yang rapi.']
     const baru = d.mulai !== e.mulai || !d.matkul.length
     teks = baru ? `Mulai ${hari}. Isi jadwal dulu, nanti foldernya jadi sendiri.` : `Mulai ${hari}. Jadwalmu udah siap.`
     ajakan = baru ? 'Siapin semester baru' : 'Lihat jadwal'
@@ -46,13 +47,15 @@ export function susunEmail(e: Email, d: Data, kini: Date, alamat: string) {
   } else {
     const besok = e.tugas.filter(t => beda(batas(t), kini) === 1), n = e.tugas.length
     if (e.jenis === 'dekat') {
-      subjek = besok.length === 1 ? `Besok: ${besok[0].nama}` : `Besok ada ${besok.length} deadline`; besar = 'Besok!'; warna = '#FF5C5C'; skim = 'jam'
+      subjek = besok.length === 1 ? `Besok: ${besok[0].nama}` : `Besok ada ${besok.length} deadline`; besar = 'Besok!'; warna = '#FF5C5C'; warnaTombol = '#FFD83D'
+      semangat = ['Sikat malam ini, besok tinggal santai.', 'Cicil 25 menit dulu aja, sisanya bakal kerasa enteng.', 'Dikit lagi kelar. Tutup TikTok-nya, buka tugasnya.']
       teks = besok.length === 1 ? `${besok[0].nama} dikumpulin paling telat ${titik(besok[0].jam)}.` : `${besok.length} tugas harus dikumpulin.`
-      ajakan = 'Buka BrainSkim'
+      ajakan = 'Gas kerjain sekarang'
     } else {
-      subjek = n ? `Minggu ini ada ${n} deadline` : `${e.bolong.length} materi belum masuk`; besar = 'Minggu ini'; warna = '#FFD83D'; skim = 'nandain'
+      subjek = n ? `Minggu ini ada ${n} deadline` : `${e.bolong.length} materi belum masuk`; besar = 'Minggu ini'; warna = '#FFD83D'; warnaTombol = '#3EDC97'
+      semangat = ['Mulai dari yang paling dekat, sisanya nyusul.', 'Beresin satu hari ini, minggumu langsung lega.']
       teks = n ? `Ada ${n} deadline.${besok.length ? ' Yang paling dekat besok.' : ''}` : 'Nggak ada deadline, tapi ada materi yang belum masuk.'
-      ajakan = 'Lihat semuanya'
+      ajakan = 'Atur mingguku'
     }
     isi = [
       { judul: 'Deadline', b: e.tugas.slice(0, 5).map(t => ({ angka: String(batas(t).getDate()), warna: beda(batas(t), kini) === 1 ? '#FF5C5C' : beda(batas(t), kini) <= 3 ? '#FFD83D' : '#3EDC97', judul: t.nama, teks: `${nama(t)}, ${kapan(t)}${t.kelompok ? ', kelompok' : ''}`, ke: `${alamat}/kalender` })) },
@@ -67,9 +70,9 @@ export function susunEmail(e: Email, d: Data, kini: Date, alamat: string) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;text-align:left"><tr><td>
 <a href="${alamat}/dashboard" style="text-decoration:none;color:${T};${BESAR};font-size:22px"><img src="${alamat}/email/logo.png" width="30" height="38" alt="" style="vertical-align:middle;border:0;margin-right:10px">BrainSkim</a>
 <div style="height:18px;line-height:18px">&nbsp;</div>
-${kotak(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="${ISI};font-size:17px;line-height:25px;color:${T}"><div style="${BESAR};font-size:38px;line-height:42px;padding-bottom:10px">${besar}</div>Halo ${aman(d.nama)}. ${aman(teks)}</td><td width="96" align="right" valign="bottom"><img src="${alamat}/email/${skim}.png" width="86" height="116" alt="Skim" style="display:block;border:0"></td></tr></table>`, warna)}
+${kotak(`<img src="${alamat}/email/${e.jenis}.gif" width="526" alt="${besar}" style="display:block;width:100%;height:auto;border:0;border-radius:16px 16px 0 0;${BESAR};font-size:46px;line-height:80px;text-align:center;color:${T}">
+<div style="padding:4px 22px 22px;${ISI};color:${T}"><div style="font-size:19px;line-height:27px"><strong>Halo ${aman(d.nama)}!</strong> ${aman(teks)}</div><div style="font-size:16px;line-height:23px;padding:6px 0 18px">${semangat[kini.getDate() % semangat.length]}</div>${tombol(alamat + ke, ajakan, warnaTombol)}</div>`, warna, '0')}
 ${isi.map(x => kotak(`<div style="${BESAR};font-size:20px;line-height:24px;color:${T};padding-bottom:16px">${x.judul}</div>${x.b.map(baris).join('')}${x.judul === 'Deadline' && sisa ? `<div style="${ISI};font-size:15px;color:${T};padding-top:14px">Masih ada ${sisa} lagi di Kalender.</div>` : ''}`)).join('\n')}
-${tombol(alamat + ke, ajakan)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${pintas}</tr></table>
 <p style="${ISI};font-size:13px;line-height:20px;color:${T};margin:22px 0 0">Dikirim cuma kalau ada yang penting, paling banyak satu email sehari. <a href="${alamat}/profil" style="color:${T};font-weight:bold">Matiin dari Profil</a></p>
 </td></tr></table></td></tr></table></body></html>`

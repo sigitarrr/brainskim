@@ -56,6 +56,12 @@ export const liburSemester = (k: Kuliah, d: Date) => {
   const m = minggu(k, d), akhir = UNEJ.find(u => u.mulai === k.mulai)?.selesai
   return m < 1 || m > UAS && !(akhir && iso(d) <= akhir)
 }
+// udah lewat semua, bukan yang belum mulai
+export const kelar = (k: Kuliah, d: Date) => liburSemester(k, d) && d >= waktu(k.mulai!)
+// Semester UNEJ yang lagi jalan atau yang berikutnya. Yang udah lewat nggak ditawarin.
+export const tawaran = (kini: Date) => UNEJ.find(u => u.selesai >= iso(kini))
+// Kapan kuliah lagi. Habis semester UNEJ, berikutnya ikut kalender UNEJ. Kampus lain null karena tanggalnya nggak ketahuan.
+export const masukLagi = (k: Kuliah, d: Date) => !k.mulai ? null : iso(d) < k.mulai ? k.mulai : UNEJ.some(u => u.mulai === k.mulai) ? UNEJ.find(u => u.mulai > k.mulai! && u.selesai >= iso(d))?.mulai ?? null : null
 // Dulu tanggal masuk yang kosong diisi Senin minggu itu, jadi yang jatuh di libur semester ditanyain lagi
 export const masukPasLibur = (mulai: string) => mulai > UNEJ[0].selesai && mulai < UNEJ[1].mulai
 

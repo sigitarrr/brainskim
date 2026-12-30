@@ -1,10 +1,9 @@
 'use client'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { buang, JATAH, kosongkan, ukuran } from '@/lib/berkas'
 import { unduhCadangan } from '@/lib/cadangan'
-import { batas, gantiSemester, namaSemester, simpan, status, terpakai, ubah, type Arsip } from '@/lib/data'
-import { bukaObrolan, stop } from '@/lib/obrol'
+import { batas, namaSemester, simpan, status, terpakai, ubah, type Arsip } from '@/lib/data'
+import { stop } from '@/lib/obrol'
 import { UAS } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
 import { mingguKe } from './Dashboard'
@@ -12,22 +11,16 @@ import { Ikon } from './Ikon'
 import { Pulihkan } from './Pulihkan'
 import { Kepala } from './Rangka'
 import { useRuang } from './ruang'
+import { useSemester } from './semester'
 
 export function Profil() {
-  const { data, kini, buka, kabar } = useRuang(), router = useRouter(), [sibuk, setSibuk] = useState(false)
+  const { data, kini, buka, kabar } = useRuang(), [sibuk, setSibuk] = useState(false)
   const lewat = data.matkul.flatMap(m => Array.from({ length: UAS }, (_, i) => status(data, m, i + 1, kini))).filter(s => s === 'ada' || s === 'bolong')
   const penuh = lewat.length ? Math.round(lewat.filter(s => s === 'ada').length / lewat.length * 100) : 0
   const selesai = data.tugas.filter(t => t.selesai), tepat = selesai.filter(t => new Date(t.selesai!) <= batas(t)).length
   const pakai = terpakai(data)
   const hapus = () => buka({ jenis: 'yakin', judul: 'Hapus semuanya?', teks: 'Jadwal, tugas, obrolan, arsip semester, dan semua file di browser ini hilang. Nggak bisa dibalikin.', tombol: 'Hapus semua', lanjut: () => { stop(); kosongkan().then(() => simpan(null), () => kabar('Gagal dihapus. Tutup tab BrainSkim yang lain, terus coba lagi.')) } })
-  const semester = (a: Arsip | null) => {
-    stop()
-    const nama = a && namaSemester(a)
-    try { simpan(gantiSemester(data, a?.id ?? null)) } catch { return kabar('Nggak kesimpan, tempat di browser ini penuh.') }
-    bukaObrolan(null)
-    if (a) kabar(`Sekarang kamu buka ${nama}.`); else router.push('/jadwal')
-  }
-  const mulaiBaru = () => buka({ jenis: 'yakin', judul: 'Mulai semester baru?', teks: `${namaSemester(data)} disimpan utuh di arsip, bareng semua file dan tugasnya. Bisa kamu buka lagi kapan aja.`, tombol: 'Mulai baru', lanjut: () => semester(null) })
+  const { semester, mulaiBaru } = useSemester()
   const hapusArsip = (a: Arsip) => buka({ jenis: 'yakin', judul: `Hapus ${namaSemester(a)}?`, teks: `${a.matkul.length} matkul dan ${a.berkas.length} file di dalamnya hilang. Nggak bisa dibalikin.`, tombol: 'Hapus', lanjut: () => {
     ubah(d => ({ arsip: d.arsip?.filter(x => x.id !== a.id) }))
     buang(a.berkas.map(b => b.id)).catch(() => {})

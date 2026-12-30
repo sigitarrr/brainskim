@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { belumMasuk, kelasHari, status, tebak, tandai, gantiSemester, acaraKe, aturAcara, selesai, usai } from './data.ts'
 import { tolak } from './berkas.ts'
-import { beda, iso, jadwalKe, libur, liburSemester, minggu, senin, waktu, bacaJam } from './tanggal.ts'
+import { beda, iso, jadwalKe, kelar, libur, liburSemester, masukLagi, minggu, senin, tawaran, waktu, bacaJam } from './tanggal.ts'
 
 const bd = { id: 'bd', nama: 'Basis Data', hari: 2, jam: '07:30' }
 const pw = { id: 'pw', nama: 'Pemrograman Web', hari: 2, jam: '13:00' }
@@ -83,6 +83,10 @@ test('libur', () => {
   assert.equal(iso(jadwalKe({ ...g, libur: [{ dari: '2027-02-22', sampai: '2037-02-22' }] }, 2, '07:30', 16)).length, 10) // salah ketik tahun nggak bikin macet
   assert.deepEqual(['2027-02-21', '2027-02-22', '2027-03-09', '2027-06-21', '2027-06-26'].map(t => liburSemester(g, waktu(t))), [true, false, false, false, true]) // 21 Juni masih masa UAS UNEJ
   assert.equal(liburSemester({ mulai: null }, kini), false)
+  assert.deepEqual(['2026-12-18', '2026-12-19', '2026-12-30', '2027-02-22', '2027-06-25', '2027-06-26'].map(t => tawaran(waktu(t))?.nama), ['gasal', 'genap', 'genap', 'genap', 'genap', undefined])
+  const gasal = { mulai: '2026-08-18' }, hari = waktu('2026-12-30')
+  assert.deepEqual([kelar(gasal, hari), kelar(gasal, waktu('2026-12-18')), kelar(g, hari), kelar({ mulai: null }, hari)], [true, false, false, false])
+  assert.deepEqual([masukLagi(gasal, hari), masukLagi(g, hari), masukLagi({ mulai: '2026-08-24' }, hari), masukLagi(g, waktu('2027-06-26')), masukLagi({ mulai: null }, hari)], ['2027-02-22', '2027-02-22', null, null, null])
   const baru = gantiSemester(k, null)
   assert.deepEqual([baru.libur, baru.arsip[0].libur], [undefined, k.libur])
 })

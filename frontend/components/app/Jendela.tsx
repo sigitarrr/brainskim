@@ -3,7 +3,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ambil, buang, bukaFile, JATAH, macam, siapkan, taruh, tolak, ukuran } from '@/lib/berkas'
 import { belumMasuk, CONTOH, idBaru, rapikan, singkat, status, tandai, tebak, ubah, acaraKe, aturAcara, selesai, terpakai, type Acara, type Berkas, type Matkul, type Tugas } from '@/lib/data'
-import { beda, HARI, iso, jadwalKe, libur, pendek, UNEJ, sebut, tambah, titik, UAS, waktu } from '@/lib/tanggal'
+import { beda, HARI, iso, jadwalKe, libur, pendek, tawaran, sebut, tambah, titik, UAS, waktu } from '@/lib/tanggal'
 import { ringkas } from '@/lib/obrol'
 import { bagiLogo } from '@/lib/logo'
 import { maskot, type Pose } from '@/lib/maskot'
@@ -74,7 +74,7 @@ function Yakin({ judul, teks, tombol, lanjut }: Extract<Jendela, { jenis: 'yakin
 }
 
 function KapanMasuk() {
-  const { data, buka, kabar } = useRuang(), router = useRouter(), [gasal, genap] = UNEJ, kini = data.mulai!
+  const { data, kini: skrg, buka, kabar } = useRuang(), router = useRouter(), unej = tawaran(skrg), kini = data.mulai!
   const tgl = (s: string) => pendek(waktu(s))
   function pilih(mulai: string) {
     const { yakinMulai } = data
@@ -84,13 +84,12 @@ function KapanMasuk() {
   }
   return (
     <Bingkai judul="Kuliahmu mulai kapan?" pose="baca">
-      <p>Yang kesimpan sekarang {tgl(kini)}, padahal itu lagi libur semester. Yang bener yang mana?</p>
+      <p>Yang kesimpan {tgl(kini)}, padahal itu pas libur semester.</p>
       <div className="b-cara">
-        <button type="button" className="kuning" onClick={() => pilih(genap.mulai)}><strong>Masih libur</strong>UNEJ genap, masuk {tgl(genap.mulai)}</button>
-        <button type="button" onClick={() => pilih(gasal.mulai)}><strong>Semester kemarin</strong>UNEJ gasal, mulai {tgl(gasal.mulai)}</button>
-        <button type="button" onClick={() => pilih(kini)}><strong>Udah bener</strong>Emang mulai {tgl(kini)}</button>
+        {unej && <button type="button" className="kuning" onClick={() => pilih(unej.mulai)}><strong>{tgl(unej.mulai)}</strong>{unej.mulai > iso(skrg) ? 'Sekarang masih libur' : 'Semester yang lagi jalan'}, UNEJ {unej.nama}</button>}
+        <button type="button" onClick={() => pilih(kini)}><strong>{tgl(kini)}</strong>Udah bener, kampusku beda</button>
       </div>
-      <button type="button" className="b-tautan" onClick={() => { buka(null); router.push('/jadwal') }}>Kampus lain? Isi tanggalnya sendiri</button>
+      <button type="button" className="b-tautan" onClick={() => { buka(null); router.push('/jadwal') }}>Isi tanggal lain</button>
     </Bingkai>
   )
 }

@@ -17,6 +17,7 @@ export type Arsip = { id: string } & Pick<Data, 'semester' | 'mulai' | 'libur' |
 export type Data = {
   nama: string; kampus?: string; semester?: number; mulai: string | null; libur?: Libur[]; matkul: Matkul[]; tugas: Tugas[]; berkas: Berkas[]
   tanpa?: string[]; materi?: Record<string, Materi>; arsip?: Arsip[]; obrolan?: Obrolan[]; dibuka?: string; kecil?: boolean
+  tutupKelar?: string // kartu semester selesai yang udah ditutup, isinya tanggal masuk semester itu
   yakinMulai?: string // tanggal masuk yang udah ditanyain dan dibilang bener
 }
 

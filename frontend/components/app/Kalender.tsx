@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { batas, belum, kelasHari, singkat, acaraKe, usai, warnaAntre, type Matkul } from '@/lib/data'
-import { beda, hariKe, iso, jadwalKe, lengkap, libur, liburSemester, minggu, pendek, tambah, titik, waktu } from '@/lib/tanggal'
+import { beda, hariKe, iso, jadwalKe, lengkap, libur, liburSemester, masukLagi, minggu, pendek, tambah, titik, waktu } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
 import { DaftarTugas, type Ujian } from './Dashboard'
 import { Ikon } from './Ikon'
@@ -44,6 +44,7 @@ export function Kalender() {
     return { d, s, teks, warna: ujian.length ? 'hitam' : w || (off && 'b-merahan'), lain: d.getMonth() !== bulan.getMonth(), nama: off || kelas.map(m => `${m.nama} ${titik(m.jam)}`).join(', ') }
   })
   // lima yang paling dekat, tugas sama ujian digabung
+  const lagi = masukLagi(data, hari)
   const semuaUjian: Ujian[] = data.mulai ? data.matkul.flatMap(m => m.hari ? Array.from({ length: 16 }, (_, i) => ({ m, a: acaraKe(m, i + 1) ?? '', w: jadwalKe(data, m.hari!, m.jam, i + 1) })).filter(x => x.a && x.w > kini) : []) : []
   // UTS atau UAS semua matkul jadi satu baris, biar daftarnya nggak penuh ujian
   const ujian = [...semuaUjian.filter(x => x.a === 'Kuis'), ...['UTS', 'UAS'].flatMap(a => {
@@ -75,7 +76,7 @@ export function Kalender() {
             {agenda.slice(0, muat).map(x => <li key={x.id}>{x.tugas ? <button className={x.warna} onClick={() => buka({ jenis: 'tugas', tugas: x.tugas })}><strong>{x.nama}</strong><span>{x.ket}</span></button> : <Pindah href={`/folder/${x.id}`} className={x.warna}><strong>{x.nama}</strong><span>{x.ket}</span></Pindah>}</li>)}
           </ul>
           {agenda.length > 5 && <button className="sisanya" aria-expanded={semua} onClick={() => setSemua(!semua)}>{semua ? 'Tutup lagi' : `Lihat ${agenda.length - muat} lagi`}</button>}
-          {!kelas.length && !tugas.length && <p>{libur(hari, data) ? `Libur, ${libur(hari, data)}.` : liburSemester(data, hari) ? `Libur semester.${hari < waktu(data.mulai!) ? ` Masuk lagi ${pendek(waktu(data.mulai!))}.` : ''}` : 'Kosong. Nggak ada kelas, nggak ada deadline.'}</p>}
+          {!kelas.length && !tugas.length && <p>{libur(hari, data) ? `Libur, ${libur(hari, data)}.` : liburSemester(data, hari) ? `Libur semester.${lagi ? ` Masuk lagi ${pendek(waktu(lagi))}.` : ''}` : 'Kosong. Nggak ada kelas, nggak ada deadline.'}</p>}
           <button className="tombol hp-saja" onClick={() => buka({ jenis: 'tugas', tgl: iso(hari) })}>Tambah tugas</button>
         </section>
         {!semua && <section className="kartu" data-k><h2>Deadline</h2><DaftarTugas tugas={dekat.flatMap(x => x.t ?? [])} ujian={dekat.flatMap(x => x.u ?? [])} kosong="Belum ada tugas. Catat satu biar nggak kelewat." gambar /></section>}

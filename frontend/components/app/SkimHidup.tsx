@@ -5,9 +5,10 @@ import { maskot, type Pose } from '@/lib/maskot'
 import { Skim } from '../Skim'
 import { salto } from '../SkimSalto'
 
+// girang: langsung salto begitu muncul.
 // Skim yang bisa dipencet: salto sebentar, terus balik ke posenya. Kalau posenya jadi senang, dia salto sendiri.
-export function SkimPencet({ pose }: { pose: Pose }) {
-  const badan = useRef<HTMLSpanElement>(null), lalu = useRef(pose)
+export function SkimPencet({ pose, girang }: { pose: Pose; girang?: boolean }) {
+  const badan = useRef<HTMLSpanElement>(null), lalu = useRef<Pose | null>(girang ? null : pose)
   const [senang, setSenang] = useState(false)
   useEffect(() => {
     if (pose === 'senang' && lalu.current !== pose) salto(badan.current)

@@ -4,16 +4,19 @@ import { useState, type ChangeEvent } from 'react'
 import { buang, kecilin } from '@/lib/berkas'
 import { idBaru, rapikan, selesai, ubah, type Matkul } from '@/lib/data'
 import { BATAS_FOTO, FOTO, gabung, type Kebaca } from '@/lib/jadwal'
-import { HARI, pendek, titik, UNEJ, waktu } from '@/lib/tanggal'
+import { HARI, kelar, pendek, tawaran, titik, waktu } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
 import { Ikon } from './Ikon'
 import { IsiJam } from './IsiJam'
 import { Kepala } from './Rangka'
 import { useRuang } from './ruang'
+import { useSemester } from './semester'
 import { SkimPencet } from './SkimHidup'
 
-export function IsiJadwal() {
-  const { data, kini, buka, kabar } = useRuang()
+// mulai semester baru dari sini = isiannya ikut kosong lagi
+export function IsiJadwal() { return <Isian key={useRuang().data.arsip?.length ?? 0} /> }
+function Isian() {
+  const { data, kini, buka, kabar } = useRuang(), { mulaiBaru } = useSemester(), unej = tawaran(kini), tamat = data.matkul.length > 0 && kelar(data, kini)
   const router = useRouter()
   const kosong = (): Matkul => ({ id: idBaru(), nama: '', hari: 1, jam: '07:30' })
   const [mulai, setMulai] = useState(data.mulai ?? ''), [libur, setLibur] = useState(data.libur ?? []) // tanggalnya nggak ditebak, tiap kampus beda
@@ -76,7 +79,7 @@ export function IsiJadwal() {
         <label className="foto"><Ikon n="foto" /><span><strong>{baca ? 'Skim lagi baca jadwalmu...' : 'Upload foto jadwal'}</strong>{baca ? 'Biasanya sebentar.' : 'Skim yang ngisiin. Fotonya dikirim ke Google, jadi tutup dulu nama dan NIM-mu.'}</span><b className="tombol" aria-hidden="true">{baca ? 'Tunggu' : 'Pilih foto'}</b><input type="file" accept={FOTO.join()} disabled={baca} aria-label="Upload foto jadwal" onChange={foto} /></label>
         {hasil && <p className="dari-foto" role="status">{hasil}</p>}
         <div className="mulai"><label>Minggu pertama kuliah<input type="date" value={mulai} onChange={e => { setSalah(''); setMulai(e.target.value) }} /></label>
-          <div className="b-masuk"><p>Lihat di kalender akademik. Belum tau? Kosongin dulu.</p><div>{UNEJ.map(u => <button key={u.mulai} type="button" aria-pressed={mulai === u.mulai} onClick={() => setMulai(u.mulai)}>UNEJ {u.nama}, {pendek(waktu(u.mulai))}</button>)}</div></div></div>
+          <div className="b-masuk"><p>{tamat ? 'Semester ini udah selesai. Buat jadwal berikutnya, mulai semester baru aja biar yang lama nggak ketimpa.' : 'Lihat di kalender akademik. Belum tau? Kosongin dulu.'}</p><div>{tamat ? <button type="button" onClick={mulaiBaru}>Mulai semester baru</button> : unej && <button type="button" aria-pressed={mulai === unej.mulai} onClick={() => { setSalah(''); setMulai(unej.mulai) }}>UNEJ {unej.nama}, {pendek(waktu(unej.mulai))}</button>}</div></div></div>
         <div className="b-libur"><p>Tanggal merah udah otomatis libur. <button type="button" className="b-tautan" onClick={() => setLibur([...libur, { dari: '', sampai: '' }])}>Tambah libur kampus</button></p>
           {libur.map((l, i) => { const isiL = (x: Partial<typeof l>) => { setSalah(''); setLibur(libur.with(i, { ...l, ...x })) }; return <div key={i}><label>Libur dari<input type="date" value={l.dari} onChange={e => isiL({ dari: e.target.value, ...(!l.sampai && { sampai: e.target.value }) })} /></label><label>Sampai<input type="date" value={l.sampai} min={l.dari} onChange={e => isiL({ sampai: e.target.value })} /></label><button type="button" className="kotak pencet" aria-label={`Hapus libur ${i + 1}`} onClick={() => setLibur(libur.filter((_, j) => j !== i))}><Ikon n="hapus" /></button></div> })}</div>
         <p className="hp-saja petunjuk">Matkul, pencet buat ganti</p>

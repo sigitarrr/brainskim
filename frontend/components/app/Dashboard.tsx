@@ -2,10 +2,10 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { macam, ukuran } from '@/lib/berkas'
-import { batas, belum, CONTOH, acaraKe, kelasHari, status, terakhir, ubah, warnaAntre, type Data, type Matkul, type Tugas } from '@/lib/data'
+import { batas, belum, CONTOH, acaraKe, kelasHari, namaSemester, status, terakhir, ubah, warnaAntre, type Data, type Matkul, type Tugas } from '@/lib/data'
 import { bagiLogo } from '@/lib/logo'
 import { tanya } from '@/lib/obrol'
-import { beda, HARI, hariKe, jadwalKe, lengkap, libur, minggu, pendek, sebut, titik, UAS, waktu } from '@/lib/tanggal'
+import { beda, HARI, hariKe, jadwalKe, kelar, lengkap, libur, masukLagi, minggu, pendek, sebut, titik, UAS, waktu } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
 import { Skim } from '../Skim'
 import { Gambar } from './Gambar'
@@ -13,12 +13,13 @@ import { Contoh, Ikon } from './Ikon'
 import { useLihat } from './Jendela'
 import { Kepala } from './Rangka'
 import { useRuang } from './ruang'
+import { useSemester } from './semester'
 import { SkimPencet } from './SkimHidup'
 
 export const mingguKe = (d: Data, kini: Date) => {
   if (!d.mulai) return d.matkul.length ? 'Tanggal masuk belum diisi' : 'Belum ada jadwal'
   const m = minggu(d, kini)
-  return m < 1 ? `Masuk ${pendek(waktu(d.mulai))}` : m > UAS ? 'Semester udah selesai' : libur(kini, d) ? 'Lagi libur' : `Minggu ke-${m}`
+  return m < 1 ? `Masuk ${pendek(waktu(d.mulai))}` : m > UAS ? kelar(d, kini) ? 'Semester udah selesai' : 'Masa UAS' : libur(kini, d) ? 'Lagi libur' : `Minggu ke-${m}`
 }
 // Folder yang materinya belum masuk tetap polos, yang merah cuma tulisannya. Kalau nggak, akun baru merah semua.
 export const warnaFolder = (d: Data, m: Matkul, kini: Date) => { const [w] = kabarMatkul(d, m, kini); return w === 'merah' ? '' : w }
@@ -37,12 +38,15 @@ const sisa = (t: Tugas, kini: Date) => {
 }
 
 export function Dashboard() {
-  const { data, kini, buka, kabar } = useRuang(), lihat = useLihat()
+  const { data, kini, buka, kabar } = useRuang(), lihat = useLihat(), { mulaiBaru } = useSemester()
   const [beres, setBeres] = useState<Tugas | null>(null)
   const [soal, setSoal] = useState(''), router = useRouter()
   if (!data.matkul.length) return <Baru />
 
-  const antre = belum(data), dekat = beres ?? antre[0], logo = bagiLogo(data.matkul), berikut = antre.filter(t => t.id !== dekat?.id).slice(0, 3)
+  const antre = belum(data), dekat = beres ?? antre[0], logo = bagiLogo(data.matkul), 
+    // arsip yang lebih baru = lagi buka semester lama, jadi nggak usah diajak pindah
+    tamat = !beres && kelar(data, kini) && data.tutupKelar !== data.mulai && !data.arsip?.some(a => !a.mulai || a.mulai > data.mulai!),
+    berikut = antre.filter(t => tamat || t.id !== dekat?.id).slice(0, 3), lagi = masukLagi(data, kini)
   const nama = (t: Tugas) => data.matkul.find(m => m.id === t.matkul)?.nama ?? 'Di luar matkul'
   const n = dekat ? beda(batas(dekat), kini) : 0
   const lewat = dekat && batas(dekat) < kini
@@ -68,13 +72,18 @@ export function Dashboard() {
       <button className="tombol putih" onClick={() => buka({ jenis: 'upload' })}>Upload materi</button>
     </Kepala>
     <div className="dash">
-      <section className={`kartu utama ${beres || !dekat ? 'hijau' : lewat ? 'merah' : 'kuning'}`} data-k>
+      {tamat ? <section className="kartu utama hijau b-tamat" data-k>
+        <p className="baris-label">{namaSemester(data)}, {data.matkul.length} matkul, {data.berkas.length} file</p>
+        <h2>Kelar!</h2>
+        <p className="nama-tugas"><span>{lagi ? `Masuk lagi ${pendek(waktu(lagi))}.` : 'Lanjut semester berikutnya?'}</span> <button className="b-tautan" onClick={() => ubah(() => ({ tutupKelar: data.mulai! }))}>Nanti aja</button></p>
+        <div className="jaga"><SkimPencet pose="senang" girang /><button className="tombol" onClick={mulaiBaru}>Semester baru</button></div>
+      </section> : <section className={`kartu utama ${beres || !dekat ? 'hijau' : lewat ? 'merah' : 'kuning'}`} data-k>
         <p className="baris-label">{dekat ? <>Deadline terdekat <b className="lap-saja putih">{nama(dekat)}</b><b>{beres ? 'Udah dikumpulin' : sisa(dekat, kini)}</b></> : 'Deadline terdekat'}</p>
         <h2 className={besar.length > 7 ? 'panjang' : ''}>{besar}</h2>
         <p className="nama-tugas">{dekat ? <span>{dekat.nama}, <span className="utuh">jam {titik(dekat.jam)}</span></span> : 'Nggak ada tugas yang nunggu.'}</p>
         <div className="jaga"><SkimPencet pose={beres ? 'senang' : dekat ? lewat ? 'panik' : 'jam' : 'senang'} />
           {dekat ? <button className="tombol" disabled={!!beres} onClick={() => kumpulkan(dekat)}>Kumpulkan</button> : <button className="tombol" onClick={() => buka({ jenis: 'tugas' })}>Tambah tugas</button>}</div>
-      </section>
+      </section>}
       <section className="kartu berikut" data-k><div className="judul"><h2>Deadline berikutnya</h2><button className="kotak pencet plus" aria-label="Tambah tugas" title="Tambah tugas" onClick={() => buka({ jenis: 'tugas' })}><Ikon n="tambah" /></button></div><DaftarTugas tugas={berikut} kosong="Belum ada lagi. Santai dulu." hitung gambar /></section>
       <div className="cepat hp-saja" data-k>
         <button onClick={() => buka({ jenis: 'upload' })}><b className="hijau"><Ikon n="naik" /></b>Upload</button>
@@ -127,7 +136,7 @@ function Baru() {
   const { data, kini } = useRuang()
   const langkah = [['Isi jadwal', 'Cukup sekali per semester'], ['Upload materi pertama', 'Bisa langsung kamu tanyain ke Skim'], ['Catat tugas', 'Biar kelihatan sebelum telat']]
   return <>
-    <Kepala atas="Baru gabung" judul={lengkap(kini)} />
+    <Kepala atas={data.arsip?.length ? data.mulai ? mingguKe(data, kini) : 'Semester baru' : 'Baru gabung'} judul={lengkap(kini)} />
     <div className="dash baru">
       <section className="kartu utama kuning" data-k>
         <h2 className="panjang">Halo, {data.nama}!</h2>

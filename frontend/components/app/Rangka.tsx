@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { siapkan } from '@/lib/berkas'
 import { belumMasuk, kelasHari, ubah, useData, usai } from '@/lib/data'
 import { geserHalaman, tenang } from '@/lib/lempar'
-import { iso, tambah, titik, waktu } from '@/lib/tanggal'
+import { iso, liburSemester, tambah, titik, waktu } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
 import { Logo, Skim } from '../Skim'
 import { Ikon } from './Ikon'
@@ -94,7 +94,7 @@ export function Rangka({ children }: { children: ReactNode }) {
               const lagi = (+waktu(iso(kini), m.jam) - +kini) / 36e5, lewat = usai(m, kini, kini)
               return <Pindah key={m.id} href={`/folder/${m.id}`} className={lewat ? 'hijau' : 'kuning'}><strong>{m.nama}</strong>{titik(m.jam)}{lewat ? ', selesai' : lagi <= 0 ? ', lagi jalan' : lagi < 1 ? ', sebentar lagi' : `, ${Math.round(lagi)} jam lagi`}</Pindah>
             })}
-            {!hariIni.length && <p><strong>{data.matkul.length ? 'Nggak ada kelas' : 'Belum ada jadwal'}</strong>Skim tidur dulu</p>}
+            {!hariIni.length && <p><strong>{data.matkul.length ? liburSemester(data, kini) ? 'Libur semester' : 'Nggak ada kelas' : 'Belum ada jadwal'}</strong>Skim tidur dulu</p>}
             {kurang.length > 0
               ? <><h2>Belum masuk{lebih(kurang.length - 1, '/folder')}</h2><button className="merah" onClick={() => buka({ jenis: 'upload', matkul: kurang[0].m.id, ke: kurang[0].n })}><strong>{kurang[0].m.nama}</strong>Pertemuan {kurang[0].n}, upload</button></>
               : besok.length > 0 && <><h2>Besok{lebih(besok.length - 1, '/kalender')}</h2><Pindah href={`/folder/${besok[0].id}`}><strong>{besok[0].nama}</strong>{titik(besok[0].jam)}</Pindah></>}

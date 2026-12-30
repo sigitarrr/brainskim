@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { batas, belum, kelasHari, singkat, acaraKe, usai, warnaAntre, type Matkul } from '@/lib/data'
-import { beda, hariKe, iso, jadwalKe, lengkap, libur, minggu, tambah, titik, waktu } from '@/lib/tanggal'
+import { beda, hariKe, iso, jadwalKe, lengkap, libur, liburSemester, minggu, pendek, tambah, titik, waktu } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
 import { DaftarTugas, type Ujian } from './Dashboard'
 import { Ikon } from './Ikon'
@@ -75,7 +75,7 @@ export function Kalender() {
             {agenda.slice(0, muat).map(x => <li key={x.id}>{x.tugas ? <button className={x.warna} onClick={() => buka({ jenis: 'tugas', tugas: x.tugas })}><strong>{x.nama}</strong><span>{x.ket}</span></button> : <Pindah href={`/folder/${x.id}`} className={x.warna}><strong>{x.nama}</strong><span>{x.ket}</span></Pindah>}</li>)}
           </ul>
           {agenda.length > 5 && <button className="sisanya" aria-expanded={semua} onClick={() => setSemua(!semua)}>{semua ? 'Tutup lagi' : `Lihat ${agenda.length - muat} lagi`}</button>}
-          {!kelas.length && !tugas.length && <p>{libur(hari, data) ? `Libur, ${libur(hari, data)}.` : 'Kosong. Nggak ada kelas, nggak ada deadline.'}</p>}
+          {!kelas.length && !tugas.length && <p>{libur(hari, data) ? `Libur, ${libur(hari, data)}.` : liburSemester(data, hari) ? `Libur semester.${hari < waktu(data.mulai!) ? ` Masuk lagi ${pendek(waktu(data.mulai!))}.` : ''}` : 'Kosong. Nggak ada kelas, nggak ada deadline.'}</p>}
           <button className="tombol hp-saja" onClick={() => buka({ jenis: 'tugas', tgl: iso(hari) })}>Tambah tugas</button>
         </section>
         {!semua && <section className="kartu" data-k><h2>Deadline</h2><DaftarTugas tugas={dekat.flatMap(x => x.t ?? [])} ujian={dekat.flatMap(x => x.u ?? [])} kosong="Belum ada tugas. Catat satu biar nggak kelewat." gambar /></section>}

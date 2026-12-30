@@ -23,7 +23,7 @@ const NASIONAL: Record<string, string> = {
   '2027-08-15': 'Maulid Nabi', '2027-08-17': 'Hari Kemerdekaan', '2027-12-24': 'Cuti bersama Natal', '2027-12-25': 'Natal', '2027-12-26': 'Isra Mikraj',
 }
 // SK Rektor UNEJ 1303/DST/UN25/DT.00.00/2026, baris Masa Kuliah
-export const UNEJ = [{ nama: 'gasal', mulai: '2026-08-18' }, { nama: 'genap', mulai: '2027-02-22' }]
+export const UNEJ = [{ nama: 'gasal', mulai: '2026-08-18', selesai: '2026-12-18' }, { nama: 'genap', mulai: '2027-02-22', selesai: '2027-06-25' }]
 
 // libur: libur kampus yang diisi sendiri, di luar tanggal merah
 export type Libur = { dari: string; sampai: string }
@@ -50,6 +50,12 @@ export const minggu = (k: Kuliah, kini: Date) => {
   return s > p[UAS - 1] ? UAS + 1 : p.filter(x => x <= s).length
 }
 export const jadwalKe = (k: Kuliah, hari: number, jam: string, n: number) => waktu(iso(tambah(pekan(k)[n - 1], hari - 1)), jam)
+// Sebelum minggu pertama atau sesudah pertemuan 16. Kampus yang tanggal selesainya ketahuan ditunggu sampai tanggal itu.
+export const liburSemester = (k: Kuliah, d: Date) => {
+  if (!k.mulai) return false
+  const m = minggu(k, d), akhir = UNEJ.find(u => u.mulai === k.mulai)?.selesai
+  return m < 1 || m > UAS && !(akhir && iso(d) <= akhir)
+}
 
 export const titik = (jam: string) => jam.replace(':', '.')
 export const lengkap = (d: Date) => d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })

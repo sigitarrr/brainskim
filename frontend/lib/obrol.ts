@@ -1,8 +1,10 @@
 // Obrolan sama Skim. Jawaban yang lagi jalan disimpan di sini, jadi tetap lanjut walau pindah menu.
 import { useSyncExternalStore } from 'react'
+import { laju, potong } from './alir.ts'
 import { ambil, macam } from './berkas.ts'
 import { baca, CONTOH, idBaru, materiKe, ubah, type Berkas, type Data, type Obrolan, type Ucapan } from './data.ts'
 import { BATAS } from './gemini.ts'
+import { tenang } from './lempar.ts'
 import { bacaMateri, type Materi } from './materi.ts'
 
 type Keadaan = { aktif: string | null; sumber: string | null; jalan: { id: string; teks: string } | null; galat: { id: string; teks: string } | null }
@@ -11,6 +13,33 @@ let kini = awal, henti: AbortController | null = null
 const pendengar = new Set<() => void>()
 const atur = (x: Partial<Keadaan>) => { kini = { ...kini, ...x }; pendengar.forEach(f => f()) }
 export const useObrol = () => useSyncExternalStore(f => { pendengar.add(f); return () => { pendengar.delete(f) } }, () => kini, () => awal)
+
+// Jawaban yang lagi keluar disimpan terpisah, jadi yang digambar ulang tiap saat cuma kotak jawabannya, bukan satu halaman
+let tampil = ''
+const penonton = new Set<() => void>()
+export const useAlir = () => useSyncExternalStore(f => { penonton.add(f); return () => { penonton.delete(f) } }, () => tampil, () => '')
+// Tab yang nggak kelihatan nggak dikasih giliran gambar, jadi ada cadangan waktunya
+const giliran = () => new Promise<void>(ok => { const t = setTimeout(ok, 250); requestAnimationFrame(() => { clearTimeout(t); ok() }) })
+// Ngeluarin teks yang udah datang pelan-pelan. Balikin berapa huruf yang udah kelihatan.
+async function keluarkan(id: string, isi: () => string, selesai: () => boolean, tanda: AbortSignal) {
+  let n = 0, v = 0, lalu = performance.now()
+  tampil = ''
+  for (;;) {
+    await giliran()
+    if (tanda.aborted) return Math.floor(n)
+    const teks = isi(), habis = selesai(), t = performance.now(), ms = Math.min(t - lalu, 100)
+    lalu = t
+    if (tenang() || document.hidden) n = teks.length
+    else if (n < teks.length) { v = laju(v, teks.length - n, ms, habis); n = Math.min(teks.length, n + v * ms / 1000) }
+    const baru = potong(teks, Math.floor(n))
+    if (baru && baru !== tampil) {
+      tampil = baru
+      penonton.forEach(f => f())
+      if (!kini.jalan?.teks) atur({ jalan: { id, teks: baru } })
+    }
+    if (habis && n >= teks.length) return n
+  }
+}
 
 const cari = (id: string | null) => baca()?.obrolan?.find(o => o.id === id)
 const ganti = (id: string, f: (o: Obrolan) => Obrolan) => ubah(d => ({ obrolan: d.obrolan?.map(o => o.id === id ? f(o) : o) }))
@@ -104,8 +133,8 @@ export async function jawab(id: string) {
 async function alirkan(id: string, pesan: Ucapan[], dibaca: Berkas[], punya: number, materi = false) {
   henti = new AbortController()
   atur({ jalan: { id, teks: '' }, galat: null })
-  let teks = '', galat = ''
-  const file: Berkas[] = []
+  let teks = '', galat = '', habis = false
+  const file: Berkas[] = [], keluar = materi ? null : keluarkan(id, () => teks, () => habis, henti.signal)
   try {
     if (punya && !dibaca.length) throw new Error('Filenya lebih dari 18 MB, kegedean buat dibaca Skim. Bagi dua atau kecilin dulu ya.')
     const form = new FormData()
@@ -125,11 +154,14 @@ async function alirkan(id: string, pesan: Ucapan[], dibaca: Berkas[], punya: num
       const { done, value } = await aliran.read().catch(e => { throw henti!.signal.aborted ? e : new Error('Jawabannya keputus di tengah jalan.') })
       if (done) break
       teks += dekode.decode(value, { stream: true })
-      atur({ jalan: { id, teks } })
+      if (materi) atur({ jalan: { id, teks } })
     }
   } catch (e) {
     if (henti.signal.aborted) { if (materi) teks = '' }
     else galat = e instanceof TypeError ? 'Nggak bisa nyambung. Cek internetmu, terus coba lagi.' : (e as Error).message
   }
+  habis = true
+  const n = await keluar
+  if (keluar && henti.signal.aborted) teks = teks.slice(0, n!) // dihentiin: yang kesimpan sama kayak yang udah kelihatan
   return { teks, galat, file, punya }
 }

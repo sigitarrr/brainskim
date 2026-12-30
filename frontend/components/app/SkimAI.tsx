@@ -1,9 +1,9 @@
 'use client'
 import { useRouter } from 'next/navigation'
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { acaraKe, ubah, type Data, type Obrolan } from '@/lib/data'
 import { BATAS } from '@/lib/gemini'
-import { berkasSumber, bukaObrolan, jawab, muat, pilihSumber, stop, tanya, useObrol } from '@/lib/obrol'
+import { berkasSumber, bukaObrolan, jawab, muat, pilihSumber, stop, tanya, useAlir, useObrol } from '@/lib/obrol'
 import { tenang } from '@/lib/lempar'
 import { beda } from '@/lib/tanggal'
 import { detik, idYoutube, linkVideo } from '@/lib/youtube'
@@ -69,8 +69,14 @@ export function Cakap({ o, sumber, saran }: { o?: Obrolan; sumber: string | null
   useEffect(() => { draf = teks }, [teks])
   const daftar = useRef<HTMLDivElement>(null)
   const lagi = !!o && jalan?.id === o.id, salah = o && galat?.id === o.id ? galat.teks : null, banyak = o?.pesan.length ?? 0
-  // ikut turun waktu jawabannya nambah, kecuali lagi digulung ke atas
-  useLayoutEffect(() => { const e = daftar.current!; e.scrollTop = e.scrollHeight }, [o?.id, banyak, salah])
+  // buka obrolan atau kirim pesan: langsung ke bawah. Jawaban yang baru kelar nggak narik orang yang lagi baca di atas.
+  const dibuka = useRef<string | null | undefined>(null), punyaku = o?.pesan.at(-1)?.dari === 'aku'
+  useLayoutEffect(() => {
+    const e = daftar.current!
+    if (dibuka.current !== o?.id || punyaku) e.scrollTop = e.scrollHeight
+    else if (e.scrollHeight - e.scrollTop - e.clientHeight < 160) e.scrollTo({ top: e.scrollHeight, behavior: tenang() ? 'auto' : 'smooth' })
+    dibuka.current = o?.id
+  }, [o?.id, banyak, salah, punyaku])
   // cuma pesan yang barusan dikirim yang terbang, bukan waktu buka obrolan lama
   const kotak = useRef<HTMLTextAreaElement>(null), tadi = useRef({ id: o?.id, banyak })
   useLayoutEffect(() => {
@@ -80,17 +86,15 @@ export function Cakap({ o, sumber, saran }: { o?: Obrolan; sumber: string | null
     const e = daftar.current!, pesan = [...e.querySelectorAll<HTMLElement>('.aku')].at(-1)
     if (pesan) terbang(pesan, e, kotak.current!)
   }, [o, banyak, lagi])
-  useEffect(() => { const e = daftar.current!; if (e.scrollHeight - e.scrollTop - e.clientHeight < 160) e.scrollTop = e.scrollHeight }, [jalan?.teks])
-  // kotak mikirnya melar jadi kotak jawaban, bukan diganti mendadak
+  // kotak jawaban mulai dari ukuran kotak mikirnya, terus tumbuh bareng tulisannya
   const kotakMikir = useRef<DOMRect>(null), mulaiJawab = lagi && !!jalan.teks
   useLayoutEffect(() => {
     const e = daftar.current!, m = e.querySelector('.mikir'), r = kotakMikir.current
     kotakMikir.current = m?.getBoundingClientRect() ?? null
     const baru = !m && r && mulaiJawab && !tenang() ? [...e.querySelectorAll<HTMLElement>('.dia')].at(-1) : null
     if (!baru) return
-    const { width, height } = baru.getBoundingClientRect(), cara = { duration: 300, easing: 'cubic-bezier(.3,.7,.2,1)' }
-    baru.animate([{ width: r!.width + 'px', height: r!.height + 'px' }, { width: width + 'px', height: height + 'px' }], cara)
-    baru.querySelector(':scope>div')?.animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1 }], cara)
+    Object.assign(baru.style, { minWidth: r!.width + 'px', minHeight: r!.height + 'px' })
+    baru.querySelector(':scope>div')?.animate([{ opacity: 0 }, { opacity: 1 }], 200)
   }, [lagi, mulaiJawab])
   function kirim(e?: FormEvent) {
     e?.preventDefault()
@@ -110,7 +114,7 @@ export function Cakap({ o, sumber, saran }: { o?: Obrolan; sumber: string | null
         {o?.pesan.map((p, i) => p.dari === 'aku'
           ? <p key={i} className="aku">{p.teks}</p>
           : <Jawaban key={i} teks={p.teks} video={satu}>{p.file && <small>Dibaca: {p.file.slice(0, 3).join(', ')}{p.file.length > 3 && ` dan ${p.file.length - 3} lagi`}{!!p.lewat && `. ${p.lewat} file nggak ikut karena kebanyakan`}</small>}</Jawaban>)}
-        {lagi && (jalan.teks ? <Jawaban teks={jalan.teks} video={satu} /> : <Mikir baca={!!dipakai.length || !!video.length} />)}
+        {lagi && (jalan.teks ? <Mengalir video={satu} daftar={daftar} /> : <Mikir baca={!!dipakai.length || !!video.length} />)}
         {salah && <p className="salah" role="alert">{salah}{o!.pesan.at(-1)!.dari === 'aku' && <button onClick={() => jawab(o!.id)}>Coba lagi</button>}</p>}
       </div>
       <form className="tulis" onSubmit={kirim}>
@@ -122,6 +126,25 @@ export function Cakap({ o, sumber, saran }: { o?: Obrolan; sumber: string | null
       <p className="catatan-ai">Skim bisa salah. Obrolan dan materi yang kamu pilih dikirim ke Google, jadi tutup dulu nama dan NIM-mu.</p>
     </section>
   )
+}
+
+// Jawaban yang lagi keluar. Layarnya ikut turun pelan, kecuali orangnya gulung ke atas. Balik ke bawah = ikut lagi.
+function Mengalir({ video, daftar }: { video?: string; daftar: RefObject<HTMLDivElement | null> }) {
+  const teks = useAlir()
+  useEffect(() => {
+    let ikut = true, lalu = daftar.current!.scrollTop, id = requestAnimationFrame(function turun() {
+      const e = daftar.current
+      if (!e) return
+      const sisa = e.scrollHeight - e.clientHeight - e.scrollTop
+      if (e.scrollTop < lalu - 2) ikut = false
+      else if (sisa < 40) ikut = true
+      if (ikut && sisa > 0) e.scrollTop += Math.ceil(sisa * .2)
+      lalu = e.scrollTop
+      id = requestAnimationFrame(turun)
+    })
+    return () => cancelAnimationFrame(id)
+  }, [daftar])
+  return <Jawaban teks={teks} video={video} />
 }
 
 // Nunggu jawaban: bentuknya sama persis kayak jawabannya nanti, isinya garis yang distabilo sendiri. Keterangannya cuma buat pembaca layar.

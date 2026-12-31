@@ -4,8 +4,8 @@ import { SKEMA, SURUH_MATERI } from './materi.ts'
 import { idYoutube, linkVideo } from './youtube.ts'
 
 export type Pesan = { dari: 'aku' | 'skim'; teks: string }
-export const MODEL = 'gemini-helium'
-export const CADANGAN = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'] // dipakai berurutan kalau MODEL lagi penuh
+export const MODEL = 'gemini-3.5-flash-lite'
+export const CADANGAN = ['gemini-3.1-flash-lite', 'gemini-helium'] // dipakai berurutan kalau MODEL lagi penuh. helium terakhir: jawaban pertamanya bisa 30 detik
 export const BATAS = { teks: 4000, riwayat: 20, file: 10, video: 3, ukuran: 18 * 1024 * 1024 }
 
 const SIFAT = `Kamu Skim, teman belajar mahasiswa Indonesia di aplikasi BrainSkim. Jawab pakai bahasa Indonesia santai (kamu, nggak, udah) dengan kata yang gampang, kecuali diminta bahasa lain.

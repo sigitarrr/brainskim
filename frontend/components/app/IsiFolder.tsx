@@ -7,14 +7,14 @@ import { beda, HARI, jadwalKe, pendek, sebut, titik, UAS } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
 import { Skim } from '../Skim'
 import { Ikon } from './Ikon'
-import { DaftarFile, Kisi, useLihat } from './Jendela'
+import { DaftarFile, Kisi, useBelajar } from './Jendela'
 import { Kepala } from './Rangka'
 import { useRuang } from './ruang'
 import { SkimPencet } from './SkimHidup'
 import { Taruh } from './Taruh'
 
 export function IsiFolder({ id }: { id: string }) {
-  const { data, kini, buka, kabar } = useRuang(), router = useRouter(), lihat = useLihat(), warna = warnaAntre(data, kini)
+  const { data, kini, buka, kabar } = useRuang(), router = useRouter(), belajar = useBelajar(), warna = warnaAntre(data, kini)
   const m = data.matkul.find(x => x.id === id)
   if (!m) return <><Kepala atas="Nggak ketemu" judul="Folder" kembali="/folder" /><section className="kartu sepi" data-k><Skim pose="panik" /><div><h2>Foldernya nggak ada.</h2><p>Mungkin udah dihapus.</p><Pindah href="/folder" className="tombol">Balik ke My Folder</Pindah></div></section></>
 
@@ -40,7 +40,7 @@ export function IsiFolder({ id }: { id: string }) {
         : <section className="kartu" data-k><div className="b-judul"><h2>16 pertemuan</h2><span className="b-jagain hp-saja"><SkimPencet pose={pose} /></span></div><Kisi m={m} lepas klik={ke => buka({ jenis: 'pertemuan', matkul: m, ke })} /></section>}
       <div className="sisi">
         {ujian && <section className="kartu kuning hitung" data-k><span>{ujian.a} {m.nama}</span><strong>{sisa ? `${sisa} hari` : 'Hari ini!'}</strong><p>{pendek(ujian.d!)}. {bolong.length ? `Pertemuan ${bolong.join(', ')} belum masuk.` : 'Materi yang udah lewat lengkap semua.'}</p><button className="tombol" onClick={() => latihan(ujian.n)}>Buat latihan {ujian.a}</button></section>}
-        {terbaru.length > 0 && hari !== null && <section className="kartu hp-saja terbaru" data-k><h2>Materi terbaru</h2><ul className="tugas">{terbaru.map(b => <li key={b.id}><button onClick={() => lihat(b)}><b className={`hijau${acaraKe(m, b.ke) ? ' b-kata' : ''}`}>{acaraKe(m, b.ke) ?? b.ke}</b><span><strong>{b.yt ? b.nama : b.nama.replace(/\.\w+$/, '')}</strong>{b.id === CONTOH ? 'Contoh' : b.yt ? 'YouTube' : ukuran(b.ukuran)}</span></button></li>)}</ul></section>}
+        {terbaru.length > 0 && hari !== null && <section className="kartu hp-saja terbaru" data-k><h2>Materi terbaru</h2><ul className="tugas">{terbaru.map(b => <li key={b.id}><button onClick={() => belajar(b)}><b className={`hijau${acaraKe(m, b.ke) ? ' b-kata' : ''}`}>{acaraKe(m, b.ke) ?? b.ke}</b><span><strong>{b.yt ? b.nama : b.nama.replace(/\.\w+$/, '')}</strong>{b.id === CONTOH ? 'Contoh' : b.yt ? 'YouTube' : ukuran(b.ukuran)}</span></button></li>)}</ul></section>}
         <section className="kartu tugasnya" data-k><h2>Tugas</h2>{tugas.length ? <ul className={`kelasnya${tugas.length > 3 ? ' rapat' : ''}`}>{tugas.slice(0, 5).map(t => {
           const n = beda(batas(t), kini), telat = batas(t) < kini
           return <li key={t.id}><button className={t.selesai ? 'hijau' : warna(t).replace('hijau', 'polosan')} onClick={() => buka({ jenis: 'tugas', tugas: t })}><strong>{t.nama}</strong><span>{t.selesai ? `Selesai ${pendek(new Date(t.selesai))}` : `${telat && !n ? 'Telat' : sebut(n)} ${titik(t.jam)}`}{!t.selesai && <span className="lap-saja">, belum dikumpulkan</span>}</span></button></li>

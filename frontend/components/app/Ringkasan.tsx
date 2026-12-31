@@ -66,7 +66,7 @@ export function Ringkasan({ id, ke }: { id: string; ke: number }) {
       <aside className="b-kanan">
         <p className="b-balon" aria-live="polite" data-k>{kata}</p>
         <div className="b-tokoh"><SkimPencet pose={pose} /></div>
-        <div className="kartu b-daftar" data-k><h3>{video.length === file.length ? 'Dari video ini' : 'Dari file ini'}</h3>
+        <div className="kartu b-daftar" data-k><h3>{video.length === file.length ? 'Buka videonya' : 'Buka file aslinya'}</h3>
           {file.slice(0, 3).map(b => b.yt ? <button key={b.id} className="b-berkas b-video" title={`Tonton ${b.nama}`} onClick={() => lihat(b)}><KartuVideo id={b.yt} judul={b.nama} ket="Tonton di YouTube" /></button> : <button key={b.id} className="b-berkas" title={b.nama} onClick={() => lihat(b)}>{b.nama}</button>)}
           {file.length > 3 && <small>{file.length - 3} file lagi</small>}
         </div>

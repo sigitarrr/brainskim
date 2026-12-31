@@ -143,10 +143,10 @@ function Tanya() {
   )
 }
 
-const fitur: { nama: string; warna: string; segera?: boolean; judul: string; teks: string; isi: ReactNode }[] = [
+const fitur: { nama: string; warna: string; judul: string; teks: string; isi: ReactNode }[] = [
   { nama: 'Folder', warna: 'hijau', judul: 'Tiap pertemuan punya tempatnya.', teks: 'Isi jadwal sekali, 16 pertemuan langsung jadi. Yang merah bolong, coba pencet.', isi: <div className="map" data-isi><span className="kuping">Basis Data</span><Petak /></div> },
   { nama: 'Rangkuman', warna: 'kuning', judul: 'Rangkuman yang bisa dicek.', teks: 'Pencet satu poin, Skim tunjukin kalimat aslinya di file dosen.', isi: <Rangkuman /> },
-  { nama: 'Pengingat', warna: 'merah', segera: true, judul: 'Diingetin sebelum telat.', teks: 'Lewat email, cuma kalau perlu. Pencet tanggalnya buat lihat isinya.', isi: <Pengingat /> },
+  { nama: 'Pengingat', warna: 'merah', judul: 'Diingetin sebelum telat.', teks: 'Lewat email, cuma kalau perlu. Pencet tanggalnya buat lihat isinya.', isi: <Pengingat /> },
   { nama: 'Scan jadwal', warna: 'hijau', judul: 'Foto jadwalnya, nggak usah ngetik.', teks: 'Yang Skim ragu ditandain kuning, kamu cek dulu baru disimpan.', isi: <Scan /> },
   { nama: 'YouTube', warna: 'merah', judul: 'Video panjang jadi poin pendek.', teks: 'Tempel link video publik. Pencet menitnya, videonya lompat ke situ.', isi: <Video /> },
   { nama: 'Flashcard', warna: 'hijau', judul: 'Hafalan yang tinggal dibalik.', teks: 'Kartunya dibikin dari materimu sendiri. Yang belum hafal muncul lagi.', isi: <Flashcard /> },
@@ -181,7 +181,7 @@ export function Fitur() {
   return (
     <div className="fitur">
       <div className="daftar" data-k>
-        {fitur.map((x, n) => <button key={x.nama} aria-pressed={n === pilih} onClick={e => ganti(n, e.currentTarget)}>{x.nama}{x.segera && <span className="segera">Segera</span>}</button>)}
+        {fitur.map((x, n) => <button key={x.nama} aria-pressed={n === pilih} onClick={e => ganti(n, e.currentTarget)}>{x.nama}</button>)}
       </div>
       <section className={`kartu ${f.warna} panel`} key={f.nama} ref={panel} data-k><h1>{f.judul}</h1><p>{f.teks}</p>{f.isi}</section>
     </div>

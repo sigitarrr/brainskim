@@ -123,7 +123,7 @@ export function Cakap({ o, sumber, saran }: { o?: Obrolan; sumber: string | null
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); kirim() } }} />
         {lagi ? <button type="button" aria-label="Berhenti" onClick={stop}><Ikon n="henti" /></button> : <button disabled={!teks.trim()}>Kirim</button>}
       </form>
-      <p className="catatan-ai">Skim bisa salah. Obrolan dan materi yang kamu pilih dikirim ke Google, jadi tutup dulu nama dan NIM-mu.</p>
+      <p className="catatan-ai">Skim bisa salah. <span>Obrolan dan materi yang kamu pilih dikirim ke Google, jadi tutup dulu nama dan NIM-mu.</span></p>
     </section>
   )
 }

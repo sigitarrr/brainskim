@@ -84,13 +84,13 @@
 @media (max-width:700px),(max-width:1100px) and (orientation:portrait){
   .b-materi{display:flex;flex-direction:column}
   .b-tab{padding:5px;border-radius:16px}.b-tab button{flex:none;padding:10px 14px;font-size:15px}
-  .app .b-isi{padding:20px 18px;overflow:visible;min-height:380px}.app .b-isi h2{font-size:30px}
-  .b-rangkum{gap:20px}.b-inti{font-size:19px}.b-poin{grid-template-columns:minmax(0,1fr);gap:14px}.b-poin h3{font-size:20px}.b-poin p{font-size:16px}.b-bulat{width:52px;height:52px}.b-terbang{display:none}
-  .b-materi .b-hal{font-size:14px;padding:6px 8px}
-  .b-materi .b-flash{min-height:250px;width:100%}.b-flash>span{padding:18px}.b-flash strong{font-size:27px}.b-flash span:last-child strong{font-size:23px}
+  .app .b-isi{padding:20px 18px;overflow:visible;min-height:380px}.app .b-isi h2{font-size:24px}
+  .b-rangkum{gap:20px}.b-inti{font-size:16px;line-height:1.6}.b-poin{grid-template-columns:minmax(0,1fr);gap:14px}.b-poin h3{font-size:17px}.b-poin p{font-size:15px}.b-bulat{width:40px;height:40px;font-size:20px}.b-terbang{display:none}
+  .b-materi .b-hal{font-size:13px;padding:7px 7px}
+  .b-materi .b-flash{min-height:250px;width:100%}.b-flash>span{padding:18px}.b-flash strong{font-size:22px}.b-flash span:last-child strong{font-size:19px}
   .b-dua .tombol{padding:0 8px}
-  .b-peta{display:flex;flex-direction:column;gap:16px}.b-peta>svg{display:none}.b-peta>b{position:static;translate:none;width:130px;height:60px;font-size:28px}.b-peta>div::before{content:none}.b-peta::before{content:"";position:absolute;left:50%;top:20px;bottom:20px;border-left:4px solid var(--tinta)}.b-peta>div>button{font-size:21px}.b-peta li{font-size:16px}
-  .app .b-soal h2{font-size:24px}.b-soal ul{grid-template-columns:minmax(0,1fr);gap:13px}.b-soal li button{min-height:56px;font-size:16px}.b-soal li b{width:36px;height:36px;font-size:18px}.b-sebab{flex-direction:column;align-items:stretch;font-size:16px;gap:12px}
+  .b-peta{display:flex;flex-direction:column;gap:16px}.b-peta>svg{display:none}.b-peta>b{position:static;translate:none;width:130px;height:54px;font-size:22px}.b-peta>div::before{content:none}.b-peta::before{content:"";position:absolute;left:50%;top:20px;bottom:20px;border-left:4px solid var(--tinta)}.b-peta>div>button{font-size:18px}.b-peta li{font-size:15px}
+  .app .b-soal h2{font-size:20px}.b-soal ul{grid-template-columns:minmax(0,1fr);gap:13px}.b-soal li button{min-height:52px;font-size:15px}.b-soal li b{width:32px;height:32px;font-size:16px}.b-sebab{flex-direction:column;align-items:stretch;font-size:15px;gap:12px}
   .app .b-isi4{padding:16px}.b-chat{overflow:visible}.b-chat p{font-size:16px;max-width:90%;padding:11px 14px}.b-dia .skim{width:40px}.b-usul button{font-size:15px}
   .b-file{container-type:inline-size;gap:18px}.b-slide{width:100%;margin:0}.b-slide ul{font-size:5.6cqw}.app .b-isi5{min-height:0}.b-isi5 .b-file{flex:none}
   .b-kanan{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:var(--sela);align-items:center}.b-daftar{grid-column:1/-1;order:-1}.b-balon{font-size:16px;padding:14px 16px}.b-balon::after{left:auto;right:-13px;bottom:50%;transform:translateY(50%) rotate(-45deg)}
@@ -115,7 +115,7 @@
 .b-kutip p{font-size:1.35rem;line-height:1.6}.b-kutip mark{color:inherit;font-weight:600;background:linear-gradient(var(--kuning),var(--kuning)) 0/100% 100% no-repeat;animation:b-sapu .7s .15s backwards}@keyframes b-sapu{from{background-size:0 100%}}
 .app .b-isi4:has(>.cakap){padding:0;overflow:hidden}.app .b-isi4>.cakap{flex:1;min-height:0;height:auto;border:0;border-radius:0;box-shadow:none}
 .b-daftar>button:disabled{opacity:.5}
-@media (max-width:700px),(max-width:1100px) and (orientation:portrait){.b-ringkas .b-proses{gap:10px}.b-proses li{padding:9px 10px;font-size:15px;gap:8px}.b-kutip p{font-size:18px}.app .b-isi4:has(>.cakap){height:max(420px,calc(100dvh - 300px))}.b-peta>b.b-panjang{font-size:18px}}
+@media (max-width:700px),(max-width:1100px) and (orientation:portrait){.b-ringkas .b-proses{gap:10px}.b-proses li{padding:9px 10px;font-size:15px;gap:8px}.b-kutip p{font-size:18px}.app .b-isi4:has(>.cakap){height:max(420px,calc(100dvh - 300px))}.b-peta>b.b-panjang{font-size:16px}}
 .app .b-daftar>.b-tanya{border-color:var(--tinta);background:var(--kertas);font-size:1rem;line-height:1.25}.app .b-daftar>.b-tanya:hover:enabled{background:var(--kuning)}
 @media (min-width:1101px),(min-width:701px) and (orientation:landscape){.b-rangkum{gap:1.1rem}}
 @media (max-width:700px){.b-proses .b-tunggu{display:none}.b-proses li{white-space:nowrap}}

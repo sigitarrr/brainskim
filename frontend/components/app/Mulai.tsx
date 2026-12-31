@@ -23,11 +23,12 @@ export function Mulai() {
   const tombol = ADA_GOOGLE && (akun.status === 'tamu' || akun.status === 'keluar') && <button className={`tombol${data ? ' putih' : ''}`} onClick={google}>Masuk pakai Google</button>
   const pesan = salah && <strong role="alert">{salah}</strong>
   if (data) return <><Pindah href="/dashboard" className="tombol">Lanjut sebagai {data.nama}</Pindah>{tombol}{pesan}</>
+  // Nama doang tanpa login cuma buat di laptop sendiri yang kunci Supabase-nya kosong
+  if (ADA_GOOGLE) return <>{tombol}{pesan}</>
   return <>
-    {tombol}{pesan}
     <form onSubmit={e => { e.preventDefault(); simpan({ nama: nama.trim(), mulai: null, matkul: [], tugas: [], berkas: [] }); router.push('/dashboard') }}>
-      <label>{ADA_GOOGLE ? 'Coba tanpa akun' : 'Nama panggilanmu'}<input value={nama} onChange={e => { e.target.setCustomValidity(''); setNama(e.target.value) }} onInvalid={e => e.currentTarget.setCustomValidity('Isi dulu nama panggilanmu ya.')} required pattern=".*\S.*" maxLength={20} autoComplete="given-name" aria-label="Nama panggilanmu" placeholder="Misal: Rara" /></label>
-      <button className={`tombol${ADA_GOOGLE ? ' putih' : ''}`}>Mulai</button>
+      <label>Nama panggilanmu<input value={nama} onChange={e => { e.target.setCustomValidity(''); setNama(e.target.value) }} onInvalid={e => e.currentTarget.setCustomValidity('Isi dulu nama panggilanmu ya.')} required pattern=".*\S.*" maxLength={20} autoComplete="given-name" aria-label="Nama panggilanmu" placeholder="Misal: Rara" /></label>
+      <button className="tombol">Mulai</button>
     </form>
     <p className="b-cadang">Punya file cadangan? <Pulihkan className="b-tautan" kabar={setKabar} />{kabar && <strong role="alert">{kabar}</strong>}</p>
   </>

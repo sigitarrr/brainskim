@@ -112,7 +112,7 @@ export function Beranda() {
           <Petak />
         </div>
         <div className="kartu merah" id="ingat" data-k>
-          <h2>Diingetin sebelum telat. <span className="segera">Segera</span></h2>
+          <h2>Diingetin sebelum telat.</h2>
           <ul className="hari">
             <li className="sobek" data-isi><Sobek tgl="9" hari="Jumat" label="H-3" /></li>
             <li className="sobek" data-isi><Sobek tgl="11" hari="Minggu" label="H-1" /></li>
@@ -128,7 +128,7 @@ export function Beranda() {
 
       <section {...hal(3)}><div className="panggung">
         <div className="kartu" id="cara" data-k>
-          <div><h3>1. Mulai</h3><p>Cukup nama panggilan. Nggak perlu bikin password.</p></div>
+          <div><h3>1. Mulai</h3><p>Masuk pakai Google. Nggak perlu bikin password.</p></div>
           <div><h3>2. Isi jadwal</h3><p>Sekali per semester. Foldernya jadi sendiri.</p></div>
           <div><h3>3. Kirim file</h3><p>Upload dari HP atau laptop. Bisa beberapa file sekaligus.</p></div>
           <Pindah href="/cara-kerja" className="tombol">Lihat cara kerja</Pindah>

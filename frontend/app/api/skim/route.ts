@@ -12,7 +12,10 @@ export async function POST(minta: Request) {
   if (ditolak) return ditolak
 
   let form: FormData, pesan
-  try { form = await minta.formData(); pesan = periksa(JSON.parse(String(form.get('pesan')))) } catch { return gagal(400, 'Pesannya nggak kebaca, coba kirim lagi.') }
+  try { form = await minta.formData(); pesan = periksa(JSON.parse(String(form.get('pesan')))) } catch (e) {
+    console.error('kiriman rusak:', minta.headers.get('content-length'), minta.headers.get('user-agent'), (e as Error).message)
+    return gagal(422, 'Filenya kepotong waktu dikirim. Cek internetmu, terus coba lagi.') // 422 = browsernya nyoba sekali lagi lewat akun
+  }
   if (!pesan) return gagal(400, `Pesannya kosong atau lebih dari ${BATAS.teks} huruf.`)
   // Server gratisnya cuma nerima kiriman 4,5 MB. Yang lebih gede nggak dikirim, tapi diambil server dari simpanan orangnya. Ditulis "id namanya".
   const simpanan = form.getAll('simpanan').map(v => { const [id, ...nama] = String(v).split(' '); return { id, nama: nama.join(' ').slice(0, 300) } })

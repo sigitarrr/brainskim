@@ -6,6 +6,7 @@ import { baca, simpan } from '@/lib/data'
 import { useData } from '@/lib/useData'
 import { Pindah } from '../Pindah'
 import { Pulihkan } from './Pulihkan'
+import { TombolGoogle } from './TombolGoogle'
 
 const PUTUS = 'Nggak bisa nyambung ke Google. Cek internetmu, terus coba lagi.'
 export function Mulai() {
@@ -18,9 +19,10 @@ export function Mulai() {
     return () => { batal = true }
   }, [router])
   const google = () => { setSalah(''); setSibuk(true); masukGoogle().catch(() => { setSalah(PUTUS); setSibuk(false) }) }
+  const hasil = (janji: Promise<string | null>) => { setSalah(''); setSibuk(true); janji.catch(() => PUTUS).then(p => { if (p) { setSalah(p); setSibuk(false) } else router.push('/dashboard') }) }
 
   if (sibuk) return <button className="tombol" disabled>Lagi masuk...</button>
-  const tombol = ADA_GOOGLE && (akun.status === 'tamu' || akun.status === 'keluar') && <button className={`tombol${data ? ' putih' : ''}`} onClick={google}>Masuk pakai Google</button>
+  const tombol = ADA_GOOGLE && (akun.status === 'tamu' || akun.status === 'keluar') && <TombolGoogle hasil={hasil} cadangan={<button className={`tombol${data ? ' putih' : ''}`} onClick={google}>Masuk pakai Google</button>} />
   const pesan = salah && <strong role="alert">{salah}</strong>
   if (data) return <><Pindah href="/dashboard" className="tombol">Lanjut sebagai {data.nama}</Pindah>{tombol}{pesan}</>
   // Nama doang tanpa login cuma buat di laptop sendiri yang kunci Supabase-nya kosong

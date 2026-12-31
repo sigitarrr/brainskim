@@ -18,6 +18,7 @@ const awan = () => import('./awan.ts')
 // Tanda pengenal buat dikirim ke server. Kosong kalau nggak login.
 export const kepala = async (): Promise<Record<string, string>> => { const t = dasar() && await awan().then(a => a.tiket()).catch(() => null); return t ? { authorization: `Bearer ${t}` } : {} }
 export const masukGoogle = () => awan().then(a => a.masuk())
+export const masukTiket = (tiket: string, kode: string) => awan().then(a => a.masukTiket(tiket, kode))
 // Dipanggil waktu halaman Masuk kebuka: balik dari Google, atau udah login tapi isi browsernya kosong
 export const balikGoogle = () => /[?&#](code|error)=/.test(location.search + location.hash)
 export const lanjutMasuk = () => awan().then(a => a.lanjut())

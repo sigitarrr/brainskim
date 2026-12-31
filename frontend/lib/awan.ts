@@ -84,6 +84,10 @@ export async function masuk() {
   const { error } = await klien.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/masuk`, queryParams: { prompt: 'select_account' } } })
   if (error) throw error
 }
+export async function masukTiket(token: string, nonce: string) {
+  const { error } = await klien.auth.signInWithIdToken({ provider: 'google', token, nonce })
+  return error ? 'Nggak jadi masuk. Coba lagi ya.' : lanjut()
+}
 let proses: Promise<string | null> | null = null
 // null = beres. Selain itu isinya pesan buat orangnya.
 export const lanjut = () => proses ??= (async () => {

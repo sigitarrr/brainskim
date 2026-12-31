@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react'
 import { kepala } from './akun.ts'
 import { laju, potong } from './alir.ts'
-import { ambil, macam } from './berkas.ts'
+import { ambil, macam, utuh } from './berkas.ts'
 import { baca, CONTOH, idBaru, materiKe, ubah, type Berkas, type Data, type Obrolan, type Ucapan } from './data.ts'
 import { BATAS } from './gemini.ts'
 import { dasar } from './sinkron.ts'
@@ -140,20 +140,26 @@ async function alirkan(id: string, pesan: Ucapan[], dibaca: Berkas[], punya: num
   const file: Berkas[] = [], keluar = materi ? null : keluarkan(id, () => teks, () => habis, henti.signal)
   try {
     if (punya && !dibaca.length) throw new Error('Filenya lebih dari 18 MB, kegedean buat dibaca Skim. Bagi dua atau kecilin dulu ya.')
-    const form = new FormData()
-    form.set('pesan', JSON.stringify(pesan))
-    if (materi) form.set('bentuk', 'materi')
     // file dulu baru video, urutannya sama kayak yang disusun server
-    const asli = dibaca.filter(b => !b.yt), lewatAkun = !!dasar() && asli.reduce((a, b) => a + b.ukuran, 0) > LANGSUNG
-    const siap = lewatAkun ? await import('./titip.ts').then(t => t.pastikan(asli.map(b => b.id))).catch(() => { throw new Error('Filenya belum bisa dikirim ke akunmu. Cek internet dan sisa tempatmu di Profil, terus coba lagi.') }) : []
-    for (const b of dibaca.toSorted((a, b) => +!!a.yt - +!!b.yt)) {
-      if (b.yt) { form.append('video', `${b.yt} ${b.nama}`); file.push(b); continue }
-      if (lewatAkun) { if (siap.includes(b.id)) { form.append('simpanan', `${b.id} ${b.nama}`); file.push(b) } continue }
-      const isi = await ambil(b.id).catch(() => undefined)
-      if (isi) { form.append('file', isi, b.nama); file.push(b) }
+    const asli = dibaca.filter(b => !b.yt)
+    const kirim = async (lewatAkun: boolean) => {
+      const form = new FormData()
+      form.set('pesan', JSON.stringify(pesan))
+      if (materi) form.set('bentuk', 'materi')
+      file.length = 0
+      const siap = lewatAkun ? await import('./titip.ts').then(t => t.pastikan(asli.map(b => b.id))).catch(() => { throw new Error('Filenya belum bisa dikirim ke akunmu. Cek internet dan sisa tempatmu di Profil, terus coba lagi.') }) : []
+      for (const b of dibaca.toSorted((a, b) => +!!a.yt - +!!b.yt)) {
+        if (b.yt) { form.append('video', `${b.yt} ${b.nama}`); file.push(b); continue }
+        if (lewatAkun) { if (siap.includes(b.id)) { form.append('simpanan', `${b.id} ${b.nama}`); file.push(b) } continue }
+        const isi = await ambil(b.id).then(f => f && utuh(f)).catch(() => undefined)
+        if (isi) { form.append('file', isi, b.nama); file.push(b) }
+      }
+      if (punya && !file.length) throw new Error(materi ? 'File aslinya belum bisa dibuka. Cek internetmu, atau buka di perangkat tempat kamu upload.' : 'File aslinya belum bisa dibuka. Cek internetmu, atau pilih Tanpa materi.')
+      return fetch('/api/skim', { method: 'POST', headers: await kepala(), body: form, signal: henti!.signal })
     }
-    if (punya && !file.length) throw new Error(materi ? 'File aslinya belum bisa dibuka. Cek internetmu, atau buka di perangkat tempat kamu upload.' : 'File aslinya belum bisa dibuka. Cek internetmu, atau pilih Tanpa materi.')
-    const r = await fetch('/api/skim', { method: 'POST', headers: await kepala(), body: form, signal: henti.signal })
+    const besar = !!dasar() && asli.reduce((a, b) => a + b.ukuran, 0) > LANGSUNG
+    let r = await kirim(besar)
+    if (r.status === 422 && !besar && dasar() && asli.length) r = await kirim(true)
     if (!r.ok) throw new Error((await r.json().catch(() => null))?.pesan ?? 'Skim lagi bermasalah. Coba lagi.')
     const aliran = r.body!.getReader(), dekode = new TextDecoder()
     for (;;) {

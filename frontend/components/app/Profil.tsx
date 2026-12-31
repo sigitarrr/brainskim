@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { ADA_GOOGLE, hapusAkun, keluar, lagiLogin, masukGoogle, useAkun } from '@/lib/akun'
+import { ADA_GOOGLE, hapusAkun, keluar, lagiLogin, useAkun } from '@/lib/akun'
 import { buang, JATAH, kosongkan, ukuran } from '@/lib/berkas'
 import { unduhCadangan } from '@/lib/cadangan'
 import { batas, namaSemester, simpan, status, terpakai, ubah, type Arsip } from '@/lib/data'
@@ -27,7 +27,6 @@ export function Profil() {
     if (lagiLogin()) hapusAkun().catch(() => kabar('Gagal dihapus dari akunmu. Cek internet, atau masuk lagi dulu.'))
     else kosongkan().then(() => simpan(null), () => kabar('Gagal dihapus. Tutup tab BrainSkim yang lain, terus coba lagi.'))
   } })
-  const google = () => { masukGoogle().catch(() => kabar('Nggak bisa nyambung ke Google. Cek internetmu, terus coba lagi.')) }
   const pergi = () => buka({ jenis: 'yakin', judul: 'Keluar dari akun?', teks: 'Datamu aman di akun. Tinggal masuk lagi kalau mau buka.', tombol: 'Keluar', lanjut: () => { stop(); keluar().catch(() => kabar('Belum bisa keluar, masih ada yang belum kesimpan ke akunmu. Cek internetmu dulu.')) } })
   const { semester, mulaiBaru } = useSemester()
   const hapusArsip = (a: Arsip) => buka({ jenis: 'yakin', judul: `Hapus ${namaSemester(a)}?`, teks: `${a.matkul.length} matkul dan ${a.berkas.length} file di dalamnya hilang. Nggak bisa dibalikin.`, tombol: 'Hapus', lanjut: () => {
@@ -61,7 +60,7 @@ export function Profil() {
           {data.matkul.length > 0 && <button className="tombol putih" onClick={mulaiBaru}>Mulai semester baru</button>}</section>
         {ADA_GOOGLE && <section className={`kartu b-akun${akun.email && akun.status !== 'gagal' && akun.status !== 'keluar' ? ' hijau' : ''}`} data-k>
           <p><strong>{akun.email ?? 'Belum pakai akun'}</strong><span role="status">{{ tamu: 'Masuk biar kebuka juga di HP dan laptop lain.', nyimpen: 'Lagi nyimpen ke akunmu...', aman: 'Udah kesimpan di akunmu.', gagal: `${akun.pesan ?? ''} Nanti dicoba lagi sendiri.`, keluar: 'Loginnya habis. Masuk lagi biar kesimpan.' }[akun.status]}</span></p>
-          {akun.status === 'tamu' || akun.status === 'keluar' ? <button className="tombol" onClick={google}>Masuk pakai Google</button> : <button className="b-tautan" onClick={pergi}>Keluar</button>}
+          {akun.status === 'tamu' || akun.status === 'keluar' ? <Pindah href="/masuk" className="tombol">Masuk pakai Google</Pindah> : <button className="b-tautan" onClick={pergi}>Keluar</button>}
           {akun.email && <label className="saklar b-email"><span><strong>Email pengingat</strong>Paling banyak satu sehari, sekitar jam 6 sore.</span><input type="checkbox" role="switch" checked={!data.emailMati} onChange={e => { const nyala = e.target.checked; ubah(() => ({ emailMati: nyala ? undefined : true })); kabar(nyala ? 'Email pengingat nyala.' : 'Email pengingat dimatiin.') }} /></label>}
         </section>}
       </div>

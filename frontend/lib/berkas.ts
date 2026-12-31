@@ -36,6 +36,8 @@ async function kerja<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBR
 }
 export const taruh = (isi: [id: string, file: Blob][]) => kerja('readwrite', s => { isi.forEach(([id, f]) => s.put(f, id)) })
 export const ambilSini = (id: string) => kerja<Blob | undefined>('readonly', s => s.get(id))
+// Dibaca utuh dulu sebelum dikirim. Sebagian browser HP ngirim kosong kalau filenya masih nyantol di IndexedDB.
+export const utuh = async (f: Blob) => new Blob([await f.arrayBuffer()], { type: f.type })
 // Nggak ada di browser ini? Diambil dari akunnya.
 export const ambil = async (id: string) => await ambilSini(id).catch(() => undefined) ?? (dasar() ? (await import('./titip.ts')).unduh(id) : undefined)
 export const buang = (id: string[]) => kerja('readwrite', s => { id.forEach(x => s.delete(x)) })

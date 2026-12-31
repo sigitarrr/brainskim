@@ -2,7 +2,7 @@
 // Isi file dengan id yang sama nggak pernah berubah, jadi cukup dicek id-nya udah ada atau belum.
 import { aturAkun } from './akun.ts'
 import { samain, tiket } from './awan.ts'
-import { ambilSini, taruh } from './berkas.ts'
+import { ambilSini, taruh, utuh } from './berkas.ts'
 import { baca, semuaId } from './data.ts'
 import { dasar } from './sinkron.ts'
 
@@ -25,7 +25,7 @@ export async function unduh(id: string): Promise<Blob | undefined> {
 }
 
 async function naikin(id: string, f: Blob) {
-  const { url } = await minta({ aksi: 'taruh', id, ukuran: f.size }), r = await fetch(url, { method: 'PUT', body: f })
+  const { url } = await minta({ aksi: 'taruh', id, ukuran: f.size }), r = await fetch(url, { method: 'PUT', body: await utuh(f) })
   if (!r.ok) throw new Gagal(r.status)
 }
 // File yang mau dibaca Skim lewat akun harus udah ada di sana. Balikin id yang siap. Kuncinya sama kayak titipin, jadi nunggu kiriman yang lagi jalan.

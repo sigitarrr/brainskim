@@ -49,7 +49,7 @@ export function susunEmail(e: Email, d: Data, kini: Date, alamat: string) {
     if (e.jenis === 'dekat') {
       subjek = besok.length === 1 ? `Besok: ${besok[0].nama}` : `Besok ada ${besok.length} deadline`; besar = 'Besok!'; warna = '#FF5C5C'; warnaTombol = '#FFD83D'
       semangat = ['Sikat malam ini, besok tinggal santai.', 'Cicil 25 menit dulu aja, sisanya bakal kerasa enteng.', 'Dikit lagi kelar. Tutup TikTok-nya, buka tugasnya.']
-      teks = besok.length === 1 ? `${besok[0].nama} dikumpulin paling telat ${titik(besok[0].jam)}.` : `${besok.length} tugas harus dikumpulin.`
+      teks = besok.length === 1 ? `${besok[0].nama} ${/^(kuis|quiz|uts|uas|ujian)\b/i.test(besok[0].nama) ? 'besok jam' : 'dikumpulin paling telat'} ${titik(besok[0].jam)}.` : `${besok.length} tugas harus dikumpulin.`
       ajakan = 'Gas kerjain sekarang'
     } else {
       subjek = n ? `Minggu ini ada ${n} deadline` : `${e.bolong.length} materi belum masuk`; besar = 'Minggu ini'; warna = '#FFD83D'; warnaTombol = '#3EDC97'

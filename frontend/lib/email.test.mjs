@@ -35,3 +35,8 @@ test('isi email aman', () => {
   assert.equal(subjek, 'Besok: <img src=x onerror=alert(1)>') // judul email teks biasa
   assert.ok(html.length < 100_000) // Gmail motong di 102 KB
 })
+test('kuis nggak dibilang dikumpulin', () => {
+  const kini = waktu('2027-04-06', '18:00'), polos = nama => { const x = { ...d, tugas: [t('a', '2027-04-07', { nama, jam: '07:30' })] }; return susunEmail(emailHariIni(x, kini), x, kini, 'https://contoh.id').polos }
+  assert.ok(polos('Kuis Basis Data').includes('Kuis Basis Data besok jam 07.30.'))
+  assert.ok(polos('Laporan kuisioner').includes('Laporan kuisioner dikumpulin paling telat 07.30.'))
+})

@@ -1,14 +1,14 @@
 // Sambungan ke Supabase: login Google, dan baca tulis baris. Aturan nyamainnya di lib/sinkron.ts.
 // Kunci yang dipakai di sini memang boleh kelihatan. Yang jaga datanya aturan di tabelnya (database/001_tabel.sql).
 import { createClient, type User } from '@supabase/supabase-js'
-import { aturAkun } from './akun.ts'
+import { aturAkun, KODE } from './akun.ts'
 import { kolom, type Isi, type Tabel } from './baris.ts'
 import { buang, kosongkan } from './berkas.ts'
 import { dengar, simpan } from './data.ts'
 import { kosongin, lupain, titipin } from './titip.ts'
 import { dasar, kotor, simpanDasar, sinkron, type Gudang } from './sinkron.ts'
 
-const klien = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { flowType: 'pkce', detectSessionInUrl: true } })
+const klien = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { detectSessionInUrl: false } })
 
 const cek = <T>({ data, error }: { data: T; error: { message: string } | null }) => { if (error) throw new Error(error.message); return data as NonNullable<T> }
 const HALAMAN = 1000 // Supabase ngasih paling banyak 1000 baris sekali minta
@@ -80,21 +80,15 @@ export function nyala() {
   jadwal(0)
 }
 
-export async function masuk() {
-  const { error } = await klien.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/masuk`, queryParams: { prompt: 'select_account' } } })
-  if (error) throw error
-}
-export async function masukTiket(token: string, nonce: string) {
-  const { error } = await klien.auth.signInWithIdToken({ provider: 'google', token, nonce })
-  return error ? 'Nggak jadi masuk. Coba lagi ya.' : lanjut()
-}
 let proses: Promise<string | null> | null = null
 // null = beres. Selain itu isinya pesan buat orangnya.
 export const lanjut = () => proses ??= (async () => {
   try {
-    const ditolak = /[?&#]error=/.test(location.search + location.hash), { error } = await klien.auth.initialize()
+    const ditolak = /[?&#]error=/.test(location.search + location.hash), token = new URLSearchParams(location.hash.slice(1)).get('id_token'), nonce = sessionStorage.getItem(KODE)
     if (location.search || location.hash) history.replaceState(history.state, '', location.pathname)
-    if (ditolak || error || !await pengguna()) return 'Nggak jadi masuk. Coba lagi ya.'
+    sessionStorage.removeItem(KODE)
+    if (token && (!nonce || (await klien.auth.signInWithIdToken({ provider: 'google', token, nonce })).error)) return 'Nggak jadi masuk. Coba lagi ya.'
+    if (ditolak || !await pengguna()) return 'Nggak jadi masuk. Coba lagi ya.'
     const h = await samain()
     if (h?.jadi === 'milikLain') return `Di browser ini masih ada data ${dasar()?.email} yang belum kesimpan. Masuk pakai akun itu dulu.`
     if (h?.jadi === 'terhapus') return 'Data akun ini udah dihapus. Masuk lagi kalau mau mulai dari awal.'

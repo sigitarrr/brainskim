@@ -1,6 +1,6 @@
 -- Tabel BrainSkim. Ditempel di Supabase: SQL Editor, New query, Run. Cukup sekali.
 -- Tiap baris punya kolom "pengguna". Aturan di bawah bikin orang cuma bisa baca dan ubah barisnya sendiri.
--- File asli dosen nggak disimpan di sini, tapi di Google Drive masing-masing. Di sini cuma catatan letaknya.
+-- File asli dosen nggak disimpan di sini, tapi di Backblaze B2, alamatnya "pengguna/id". Di sini cuma keterangannya.
 begin;
 
 create table pengguna (
@@ -66,7 +66,7 @@ create table berkas (
   nama text not null check (length(nama) between 1 and 300),
   ukuran bigint not null check (ukuran >= 0),
   masuk timestamptz not null default now(),
-  drive text check (length(drive) <= 200), -- alamat file di Google Drive orangnya
+  drive text check (length(drive) <= 200), -- sisa rencana lama, nggak dipakai
   yt text check (length(yt) = 11),         -- kalau isinya video YouTube
   primary key (pengguna, id),
   foreign key (pengguna, matkul) references matkul on delete cascade

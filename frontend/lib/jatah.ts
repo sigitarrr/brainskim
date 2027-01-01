@@ -1,4 +1,4 @@
-// Siapa yang minta, dan masih boleh pakai Skim nggak hari ini. Cuma dipakai di server, hitungannya di database/002_jatah.sql.
+// Siapa yang minta, dan masih boleh pakai Skim nggak hari ini. Cuma dipakai di server, hitungannya di database/002_jatah.sql dan 003_batas_balik.sql.
 import { gagal } from './gemini-kirim.ts'
 
 export const SEHARI = 40 // satu pertanyaan, satu rangkuman, atau satu foto jadwal = satu

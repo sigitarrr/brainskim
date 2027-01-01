@@ -79,7 +79,7 @@ export function JendelaBuka({ isi }: { isi: Jendela }) {
 
 function Yakin({ judul, teks, tombol, pilihan, lanjut }: Extract<Jendela, { jenis: 'yakin' }>) {
   const { buka } = useRuang(), [mau, setMau] = useState(false)
-  return <Bingkai judul={judul} pose="panik" kirim={() => { buka(null); lanjut(mau) }}><p>{teks}</p>{pilihan && <div className="isian" onInput={e => e.stopPropagation()}><label className="saklar">{pilihan}<input type="checkbox" role="switch" checked={mau} onChange={e => setMau(e.target.checked)} /></label></div>}<div className="pilihan"><Batal teks="Nggak jadi" /><button className="tombol">{tombol}</button></div></Bingkai>
+  return <Bingkai judul={judul} pose="panik" kirim={() => { buka(null); lanjut(mau) }}><p>{teks}</p>{pilihan && <div className="isian" onInput={e => e.stopPropagation()}><label className="saklar b-email"><span><strong>{pilihan[0]}</strong>{pilihan[1]}</span><input type="checkbox" role="switch" checked={mau} onChange={e => setMau(e.target.checked)} /></label></div>}<div className="pilihan"><Batal teks="Nggak jadi" /><button className="tombol">{tombol}</button></div></Bingkai>
 }
 
 function KapanMasuk() {

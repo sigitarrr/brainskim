@@ -424,11 +424,11 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
   .app .kotak.hp-saja{display:grid;margin-left:auto;width:50px;height:50px;border-radius:16px;font-size:22px;line-height:1}
   .dash,.matkul,.kalender,.jadwalku,.profilku{display:flex;flex-direction:column;gap:var(--sela)}
   /* dashboard */
-  .app .utama{gap:16px;padding:19px}
+  .app .utama{gap:16px;padding:19px;min-height:252px}
   .app .utama h2{font-size:min(17.2vw,110px);padding:22px 0 8px}.app .utama h2.panjang{font-size:min(13.5vw,80px);max-width:calc(100% - 90px)}
-  .baris-label{width:100%;justify-content:space-between;font-size:16px}.baris-label b{font-size:15px}
+  .baris-label{position:relative;z-index:1;width:100%;justify-content:space-between;font-size:16px}.baris-label b{font-size:15px}
   .nama-tugas{display:block;min-height:0;font-size:16px;max-width:calc(100% - 146px)}
-  .jaga{right:19px;bottom:19px}.jaga .sentuh{width:84px;margin:0 -8px -5px 0;align-self:flex-end}.app .jaga .tombol{height:50px;font-size:16px;padding:0 20px}
+  .jaga{right:19px;bottom:19px}.jaga .sentuh{width:min(76px,19vw);margin:0 -8px -5px 0;align-self:flex-end}.app .jaga .tombol{height:50px;font-size:16px;padding:0 20px}
   .app .cepat{display:flex;justify-content:space-between;padding:0 8px}
   .cepat>*{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;padding:0;font-size:14px;font-weight:600;text-decoration:none}
   .cepat b{width:58px;height:58px;display:grid;place-items:center;border:3px solid var(--tinta);border-radius:16px;box-shadow:4px 4px 0 var(--tinta);font-size:17px;transition:translate .13s,box-shadow .13s}.cepat .ikon{width:29px;height:29px}.cepat b:not([class]){background:#fff}
@@ -697,6 +697,7 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
 .b-tukar>:is(.riwayat,.sisi){animation:b-muncul .24s cubic-bezier(.3,1.2,.5,1)}
 /* saklar email di kartu akun */
 .kanan>.b-akun:has(.b-email){flex-wrap:wrap;row-gap:.6rem}.b-akun:has(.b-email)>p{flex:1}
+.app .jendela .b-email{gap:1rem;font-weight:400}.jendela .b-email strong{display:block}
 .app .b-akun .b-email{flex:1 0 100%;gap:1rem;font-weight:400;border-top:2.5px solid var(--tinta);padding-top:.6rem}.b-email span{min-width:0}.b-email input{flex:none}.app .b-email input:checked{background:var(--kuning)}
 @media (min-width:1101px) and (max-height:620px),(min-width:701px) and (orientation:landscape) and (max-height:620px){
   .app .profilku .identitas,.app .profilku .angka li{min-height:0;padding-block:.55rem}.app .profilku .identitas>b{width:3.9rem;height:3.9rem;font-size:2.5rem}.app .profilku section{gap:.5rem}.app .profilku .identitas{gap:1rem}.app .profilku,.app .profilku .kanan{gap:.8rem}

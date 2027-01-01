@@ -27,7 +27,7 @@ export function Profil() {
     if (lagiLogin()) hapusAkun().catch(() => kabar('Gagal dihapus dari akunmu. Cek internet, atau masuk lagi dulu.'))
     else kosongkan().then(() => simpan(null), () => kabar('Gagal dihapus. Tutup tab BrainSkim yang lain, terus coba lagi.'))
   } })
-  const pergi = () => buka({ jenis: 'yakin', judul: 'Keluar dari akun?', teks: 'Datamu aman di akun. Tinggal masuk lagi kalau mau buka.', tombol: 'Keluar', pilihan: data.berkas.length || data.arsip?.length ? 'Hapus juga file di perangkat ini' : undefined, lanjut: mau => { stop(); keluar(mau).catch(() => kabar('Belum bisa keluar, masih ada yang belum kesimpan ke akunmu. Cek internetmu dulu.')) } })
+  const pergi = () => buka({ jenis: 'yakin', judul: 'Keluar dari akun?', teks: 'Datamu aman di akun. Tinggal masuk lagi kalau mau buka.', tombol: 'Keluar', pilihan: data.berkas.length || data.arsip?.length ? ['Ini bukan perangkatku', 'File di sini dihapus, yang di akunmu tetap aman.'] : undefined, lanjut: mau => { stop(); keluar(mau).catch(() => kabar('Belum bisa keluar, masih ada yang belum kesimpan ke akunmu. Cek internetmu dulu.')) } })
   const { semester, mulaiBaru } = useSemester()
   const hapusArsip = (a: Arsip) => buka({ jenis: 'yakin', judul: `Hapus ${namaSemester(a)}?`, teks: `${a.matkul.length} matkul dan ${a.berkas.length} file di dalamnya hilang. Nggak bisa dibalikin.`, tombol: 'Hapus', lanjut: () => {
     sampah()
@@ -61,7 +61,7 @@ export function Profil() {
         {ADA_GOOGLE && <section className={`kartu b-akun${akun.email && akun.status !== 'gagal' && akun.status !== 'keluar' ? ' hijau' : ''}`} data-k>
           <p><strong>{akun.email ?? 'Belum pakai akun'}</strong><span role="status">{{ tamu: 'Masuk biar kebuka juga di HP dan laptop lain.', nyimpen: 'Lagi nyimpen ke akunmu...', aman: 'Udah kesimpan di akunmu.', gagal: `${akun.pesan ?? ''} Nanti dicoba lagi sendiri.`, keluar: 'Loginnya habis. Masuk lagi biar kesimpan.' }[akun.status]}</span></p>
           {akun.status === 'tamu' || akun.status === 'keluar' ? <Pindah href="/masuk" className="tombol">Masuk pakai Google</Pindah> : <button className="b-tautan" onClick={pergi}>Keluar</button>}
-          {akun.email && <label className="saklar b-email"><span><strong>Email pengingat</strong>Paling banyak satu sehari, sekitar jam 6 sore.</span><input type="checkbox" role="switch" checked={!data.emailMati} onChange={e => { const nyala = e.target.checked; ubah(() => ({ emailMati: nyala ? undefined : true })); kabar(nyala ? 'Email pengingat nyala.' : 'Email pengingat dimatiin.') }} /></label>}
+          {akun.email && <label className="saklar b-email"><span><strong>Email pengingat</strong>H-1 deadline dan tiap Minggu, jam 6-7 malam.</span><input type="checkbox" role="switch" checked={!data.emailMati} onChange={e => { const nyala = e.target.checked; ubah(() => ({ emailMati: nyala ? undefined : true })); kabar(nyala ? 'Email pengingat nyala.' : 'Email pengingat dimatiin.') }} /></label>}
         </section>}
       </div>
       <button className="tombol putih hijau hp-saja" onClick={() => buka({ jenis: 'profil' })}>Edit profil</button>

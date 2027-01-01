@@ -1,31 +1,66 @@
-# BrainSkim
+# 🧠 BrainSkim
 
-Web buat nyimpen materi kuliah per pertemuan, bikin rangkumannya pakai AI, dan ngingetin deadline. Coba langsung di https://brainskim.me.
+Web buat nyimpen materi kuliah per pertemuan, bikin rangkumannya pakai AI, dan ngingetin deadline. Bisa dibuka di HP dan laptop, tanpa instal apa-apa.
 
-![Dashboard BrainSkim](frontend/gambar/dashboard-laptop.png)
+**Coba langsung: [brainskim.me](https://brainskim.me)**
 
-## Isinya
+[![Halaman depan BrainSkim](frontend/gambar/landing.png)](https://brainskim.me)
 
-- Folder tiap matkul, dibagi per pertemuan. Jadwalnya bisa dibaca dari foto.
-- Skim, teman belajar AI: rangkuman, flashcard, mindmap, latihan ujian, dan tanya jawab dari materimu sendiri.
-- Kalender, daftar tugas, dan email pengingat deadline.
-- Data disimpan di browser dulu, terus disamain ke akun biar kebuka di HP dan laptop.
+## ✨ Fitur
 
-Dibikin pakai Next.js, Supabase, Gemini, Backblaze B2, dan Resend.
+**Materi**
+- Folder tiap matkul, dibagi per pertemuan
+- Upload PDF, DOCX, PPTX, dan foto, atau tempel link YouTube
+- Jadwal kuliah bisa dibaca dari foto
 
-## Jalanin di laptop
+**Skim, teman belajar AI**
+- Rangkuman, flashcard, mindmap, dan latihan ujian
+- Tanya jawab dari materimu sendiri
+
+**Deadline**
+- Dashboard yang nunjukin deadline paling dekat
+- Kalender dan daftar tugas
+- Email pengingat, bisa dimatiin dari Profil
+
+**Akun**
+- Masuk pakai Google, data di HP dan laptop disamain
+- Data disimpan di browser dulu, jadi kebukanya cepat
+
+## 🔄 Alur Pakai
 
 ```
-cd frontend
+Isi jadwal  →  Folder matkul jadi  →  Upload materi  →  Rangkuman  →  Flashcard, mindmap, latihan
+Tambah tugas  →  Muncul di Dashboard  →  Email sehari sebelum deadline  →  Kumpulkan
+```
+
+## 📏 Batasan
+
+| Aturan | Nilai |
+|---|---|
+| Ukuran satu file | 20 MB |
+| Tempat per orang | 200 MB |
+| Pakai Skim | 40 kali sehari |
+| Email pengingat | Paling banyak satu sehari, antara 18.00 dan 19.00 WIB |
+| Rekap mingguan | Tiap Minggu, kalau ada yang perlu diingetin |
+
+Satu pertanyaan, satu rangkuman, atau satu foto jadwal dihitung satu kali pakai Skim.
+
+## 🚀 Cara Menjalankan
+
+Butuh Node.js 20.9 ke atas.
+
+```bash
+git clone https://github.com/sigitarrr/brainskim.git
+cd brainskim/frontend
 npm install
 npm run dev
 ```
 
 Buka http://localhost:3000. Tanpa `.env.local` webnya tetap jalan, tapi tanpa login, Skim, kiriman file ke akun, dan email.
 
-## Isi `frontend/.env.local`
+## 🔑 Pengaturan
 
-Nilainya jangan pernah masuk Git. Di web yang online, semuanya diisi di Vercel.
+Biar semua fiturnya nyala, isi `frontend/.env.local`. Nilainya jangan pernah masuk Git.
 
 | Nama | Buat apa |
 | --- | --- |
@@ -35,33 +70,47 @@ Nilainya jangan pernah masuk Git. Di web yang online, semuanya diisi di Vercel.
 | `B2_KUNCI_ID`, `B2_KUNCI`, `B2_ALAMAT`, `B2_TEMPAT` | File asli di Backblaze |
 | `RESEND_API_KEY`, `EMAIL_DARI`, `WEB_ALAMAT`, `CRON_SECRET` | Email pengingat |
 
-Tabelnya dibikin di Supabase pakai file di folder `database`, urut dari 001. Tiap file dijalanin sekali.
+Tabel databasenya dibikin di Supabase pakai file di folder `database`, urut dari 001. Tiap file dijalanin sekali.
 
 Buat login Google di web sendiri, ganti `NOMOR` di `frontend/lib/akun.ts` pakai client ID dari Google Cloud punyamu.
 
-## Isi folder
+## 📁 Struktur Proyek
 
-- `frontend/app`: halaman dan API
-- `frontend/components`: tampilan
-- `frontend/lib`: hitungan, simpan data, dan sambungan ke layanan luar
-- `database`: tabel dan aturan aksesnya
+```
+├── frontend/
+│   ├── app/
+│   │   ├── (depan)/      # Halaman depan, fitur, cara kerja, masuk, privasi
+│   │   ├── (app)/        # Dashboard, folder, kalender, jadwal, Skim, profil
+│   │   └── api/          # Skim, file, jadwal, YouTube, email
+│   ├── components/       # Tampilan, termasuk Skim si maskot
+│   ├── lib/              # Hitungan, simpan data, sambungan ke layanan luar, tes
+│   └── gambar/           # Gambar di halaman depan dan README
+└── database/             # Tabel dan aturan aksesnya
+```
 
-## Mau ikut bantu?
+## 🛠️ Teknologi
+
+- [Next.js](https://nextjs.org), React, dan TypeScript: webnya
+- [Supabase](https://supabase.com): login dan database
+- [Gemini](https://ai.google.dev): otaknya Skim
+- [Backblaze B2](https://www.backblaze.com/cloud-storage): tempat file asli
+- [Resend](https://resend.com): email pengingat
+- [Vercel](https://vercel.com): tempat webnya online
+
+## 🤝 Mau Ikut Bantu?
 
 Laporan bug dan pull request boleh banget. Sebelum ngirim, jalanin ini di folder `frontend`:
 
-```
+```bash
 npm test
 npx tsc --noEmit
 npm run lint
 npm run build
 ```
 
-Nemu celah keamanan? Jangan ditulis di Issues. Kirim ke kontak di https://brainskim.me/privasi.
+Nemu celah keamanan? Jangan ditulis di Issues. Kirim ke kontak di [halaman Privasi](https://brainskim.me/privasi).
 
-Push ke `main` langsung naik ke brainskim.me.
-
-## Lisensi
+## 📄 Lisensi
 
 Kodenya pakai [AGPL-3.0](LICENSE). Boleh dipakai dan diubah, tapi kalau versi ubahanmu dipasang online, kodenya wajib dibuka juga ke pemakainya.
 

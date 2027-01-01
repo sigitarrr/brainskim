@@ -40,8 +40,8 @@ function folderTampil(d: Data, kini: Date) {
   return d.matkul.filter(m => pilih.has(m))
 }
 const sisa = (t: Tugas, kini: Date) => {
-  const ms = +batas(t) - +kini, j = Math.floor(ms / 36e5)
-  return j < 0 ? 'Lewat batas' : j < 1 ? `Sisa ${Math.max(1, Math.floor(ms / 6e4))} menit` : j < 72 ? `Sisa ${j} jam` : `Sisa ${Math.floor(j / 24)} hari`
+  const j = Math.floor((+batas(t) - +kini) / 36e5)
+  return j < 0 ? 'Lewat batas' : j < 1 ? 'Kurang dari sejam' : j < 72 ? `Sisa ${j} jam` : `Sisa ${Math.floor(j / 24)} hari`
 }
 
 export function Dashboard() {

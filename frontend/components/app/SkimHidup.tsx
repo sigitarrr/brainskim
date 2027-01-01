@@ -142,7 +142,7 @@ const iseng: [Keyframe[], number][] = [
   [lompatKecil, 480],
   [[{ rotate: '0deg' }, { rotate: '-7deg' }, { rotate: '7deg' }, { rotate: '-4deg' }, { rotate: '0deg' }], 800],
   [[{ translate: '0 0' }, { translate: '-5% -3%' }, { translate: '0 0' }, { translate: '5% -3%' }, { translate: '0 0' }], 700],
-  [[{ rotate: '0deg', translate: '0 0' }, { rotate: '180deg', translate: '0 -12%' }, { rotate: '360deg', translate: '0 0' }].map(k => ({ ...k, transformOrigin: '50% 50%' })), 700], // bawaannya di kaki, jadi nyungsep ke tombol
+  [[{ rotate: '0deg', translate: '0 0' }, { rotate: '180deg', translate: '0 -12%' }, { rotate: '360deg', translate: '0 0' }], 700],
   [[...lompatKecil.map(k => ({ scale: k.scale, translate: k.translate })), ...lompatKecil.slice(1).map(k => ({ scale: k.scale, translate: k.translate }))], 900],
   [[{ scale: '1 1' }, { scale: '1.1 .86' }, { scale: '.92 1.1' }, { scale: '1.03 .97' }, { scale: '1 1' }], 850],
 ]

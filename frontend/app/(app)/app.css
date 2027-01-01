@@ -424,11 +424,11 @@ html:has(.app){font-size:clamp(15px,min(.6vw + .9vh,1.88vh),24px)}
   .app .kotak.hp-saja{display:grid;margin-left:auto;width:50px;height:50px;border-radius:16px;font-size:22px;line-height:1}
   .dash,.matkul,.kalender,.jadwalku,.profilku{display:flex;flex-direction:column;gap:var(--sela)}
   /* dashboard */
-  .app .utama{gap:16px;padding:19px;min-height:252px}
+  .app .utama{gap:16px;padding:19px}
   .app .utama h2{font-size:min(17.2vw,110px);padding:22px 0 8px}.app .utama h2.panjang{font-size:min(13.5vw,80px);max-width:calc(100% - 90px)}
-  .baris-label{position:relative;z-index:1;width:100%;justify-content:space-between;font-size:16px}.baris-label b{font-size:15px}
+  .baris-label{width:100%;justify-content:space-between;font-size:16px}.baris-label b{font-size:15px}
   .nama-tugas{display:block;min-height:0;font-size:16px;max-width:calc(100% - 146px)}
-  .jaga{right:19px;bottom:19px}.jaga .sentuh{width:min(76px,19vw);margin:0 -8px -5px 0;align-self:flex-end}.app .jaga .tombol{height:50px;font-size:16px;padding:0 20px}
+  .jaga{right:19px;bottom:19px}.jaga .sentuh{width:84px;margin:0 -8px -5px 0;align-self:flex-end}.app .jaga .tombol{height:50px;font-size:16px;padding:0 20px}
   .app .cepat{display:flex;justify-content:space-between;padding:0 8px}
   .cepat>*{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;padding:0;font-size:14px;font-weight:600;text-decoration:none}
   .cepat b{width:58px;height:58px;display:grid;place-items:center;border:3px solid var(--tinta);border-radius:16px;box-shadow:4px 4px 0 var(--tinta);font-size:17px;transition:translate .13s,box-shadow .13s}.cepat .ikon{width:29px;height:29px}.cepat b:not([class]){background:#fff}

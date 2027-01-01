@@ -4,8 +4,8 @@ import { createClient, type User } from '@supabase/supabase-js'
 import { aturAkun, KODE } from './akun.ts'
 import { kolom, type Isi, type Tabel } from './baris.ts'
 import { buang, kosongkan } from './berkas.ts'
-import { dengar, simpan } from './data.ts'
-import { kosongin, lupain, titipin } from './titip.ts'
+import { baca, dengar, penuh, semuaId, simpan } from './data.ts'
+import { kosongin, lupain, pastikan, titipin } from './titip.ts'
 import { dasar, kotor, simpanDasar, sinkron, type Gudang } from './sinkron.ts'
 
 const klien = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { detectSessionInUrl: false } })
@@ -62,8 +62,8 @@ let jam: ReturnType<typeof setTimeout> | undefined, gagal = 0, terakhir = 0, hid
 function jadwal(ms: number) {
   clearTimeout(jam)
   jam = setTimeout(async () => {
-    try { terakhir = Date.now(); await samain(); gagal = 0; if (dasar() && await pengguna()) { if (kotor()) jadwal(1500); else void titipin() } } catch {
-      aturAkun({ status: 'gagal', pesan: navigator.onLine ? 'Lagi nggak bisa nyambung.' : 'Kamu lagi offline.' })
+    try { terakhir = Date.now(); await samain(); gagal = 0; if (dasar() && await pengguna()) { if (kotor()) jadwal(1500); else void titipin() } } catch (e) {
+      aturAkun({ status: 'gagal', pesan: penuh(e) ? 'Tempat di browser ini penuh.' : navigator.onLine ? 'Lagi nggak bisa nyambung.' : 'Kamu lagi offline.' })
       jadwal(Math.min(5000 * 2 ** gagal++, 300_000))
     }
   }, ms)
@@ -94,18 +94,21 @@ export const lanjut = () => proses ??= (async () => {
     if (h?.jadi === 'terhapus') return 'Data akun ini udah dihapus. Masuk lagi kalau mau mulai dari awal.'
     nyala()
     return null
-  } catch { return 'Nggak bisa nyambung. Cek internetmu, terus coba lagi.' } finally { proses = null }
+  } catch (e) { return penuh(e) ? 'Tempat di browser ini penuh, datamu nggak muat.' : 'Nggak bisa nyambung. Cek internetmu, terus coba lagi.' } finally { proses = null }
 })()
 
-// File aslinya sengaja nggak dihapus: cuma ada di sini, dan kebuka lagi kalau orangnya masuk lagi.
-export async function keluar() {
+// File aslinya dibiarin di browser, kecuali orangnya minta dihapus. Kalau iya, dipastiin dulu semuanya udah sampai di akun.
+export async function keluar(hapusFile = false) {
   if (await pengguna()) await samain()
   if (kotor()) throw new Error('belum kesimpan')
+  const file = hapusFile ? semuaId(baca()) : []
+  if (file.length) await pastikan(file)
   await antre(async () => {
     await klien.auth.signOut({ scope: 'local' }).catch(() => {}) // duluan, biar tab lain nggak keburu ngunduh lagi
     lupain(); simpanDasar(null); simpan(null)
     aturAkun({ email: null, status: 'tamu', file: undefined })
   })
+  if (file.length) await buang(file)
 }
 export async function hapus() {
   const u = await pengguna()

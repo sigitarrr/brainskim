@@ -1,8 +1,9 @@
-import { tolak } from '@/lib/jenis'
+import { jenis, tolak } from '@/lib/jenis'
 import { BATAS, periksa, saring, susun } from '@/lib/gemini'
 import { gagal, jaga, kirimGemini } from '@/lib/gemini-kirim'
 import { adaB2, link } from '@/lib/b2'
 import { pakaiJatah } from '@/lib/jatah'
+import { bacaMateri } from '@/lib/materi'
 import { sahId } from '@/lib/youtube'
 
 export const maxDuration = 300 // nonton video panjang bisa beberapa menit
@@ -29,6 +30,7 @@ export async function POST(minta: Request) {
   const video = form.getAll('video').map(v => ({ id: String(v).slice(0, 11), nama: String(v).slice(12, 170) }))
   if (video.length > BATAS.video || !video.every(v => sahId(v.id))) return gagal(400, 'Link YouTube-nya nggak kebaca.')
 
+  const materi = form.get('bentuk') === 'materi', macam = [...file.map(f => jenis(f.name)), ...simpanan.map(f => jenis(f.nama)), ...video.map(() => 'yt')]
   return pakaiJatah(minta, async uid => {
     const isi = await Promise.all(file.map(async f => ({ nama: f.name, data: Buffer.from(await f.arrayBuffer()).toString('base64') })))
     if (simpanan.length) {
@@ -42,9 +44,9 @@ export async function POST(minta: Request) {
         isi.push({ nama: f.nama, data: Buffer.from(await r.arrayBuffer()).toString('base64') })
       }
     }
-    const badan = susun(pesan, isi, video, form.get('bentuk') === 'materi'), ada = badan.input.some(x => x.type === 'video')
+    const badan = susun(pesan, isi, video, materi), ada = badan.input.some(x => x.type === 'video')
     const r = await kirimGemini(badan, minta.signal, ada ? 'Skim nggak bisa nonton videonya. Pastiin videonya publik, bukan privat atau unlisted.' : isi.length ? 'Gemini nggak bisa baca filenya. Coba pilih matkul lain atau tanpa materi.' : 'Gemini nolak pertanyaannya. Coba tulis ulang.', ada)
     if (!r.ok) return r
     return new Response(r.body!.pipeThrough(saring()), { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } })
-  })
+  }, teks => !materi || !!bacaMateri(teks, macam))
 }

@@ -11,7 +11,7 @@ test('deadline yang diundur diingetin lagi', () => {
 
 test('ngirim ke orang yang tepat, sekali aja', async () => {
   process.env.TZ = 'UTC' // kayak di Vercel
-  Object.assign(process.env, { NEXT_PUBLIC_SUPABASE_URL: 'https://db.contoh', SUPABASE_KUNCI_RAHASIA: 'tes', RESEND_API_KEY: 'tes', WEB_ALAMAT: 'https://contoh.id/' })
+  Object.assign(process.env, { NEXT_PUBLIC_SUPABASE_URL: 'https://db.contoh', SUPABASE_KUNCI_RAHASIA: 'tes', RESEND_API_KEY: 'tes', WEB_ALAMAT: 'https://contoh.id/', EMAIL_DARI: 'BrainSkim <tes@contoh.id>' })
   const orang = (id, x) => ({ id, nama: 'Orang ' + id, kampus: null, semester_buka: 's' + id, setelan: {}, email_nyala: true, ...x })
   const tugas = (id, pengguna, x) => ({ id, pengguna, semester: 's' + pengguna, matkul: 'm' + pengguna, nama: 'Tugas ' + id, tgl: '2027-04-07', jam: '23:59:00', kelompok: false, selesai: null, diingetin: null, ...x })
   const tabel = {

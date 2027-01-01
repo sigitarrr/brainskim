@@ -1,34 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BrainSkim
 
-## Getting Started
+Web buat nyimpen materi kuliah per pertemuan, bikin rangkumannya pakai AI, dan ngingetin deadline. Alamatnya https://brainskim.me.
 
-First, run the development server:
+## Jalanin di laptop
 
-```bash
+```
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000. Tanpa `.env.local` webnya tetap jalan, tapi tanpa login, Skim, kiriman file ke akun, dan email.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Isi `.env.local`
 
-## Learn More
+Nilainya jangan pernah masuk Git. Di web yang online, semuanya diisi di Vercel.
 
-To learn more about Next.js, take a look at the following resources:
+| Nama | Buat apa |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Login dan data akun |
+| `SUPABASE_KUNCI_RAHASIA` | Hitung jatah Skim dan baca jadwal buat email |
+| `GEMINI_API_KEY` | Skim |
+| `B2_KUNCI_ID`, `B2_KUNCI`, `B2_ALAMAT`, `B2_TEMPAT` | File asli di Backblaze |
+| `RESEND_API_KEY`, `EMAIL_DARI`, `WEB_ALAMAT`, `CRON_SECRET` | Email pengingat |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Tabelnya dibikin sekali di Supabase pakai file di `../database`, urut dari 001.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Isi folder
 
-## Deploy on Vercel
+- `app`: halaman dan API
+- `components`: tampilan
+- `lib`: hitungan, simpan data, dan sambungan ke layanan luar
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Sebelum di-push
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+npm test
+npx tsc --noEmit
+npm run lint
+npm run build
+```
+
+Push ke `main` langsung naik ke brainskim.me.

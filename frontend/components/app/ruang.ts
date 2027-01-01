@@ -12,7 +12,7 @@ export type Jendela =
   | { jenis: 'masuk' }
   | { jenis: 'lagi' }
   | { jenis: 'pertemuan'; matkul: Matkul; ke: number }
-  | { jenis: 'yakin'; judul: string; teks: string; tombol: string; lanjut: () => void }
+  | { jenis: 'yakin'; judul: string; teks: string; tombol: string; pilihan?: string; lanjut: (mau: boolean) => void }
 
 type Isi = { data: Data; kini: Date; buka: (j: Jendela | null) => void; kabar: (teks: string, batal?: () => void) => void }
 export const Ruang = createContext<Isi | null>(null)

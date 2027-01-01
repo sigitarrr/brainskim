@@ -1,8 +1,9 @@
 'use client'
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ambil, buang, bukaFile, JATAH, macam, siapkan, taruh, tolak, ukuran } from '@/lib/berkas'
-import { baca, belumMasuk, CONTOH, gantiBerkas, hapusBerkas, idBaru, materiKe, mirip, namaSemester, rapikan, singkat, status, tandai, tanyaMasuk, tebak, terakhir, ubah, acaraKe, aturAcara, selesai, terpakai, type Acara, type Berkas, type Data, type Matkul, type Tempat, type Tugas } from '@/lib/data'
+import { baca, belumMasuk, CONTOH, gantiBerkas, hapusBerkas, idBaru, materiKe, mirip, namaSemester, penuh as kepenuhan, PENUH, rapikan, singkat, status, tandai, tanyaMasuk, tebak, terakhir, ubah, acaraKe, aturAcara, selesai, terpakai, type Acara, type Berkas, type Data, type Matkul, type Tempat, type Tugas } from '@/lib/data'
+import { usePenuh } from '@/lib/useData'
 import { beda, HARI, iso, jadwalKe, kelar, libur, pendek, tawaran, sebut, tambah, titik, UAS, waktu } from '@/lib/tanggal'
 import { berkasSumber, muat, ringkas } from '@/lib/obrol'
 import { bagiLogo } from '@/lib/logo'
@@ -23,6 +24,8 @@ function Bingkai({ judul, pose, kirim, lepas, terisi, children }: { judul: strin
   const el = useRef<HTMLDialogElement>(null)
   // kalau udah ada yang diisi, Esc atau pencet di luar nggak langsung ngebuang
   const [diketik1, setDiisi] = useState(false), diisi = diketik1 || !!terisi, [yakin, setYakin] = useState(false)
+  const [gagalSimpan, setGagalSimpan] = useState(false)
+  usePenuh(useCallback(() => setGagalSimpan(true), [])) // kabar di bawah layar ketutup jendela ini
   const tutup = () => diisi ? setYakin(true) : buka(null)
   useEffect(() => {
     const d = el.current!
@@ -51,7 +54,7 @@ function Bingkai({ judul, pose, kirim, lepas, terisi, children }: { judul: strin
       onKeyDown={e => { if (e.key === 'Escape' && diisi) { e.preventDefault(); setYakin(true) } }}
       onPointerDown={e => { if (e.target === el.current) { const r = el.current.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) tutup() } }}>
       {pose && <span className="skim" aria-hidden="true" dangerouslySetInnerHTML={{ __html: maskot(pose) }} />}
-      <form onSubmit={e => { e.preventDefault(); kirim?.() }}><h2>{judul}</h2>{children}</form>
+      <form onSubmit={e => { e.preventDefault(); setGagalSimpan(false); kirim?.() }}><h2>{judul}</h2>{gagalSimpan && <p className="salah" role="alert">{PENUH}</p>}{children}</form>
       {yakin && <div className="b-buang" role="alert"><p>Isianmu belum disimpan.</p><button type="button" className="tombol putih" onClick={() => buka(null)}>Buang aja</button><button type="button" className="tombol" autoFocus onClick={() => setYakin(false)}>Lanjut ngisi</button></div>}
     </dialog>
   )
@@ -74,9 +77,9 @@ export function JendelaBuka({ isi }: { isi: Jendela }) {
   return <Yakin {...isi} />
 }
 
-function Yakin({ judul, teks, tombol, lanjut }: Extract<Jendela, { jenis: 'yakin' }>) {
-  const { buka } = useRuang()
-  return <Bingkai judul={judul} pose="panik" kirim={() => { buka(null); lanjut() }}><p>{teks}</p><div className="pilihan"><Batal teks="Nggak jadi" /><button className="tombol">{tombol}</button></div></Bingkai>
+function Yakin({ judul, teks, tombol, pilihan, lanjut }: Extract<Jendela, { jenis: 'yakin' }>) {
+  const { buka } = useRuang(), [mau, setMau] = useState(false)
+  return <Bingkai judul={judul} pose="panik" kirim={() => { buka(null); lanjut(mau) }}><p>{teks}</p>{pilihan && <div className="isian" onInput={e => e.stopPropagation()}><label className="saklar">{pilihan}<input type="checkbox" role="switch" checked={mau} onChange={e => setMau(e.target.checked)} /></label></div>}<div className="pilihan"><Batal teks="Nggak jadi" /><button className="tombol">{tombol}</button></div></Bingkai>
 }
 
 function KapanMasuk() {
@@ -182,7 +185,7 @@ function IsianDiri({ x, setX }: { x: IsiDiri; setX: (x: IsiDiri) => void }) {
 // Muncul sekali buat orang baru. Boleh dilewatin, isinya bisa diganti kapan aja dari Profil.
 function Sambut() {
   const { data, buka } = useRuang(), router = useRouter(), [x, setX] = useState(() => diri(data))
-  useEffect(() => ubah(() => ({ sambut: true })), [])
+  useEffect(() => { try { ubah(() => ({ sambut: true })) } catch (e) { if (!kepenuhan(e)) throw e } }, []) // gagal di sini bakal ngejatuhin satu halaman
   return (
     <Bingkai judul="Kenalan dulu, yuk!" pose="senang" kirim={() => { simpanDiri(x); buka(null); router.push('/jadwal') }}>
       <p>Boleh dilewatin. Bisa diisi kapan aja dari Profil.</p>
@@ -218,12 +221,13 @@ function FormFolder({ lama }: { lama?: Matkul }) {
   const kembar = data.matkul.some(x => x.id !== m.id && x.nama.toLowerCase() === nama.toLowerCase())
   function kirim() {
     if (kembar) return
-    buka(null)
     if (lama) {
       ubah(d => { const { matkul, berkas } = rapikan({ ...d, matkul: d.matkul.map(x => x.id === m.id ? { ...m, nama } : x) }, kini); return { matkul, berkas } })
+      buka(null)
       return kabar(`Folder ${nama} udah diganti.`)
     }
     ubah(d => ({ matkul: [...d.matkul, { ...m, nama }] }))
+    buka(null)
     kabar(`Folder ${nama} udah jadi.`, () => ubah(d => ({ matkul: d.matkul.filter(x => x.id !== m.id) })))
   }
   function hapus() {
@@ -334,7 +338,7 @@ function Catatan({ matkul, ke, lama, teks = '' }: { matkul: string; ke: number; 
       // idnya ganti, jadi bahan belajar yang nyebut catatan lama ikut dibetulin. Yang nggak dicentang nggak bikin rangkumannya basi.
       const k = `${matkul}:${ke}`, x = d.materi?.[k], tukar = (y: string[]) => y.map(id => id === lama?.id ? b.id : id)
       return { berkas: [...d.berkas.filter(y => y.id !== lama?.id), b], ...(lama && d.dibuka === lama.id && { dibuka: b.id }), ...(lama && x && { materi: { ...d.materi, [k]: { ...x, file: tukar(x.file), pilih: tukar(x.pilih), ...(x.lewati && { lewati: tukar(x.lewati) }), ...(x.pilih.includes(lama.id) && { usang: true }) } } }) }
-    }) } catch { setSibuk(false); return setGagal('Gagal disimpan, kemungkinan memori browsermu penuh.') }
+    }) } catch { buang([b.id]).catch(() => {}); setSibuk(false); return setGagal('Gagal disimpan, kemungkinan memori browsermu penuh.') }
     if (lama) buang([lama.id]).catch(() => {})
     buka(null)
     kabar(lama ? 'Catatannya udah diganti.' : `Catatannya masuk ke ${m.nama}.`)

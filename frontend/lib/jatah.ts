@@ -13,8 +13,24 @@ export async function siapa(minta: Request) {
 }
 const panggil = (fungsi: string, isi: object) => fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/${fungsi}`, { method: 'POST', cache: 'no-store', headers: { apikey: process.env.SUPABASE_KUNCI_RAHASIA!, 'content-type': 'application/json' }, body: JSON.stringify(isi) })
 
-// Balikin penolakan, atau kerjaannya dijalanin dan cuma kehitung kalau berhasil
-export async function pakaiJatah(minta: Request, kerja: (uid: string | null) => Promise<Response>) {
+// Jawabannya diterusin apa adanya sambil dilihat. Putus di tengah atau isinya nggak kepakai = jatahnya dibalikin. Dihentiin orangnya tetap kehitung.
+function awasi(r: Response, sah: (teks: string) => boolean, balikin: () => Promise<unknown>, signal: AbortSignal) {
+  const baca = r.body!.getReader(), huruf = new TextDecoder()
+  let teks = ''
+  return new Response(new ReadableStream<Uint8Array>({
+    async pull(c) {
+      let x
+      try { x = await baca.read() } catch (e) { if (!signal.aborted) await balikin(); throw e }
+      if (!x.done) { teks += huruf.decode(x.value, { stream: true }); return c.enqueue(x.value) }
+      if (!sah(teks)) await balikin()
+      c.close()
+    },
+    cancel: sebab => baca.cancel(sebab),
+  }), r)
+}
+
+// Balikin penolakan, atau kerjaannya dijalanin dan cuma kehitung kalau berhasil. Yang mutusin berhasil atau nggak servernya, bukan browsernya.
+export async function pakaiJatah(minta: Request, kerja: (uid: string | null) => Promise<Response>, sah: (teks: string) => boolean = () => true) {
   // Di laptop sendiri tanpa kunci Supabase boleh lepas. Di web yang online nggak pernah.
   if (!process.env.SUPABASE_KUNCI_RAHASIA) return process.env.VERCEL ? gagal(503, 'Skim belum siap dipakai.') : kerja(null)
   let uid: string | null
@@ -28,7 +44,8 @@ export async function pakaiJatah(minta: Request, kerja: (uid: string | null) => 
   const balikin = () => panggil('balikin_skim', { orang: uid }).catch(() => {})
   try {
     const r = await kerja(uid)
-    if (!r.ok) await balikin()
+    if (r.ok && r.body) return awasi(r, sah, balikin, minta.signal)
+    await balikin()
     return r
   } catch (e) { await balikin(); throw e }
 }

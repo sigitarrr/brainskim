@@ -3,8 +3,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { nyalain } from '@/lib/akun'
 import { siapkan } from '@/lib/berkas'
-import { acaraKe, belumMasuk, kelasHari, tanyaMasuk, ubah, usai } from '@/lib/data'
-import { useData } from '@/lib/useData'
+import { acaraKe, belumMasuk, kelasHari, PENUH, tanyaMasuk, ubah, usai } from '@/lib/data'
+import { useData, usePenuh } from '@/lib/useData'
 import { geserHalaman, tenang } from '@/lib/lempar'
 import { iso, liburSemester, masukPasLibur, tambah, tawaran, titik, waktu } from '@/lib/tanggal'
 import { Pindah } from '../Pindah'
@@ -34,6 +34,7 @@ export function Rangka({ children }: { children: ReactNode }) {
     setJendela(j => isi && { no: (j?.no ?? 0) + 1, isi })
   }, [])
   const kabar = useCallback((teks: string, batal?: () => void) => setPesan(p => ({ no: (p?.no ?? 0) + 1, teks, batal })), [])
+  usePenuh(useCallback(() => kabar(PENUH), [kabar]))
   useEffect(() => {
     if (!pesan) return
     const t = setTimeout(() => setPesan(null), 6000)

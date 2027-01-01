@@ -34,5 +34,5 @@ export async function masukGoogle() {
 export const balikGoogle = () => /[?&#](id_token|error)=/.test(location.search + location.hash)
 export const lanjutMasuk = () => awan().then(a => a.lanjut())
 export const nyalain = () => { if (ADA_GOOGLE && dasar()) awan().then(a => a.nyala()).catch(() => aturAkun({ status: 'gagal', pesan: 'Nggak bisa nyambung.' })) }
-export const keluar = () => awan().then(a => a.keluar())
+export const keluar = (hapusFile = false) => awan().then(a => a.keluar(hapusFile))
 export const hapusAkun = () => awan().then(a => a.hapus())

@@ -4,7 +4,7 @@ import { dariTabel, kunci, susun, type Baris, type Isi, type Tabel } from './bar
 import { dicatat, emailHariIni, sudahDiingetin, susunEmail } from './email.ts'
 import { iso } from './tanggal.ts'
 
-const PERLU = ['NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_KUNCI_RAHASIA', 'RESEND_API_KEY', 'WEB_ALAMAT']
+const PERLU = ['NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_KUNCI_RAHASIA', 'RESEND_API_KEY', 'WEB_ALAMAT', 'EMAIL_DARI']
 export const kurang = () => PERLU.filter(k => !process.env[k])
 const cek = <T>({ data, error }: { data: T; error: { message: string } | null }) => { if (error) throw new Error(error.message); return data as NonNullable<T> }
 
@@ -47,7 +47,7 @@ export async function kirimSemua(kini = new Date()) {
         method: 'POST',
         // kunci per orang per hari: kalau jadwalnya kepanggil dua kali, Resend nggak ngirim lagi
         headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'content-type': 'application/json', 'Idempotency-Key': `pengingat-${uid}-${iso(kini)}` },
-        body: JSON.stringify({ from: process.env.EMAIL_DARI || 'BrainSkim <onboarding@resend.dev>', to: [ke], subject: subjek, html, text: polos }),
+        body: JSON.stringify({ from: process.env.EMAIL_DARI, to: [ke], subject: subjek, html, text: polos }),
         signal: AbortSignal.timeout(15_000),
       })
       if (!r.ok) {

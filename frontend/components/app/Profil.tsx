@@ -27,7 +27,7 @@ export function Profil() {
     if (lagiLogin()) hapusAkun().catch(() => kabar('Gagal dihapus dari akunmu. Cek internet, atau masuk lagi dulu.'))
     else kosongkan().then(() => simpan(null), () => kabar('Gagal dihapus. Tutup tab BrainSkim yang lain, terus coba lagi.'))
   } })
-  const pergi = () => buka({ jenis: 'yakin', judul: 'Keluar dari akun?', teks: 'Datamu aman di akun. Tinggal masuk lagi kalau mau buka.', tombol: 'Keluar', lanjut: () => { stop(); keluar().catch(() => kabar('Belum bisa keluar, masih ada yang belum kesimpan ke akunmu. Cek internetmu dulu.')) } })
+  const pergi = () => buka({ jenis: 'yakin', judul: 'Keluar dari akun?', teks: 'Datamu aman di akun. Tinggal masuk lagi kalau mau buka.', tombol: 'Keluar', pilihan: data.berkas.length || data.arsip?.length ? 'Hapus juga file di perangkat ini' : undefined, lanjut: mau => { stop(); keluar(mau).catch(() => kabar('Belum bisa keluar, masih ada yang belum kesimpan ke akunmu. Cek internetmu dulu.')) } })
   const { semester, mulaiBaru } = useSemester()
   const hapusArsip = (a: Arsip) => buka({ jenis: 'yakin', judul: `Hapus ${namaSemester(a)}?`, teks: `${a.matkul.length} matkul dan ${a.berkas.length} file di dalamnya hilang. Nggak bisa dibalikin.`, tombol: 'Hapus', lanjut: () => {
     sampah()

@@ -53,6 +53,9 @@ export function simpan(d: Data | null) {
   isi = d
   kabari()
 }
+// Browser nolak nyimpen karena tempatnya penuh. Firefox lama namanya NS_ERROR_DOM_QUOTA_REACHED.
+export const penuh = (e: unknown) => e instanceof DOMException && /quota/i.test(e.name)
+export const PENUH = 'Nggak kesimpan, tempat di browser ini penuh. Hapus obrolan lama di Skim AI atau semester lama di Profil dulu.'
 export const ubah = (f: (d: Data) => Partial<Data>) => { const d = baca(); if (d) simpan({ ...d, ...f(d) }) }
 export const idBaru = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
 
